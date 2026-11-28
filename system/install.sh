@@ -189,6 +189,13 @@ APT_PACKAGES=(
   python3-lgpio            # lgpio — only available as system package, not via pip
   python3-evdev            # screen-sleep.py — touch idle detection + evdev grab
 
+  # Audio (v5): PipeWire graph to the amplifier and the ReSpeaker's echo reference
+  pipewire
+  pipewire-pulse           # Chromium and linux-voice-assistant play through it
+  pipewire-alsa
+  wireplumber
+  alsa-utils               # amixer: the amplifier's fixed level
+
   # Python
   python3
   python3-pip
@@ -233,7 +240,7 @@ success "TTY1 autologin configured"
 
 step "Adding ${PANEL_USER} to required groups"
 
-for GROUP in video input render spi i2c gpio; do
+for GROUP in video input render spi i2c gpio audio; do
   if getent group "${GROUP}" > /dev/null 2>&1; then
     usermod -aG "${GROUP}" "${PANEL_USER}"
     info "Added to group: ${GROUP}"
@@ -357,6 +364,35 @@ systemctl enable panel-update.timer
 systemctl start  panel-update.timer
 
 success "Services installed and enabled"
+
+# ── Step 8a: Audio graph (v5) ──────────────────────────────────────────────────
+
+step "Audio graph"
+
+# PipeWire runs in the panel user's session; linger keeps it (and the voice
+# service that uses it) up independently of the TTY1 login.
+loginctl enable-linger "${PANEL_USER}" 2>/dev/null || warn "loginctl enable-linger failed"
+
+AUDIO_SRC="${REPO_DIR}/system/audio"
+install_conf() {  # $1 = source file, $2 = target directory; sets BOOT_CHANGED on change
+  local dst="${2}/$(basename "${1}")"
+  mkdir -p "${2}"
+  if ! cmp -s "${1}" "${dst}" 2>/dev/null; then
+    install -m 644 "${1}" "${dst}"
+    BOOT_CHANGED=1
+    info "Installed ${dst}"
+  fi
+}
+for CONF in "${AUDIO_SRC}"/pipewire/*.conf; do
+  install_conf "${CONF}" /etc/pipewire/pipewire.conf.d
+done
+for CONF in "${AUDIO_SRC}"/wireplumber/*.conf; do
+  install_conf "${CONF}" /etc/wireplumber/wireplumber.conf.d
+done
+cp "${AUDIO_SRC}/ha-panel-amp-level.service" /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable ha-panel-amp-level.service
+success "Audio graph configured (takes effect at the next boot)"
 
 # ── Step 9: ~/.bash_profile kiosk hook ───────────────────────────────────────
 
