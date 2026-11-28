@@ -75,13 +75,34 @@ wait_for_network() {
 
 # ── Backlight ─────────────────────────────────────────────────────────────────
 
+# The backlight node's name follows the DSI connector's I²C bus (11-0045 on
+# the first panel). Use BACKLIGHT_PATH from the config if it exists, else the
+# first backlight sysfs has, else the old default.
+backlight_path() {
+  if [[ -n "${BACKLIGHT_PATH:-}" && -e "${BACKLIGHT_PATH}" ]]; then
+    echo "${BACKLIGHT_PATH}"; return 0
+  fi
+  local entry
+  for entry in /sys/class/backlight/*/brightness; do
+    if [[ -e "${entry}" ]]; then echo "${entry}"; return 0; fi
+  done
+  echo "/sys/class/backlight/11-0045/brightness"
+}
+
+# ROTATION as wlr-randr wants it: 0 -> normal; 90/180/270 and flipped forms
+# pass through; anything else falls back to normal.
+wlr_transform() {
+  case "${1}" in
+    0|normal|"") echo "normal" ;;
+    90|180|270|flipped|flipped-90|flipped-180|flipped-270) echo "${1}" ;;
+    *) echo "normal" ;;
+  esac
+}
+
 set_backlight() {
   local brightness="${1:-200}"
-  # Source config to get the correct backlight path
-  local bl_path="/sys/class/backlight/11-0045/brightness"
-  if [[ -n "${BACKLIGHT_PATH:-}" ]]; then
-    bl_path="${BACKLIGHT_PATH}"
-  fi
+  local bl_path
+  bl_path="$(backlight_path)"
   if [[ -f "${bl_path}" ]]; then
     echo "${brightness}" > "${bl_path}" 2>/dev/null || true
     log "Backlight set to ${brightness} via ${bl_path}"
@@ -92,12 +113,15 @@ set_backlight() {
 
 write_labwc_config() {
   local url="$1"
-  # ROTATION comes from /opt/ha-panel/config; 90 = portrait (default).
-  # If the image is upside down, change ROTATION=90 to ROTATION=270 in the
-  # config file — no code changes needed.
-  local rot="${ROTATION:-90}"
-  # Backlight path for screen sleep — from config, with known default
-  local bl_path="${BACKLIGHT_PATH:-/sys/class/backlight/11-0045/brightness}"
+  # ROTATION comes from /opt/ha-panel/config. The v5 panel is landscape, the
+  # LCD's native 1280 x 800: "normal" (default). If the rev F mounting shows
+  # the image upside down, set ROTATION=180 (and invert the touch, see
+  # hardware/notes/pi-config.md). wlr-randr takes normal/90/180/270.
+  local rot
+  rot="$(wlr_transform "${ROTATION:-normal}")"
+  # Backlight path for screen sleep — from config, else found in sysfs
+  local bl_path
+  bl_path="$(backlight_path)"
   # Screen sleep timeout in seconds — override with SCREEN_SLEEP_SECS in config
   local sleep_secs="${SCREEN_SLEEP_SECS:-10}"
   mkdir -p "${LABWC_CONFIG_DIR}"
@@ -133,13 +157,14 @@ XML
   # autostart: rotation + screen sleep + squeekboard (OSK) + chromium loop
   # NOTE: binary is 'chromium' on Pi OS Trixie (not 'chromium-browser')
   cat > "${LABWC_CONFIG_DIR}/autostart" <<SH
-# Rotate display to portrait — touch follows via rc.xml mapToOutput binding
+# Display orientation (landscape = normal) — touch follows via the rc.xml
+# mapToOutput binding
 wlr-randr --output "${PANEL_OUTPUT}" --transform ${rot} || true
 
 # Screen sleep + auto-brightness + theme switch: backlight off after
 # ${sleep_secs}s of touch inactivity, wake on the next touch (the wake gesture
 # is held under an evdev grab and swallowed, so it never presses anything in
-# the UI). While awake, brightness follows ambient lux from the sensor daemon
+# the UI), or earlier when the radar sees someone at the panel. While awake, brightness follows ambient lux from the sensor daemon
 # over MQTT — tunables in ${SENSOR_CONFIG} (see screen-sleep.py header).
 # The daemon also watches the retained MQTT theme topics and toggles the
 # /tmp/panel-dark marker + restarts chromium on day/night changes.

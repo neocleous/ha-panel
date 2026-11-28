@@ -365,7 +365,7 @@ class ProvisioningHandler(BaseHTTPRequestHandler):
                 f"MQTT_USER={sh_quote(mqtt_user)}\n"
                 f"MQTT_PASS={sh_quote(mqtt_pass)}\n"
                 f"BACKLIGHT_PATH={sh_quote(backlight_path)}\n"
-                "ROTATION=90\n"
+                "ROTATION=normal\n"
             )
             CONFIG_FILE.write_text(shell_config)
             os.chmod(CONFIG_FILE, 0o600)
@@ -393,13 +393,20 @@ class ProvisioningHandler(BaseHTTPRequestHandler):
                 "\n"
                 "# Polling intervals in seconds\n"
                 "POLL_INTERVAL_TOUCH = 0.1       # AT42QT1070 - 100ms\n"
-                "POLL_INTERVAL_PROXIMITY = 0.2   # VL53L0X - 200ms\n"
                 "POLL_INTERVAL_LIGHT = 10        # VEML6030 - 10s\n"
                 "POLL_INTERVAL_ENV = 30          # BME680 - 30s\n"
+                "POLL_INTERVAL_HEALTH = 60       # the Pi's own health - 60s\n"
                 "\n"
-                "# Screen wake\n"
-                "PROXIMITY_WAKE_THRESHOLD_MM = 120   # 12cm\n"
-                "SCREEN_TIMEOUT = 60                 # seconds until screen off\n"
+                "# Touch keys: the button number published for the chip's KEY0..KEY3.\n"
+                "# (3, 2, 1, 0) keeps each key position on the HA action it had with the\n"
+                "# first touch board. Check at bring-up by touching each key.\n"
+                "TOUCH_KEY_MAP = (3, 2, 1, 0)\n"
+                "\n"
+                "# LD2410C radar on UART0\n"
+                "RADAR_DEVICE = \"/dev/ttyAMA0\"\n"
+                "\n"
+                "# Screen wakes when the radar sees someone this close (cm)\n"
+                "RADAR_WAKE_DISTANCE_CM = 150\n"
                 "\n"
                 "# Backlight\n"
                 f'BACKLIGHT_PATH = "{py_quote(backlight_path)}"\n'

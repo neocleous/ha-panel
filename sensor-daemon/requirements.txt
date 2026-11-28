@@ -1,7 +1,16 @@
-smbus2>=0.4.3
-paho-mqtt>=1.6.1
-bme680>=1.0.5
-adafruit-circuitpython-vl53l0x>=3.6.9
-adafruit-circuitpython-veml7700>=1.1.13
-adafruit-blinka>=8.40.0
-RPi.GPIO>=0.7.1
+# Pinned: the nightly update runs `pip install --upgrade -r` on this file, so
+# an unpinned line could change a panel overnight. Change a version here, on a
+# branch, after testing it. Versions current on 2026-11-28; to be confirmed at
+# the v5 bring-up.
+smbus2==0.6.1
+paho-mqtt==2.2.0
+bme680==2.0.0
+adafruit-circuitpython-veml7700==2.2.2
+adafruit-blinka==10.4.0
+# LD2410C radar (UART0): tested by its author on LD2410C firmware
+# v2.04.23022511 and v2.44.25070917.
+aio-ld2410==1.1.0
+construct==2.10.70
+dacite==1.9.3
+pyserial-asyncio-fast==0.16
+pyserial==3.5

@@ -41,6 +41,18 @@ loop in labwc autostart restarts chromium within seconds, adding
 prefers-color-scheme: dark so HA renders its real dark theme. Duplicate
 retained messages are ignored (no restart unless the state actually flips).
 
+Wake on approach (v5 panel): subscribes to the sensor daemon's radar topics
+<MQTT_TOPIC_ROOT>/radar/presence and .../radar/detection_distance. When the
+radar reports someone within RADAR_WAKE_DISTANCE_CM of the panel, the screen
+wakes before it is touched (the touch grab is released, so the first touch
+then works normally) and stays awake while they are there; the idle timeout
+counts from the later of the last touch and the last moment someone was near.
+Someone further away in the room does not wake it. Tunables in
+/opt/ha-panel/sensor-config.py, defaults in brackets:
+
+    RADAR_WAKE              = True   # [True]  False = touch wakes only
+    RADAR_WAKE_DISTANCE_CM  = 150    # [150]   the radar's gates are 75 cm
+
 Replaces swayidle: do not run both.
 
 Requirements:
@@ -80,6 +92,10 @@ DEFAULT_LUX_BRIGHT = 80.0
 
 # Shared fleet-wide theme topic — one HA automation serves every panel.
 SHARED_THEME_TOPIC = "home/panels/theme"
+
+# Wake-on-approach default: two of the radar's 75 cm gates. Tune at bring-up
+# against sensor.panel_XX_presence_distance in HA.
+DEFAULT_RADAR_WAKE_DISTANCE_CM = 150
 
 # Marker file checked by the chromium loop in labwc autostart on every
 # (re)launch: present = add --force-dark-mode. Lives in /tmp so a reboot
@@ -169,7 +185,11 @@ class MqttLink:
     def __init__(self, cfg):
         self.enabled = False
         self.auto_brightness = False
+        self.radar_wake = False
+        self.wake_distance = DEFAULT_RADAR_WAKE_DISTANCE_CM
         self._lux = None
+        self._presence = False
+        self._distance = None
         self._lock = threading.Lock()
 
         if cfg is None:
@@ -191,8 +211,13 @@ class MqttLink:
         port = int(getattr(cfg, "MQTT_PORT", 1883))
         topic_root = getattr(cfg, "MQTT_TOPIC_ROOT", f"home/{panel_id}")
         self.auto_brightness = bool(getattr(cfg, "AUTO_BRIGHTNESS", True))
+        self.radar_wake = bool(getattr(cfg, "RADAR_WAKE", True))
+        self.wake_distance = float(getattr(cfg, "RADAR_WAKE_DISTANCE_CM",
+                                           DEFAULT_RADAR_WAKE_DISTANCE_CM))
         light_topic = f"{topic_root}/sensor/light"
         theme_topics = (f"{topic_root}/theme", SHARED_THEME_TOPIC)
+        presence_topic = f"{topic_root}/radar/presence"
+        distance_topic = f"{topic_root}/radar/detection_distance"
 
         # client_id MUST differ from the sensor daemon's (which uses PANEL_ID)
         # — identical ids make the broker disconnect the other client in a loop.
@@ -209,9 +234,10 @@ class MqttLink:
         def on_connect(c, userdata, flags, rc, *args):
             if rc == 0:
                 subs = [(light_topic, 0)] + [(t, 0) for t in theme_topics]
+                if self.radar_wake:
+                    subs += [(presence_topic, 0), (distance_topic, 0)]
                 c.subscribe(subs)
-                log(f"mqtt connected, subscribed {light_topic}, "
-                    f"{', '.join(theme_topics)}")
+                log(f"mqtt connected, subscribed {', '.join(t for t, _ in subs)}")
             else:
                 log(f"mqtt connect failed rc={rc}")
 
@@ -222,6 +248,18 @@ class MqttLink:
                 return
             if msg.topic in theme_topics:
                 apply_theme(payload)
+                return
+            if msg.topic == presence_topic:
+                with self._lock:
+                    self._presence = payload.strip().lower() == "on"
+                return
+            if msg.topic == distance_topic:
+                try:
+                    value = float(payload)
+                except ValueError:
+                    return
+                with self._lock:
+                    self._distance = value
                 return
             try:
                 value = float(payload)
@@ -247,6 +285,18 @@ class MqttLink:
     def read_lux(self):
         with self._lock:
             return self._lux
+
+    def someone_near(self):
+        """True while the radar sees someone within the wake distance."""
+        if not (self.enabled and self.radar_wake):
+            return False
+        with self._lock:
+            return is_near(self._presence, self._distance, self.wake_distance)
+
+
+def is_near(presence, distance_cm, wake_distance_cm):
+    """Presence on and a known distance within the wake distance (0 = unknown)."""
+    return bool(presence) and distance_cm is not None and 0 < distance_cm <= wake_distance_cm
 
 
 def make_brightness_fn(cfg, link, fallback):
@@ -335,6 +385,21 @@ def main():
                     awake = True
                     last_input = time.monotonic()
                     log(f"woke on touch (gesture swallowed, brightness {current})")
+
+            if link.someone_near():
+                if not awake:
+                    # Wake before the touch: release the grab so the first
+                    # touch reaches the dashboard as a normal tap.
+                    current = target_brightness()
+                    set_backlight(args.backlight, current)
+                    try:
+                        dev.ungrab()
+                    except OSError:
+                        pass
+                    drain(dev)
+                    awake = True
+                    log(f"woke on approach (brightness {current})")
+                last_input = time.monotonic()  # held awake while someone is near
 
             if awake:
                 # Ambient tracking — deadbanded so small lux wobble is ignored

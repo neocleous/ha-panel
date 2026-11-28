@@ -121,13 +121,13 @@ log "Timezone: @TIMEZONE@, locale: @LOCALE@"
 # ── 6. Display ───────────────────────────────────────────────────────────────────
 # The Waveshare 8" DSI panel stays dark until its overlay is in config.txt, and
 # the firmware reads config.txt at power-on: added now, the screen works from the
-# next boot and shows part 2's progress. Console in portrait, as the panel is
-# mounted. install.sh (part 2) finds both and leaves them alone.
+# next boot and shows part 2's progress. The panel is landscape, the LCD's
+# native orientation, so the console needs no rotation. install.sh (part 2)
+# moves the overlay into its managed block (system/bootconfig.py).
 if ! grep -q "vc4-kms-dsi-waveshare-panel" "$FW/config.txt"; then
   printf '\n[all]\ndtoverlay=vc4-kms-dsi-waveshare-panel,8_0_inch\n' >> "$FW/config.txt" || fail "display overlay"
 fi
-grep -q "fbcon=rotate:" "$FW/cmdline.txt" || sed -i 's/$/ fbcon=rotate:3/' "$FW/cmdline.txt" || fail "console rotation"
-log "Display: Waveshare DSI overlay, portrait console"
+log "Display: Waveshare DSI overlay"
 
 # ── 7. This panel's own files ────────────────────────────────────────────────────
 # Outside the repo, so the nightly git reset --hard never touches them; mode 600.
@@ -142,7 +142,7 @@ MQTT_PORT=@MQTTPORT_SH@
 MQTT_USER=@MQTTUSER_SH@
 MQTT_PASS=@MQTTPASS_SH@
 BACKLIGHT_PATH='/sys/class/backlight/11-0045/brightness'
-ROTATION=90
+ROTATION=normal
 SHELLCONFIG
 
 cat > /opt/ha-panel/sensor-config.py << 'PYCONFIG'
@@ -165,13 +165,20 @@ I2C_BUS = 1
 
 # Polling intervals in seconds
 POLL_INTERVAL_TOUCH = 0.1       # AT42QT1070 - 100ms
-POLL_INTERVAL_PROXIMITY = 0.2   # VL53L0X - 200ms
 POLL_INTERVAL_LIGHT = 10        # VEML6030 - 10s
 POLL_INTERVAL_ENV = 30          # BME680 - 30s
+POLL_INTERVAL_HEALTH = 60       # the Pi's own health - 60s
 
-# Screen wake
-PROXIMITY_WAKE_THRESHOLD_MM = 120   # 12cm
-SCREEN_TIMEOUT = 60                 # seconds until screen off
+# Touch keys: the button number published for the chip's KEY0..KEY3.
+# (3, 2, 1, 0) keeps each key position on the HA action it had with the
+# first touch board. Check at bring-up by touching each key.
+TOUCH_KEY_MAP = (3, 2, 1, 0)
+
+# LD2410C radar on UART0
+RADAR_DEVICE = "/dev/ttyAMA0"
+
+# Screen wakes when the radar sees someone this close (cm)
+RADAR_WAKE_DISTANCE_CM = 150
 
 # Backlight
 BACKLIGHT_PATH = "/sys/class/backlight/11-0045/brightness"

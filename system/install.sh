@@ -13,14 +13,23 @@
 #
 #    sudo bash install.sh --unattended --user <panel-user>
 #
+#  Reconcile (run by the nightly update.sh after it has reset the repo): the
+#  same steps, minus the repo clone/reset, so packages, services and boot
+#  settings added to the repo reach a running panel. A boot setting that
+#  changed marks /run/reboot-required, which update.sh acts on.
+#
+#    sudo bash install.sh --unattended --user <panel-user> --reconcile
+#
 #  What this script does:
 #    1. Verify platform and root
 #    2. Confirm or change hostname / panel ID
 #    3. Install apt packages
-#    4. Configure: display overlay, I2C, Bluetooth off, console rotation,
-#       TTY1 autologin
+#    4. Configure: I2C, TTY1 autologin (boot settings follow the repo step)
 #    5. Add user to required groups
 #    6. Clone or update repo → /opt/ha-panel/repo
+#    6a. Boot settings (system/bootconfig.py): display overlay, amplifier
+#        overlay, UART0, USB current, Bluetooth off, landscape console;
+#        EEPROM PSU_MAX_CURRENT=5000 (hardware/notes/pi-config.md)
 #    7. Create Python venv (--system-site-packages for lgpio)
 #    8. Install systemd services
 #    9. Create ~/.bash_profile kiosk hook
@@ -39,7 +48,7 @@
 #    - python3-evdev for screen-sleep.py (idle sleep + wake-touch swallowing)
 #    - udev rule: video group write access to backlight brightness node
 #    - Pre-creates /var/log/ha-panel-*.log owned by the panel user
-#    - fbcon=rotate:3 in cmdline.txt (portrait console matching display)
+#    - fbcon=rotate:3 in cmdline.txt (portrait console; removed again for v5)
 # ──────────────────────────────────────────────────────────────────────────────
 
 set -euo pipefail
@@ -47,12 +56,14 @@ set -euo pipefail
 # ── Arguments ─────────────────────────────────────────────────────────────────
 
 UNATTENDED=0
+RECONCILE=0
 ARG_USER=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --unattended) UNATTENDED=1 ;;
     --user)       ARG_USER="${2:-}"; shift ;;
-    -h|--help)    echo "Usage: sudo bash install.sh [--unattended --user USER]"; exit 0 ;;
+    --reconcile)  RECONCILE=1 ;;
+    -h|--help)    echo "Usage: sudo bash install.sh [--unattended --user USER [--reconcile]]"; exit 0 ;;
     *)            echo "Unknown option: $1" >&2; exit 2 ;;
   esac
   shift
@@ -178,6 +189,23 @@ APT_PACKAGES=(
   python3-lgpio            # lgpio — only available as system package, not via pip
   python3-evdev            # screen-sleep.py — touch idle detection + evdev grab
 
+  # Audio (v5): PipeWire graph to the amplifier and the ReSpeaker's echo reference
+  pipewire
+  pipewire-pulse           # Chromium and linux-voice-assistant play through it
+  pipewire-alsa
+  wireplumber
+  alsa-utils               # amixer: the amplifier's fixed level
+
+  # Voice (v5): linux-voice-assistant's build and run dependencies (its
+  # bare-metal install guide), and uhubctl for the USB watchdog
+  build-essential
+  python3-dev
+  libmpv-dev
+  libasound2-plugins
+  pulseaudio-utils         # pactl: LVA's start script waits for the sound server
+  avahi-utils
+  uhubctl
+
   # Python
   python3
   python3-pip
@@ -206,29 +234,13 @@ step "Configuring boot"
 CONFIG_TXT="/boot/firmware/config.txt"
 CMDLINE_TXT="/boot/firmware/cmdline.txt"
 
-# Waveshare 8" DSI display overlay
-if ! grep -q "vc4-kms-dsi-waveshare-panel" "${CONFIG_TXT}" 2>/dev/null; then
-  echo "dtoverlay=vc4-kms-dsi-waveshare-panel,8_0_inch" >> "${CONFIG_TXT}"
-  info "Added DSI display overlay"
-fi
-
 # I2C bus 1
 raspi-config nonint do_i2c 0
 info "I2C enabled"
 
-# Disable Bluetooth (not used, saves power)
-if ! grep -q "dtoverlay=disable-bt" "${CONFIG_TXT}" 2>/dev/null; then
-  echo "dtoverlay=disable-bt" >> "${CONFIG_TXT}"
-  info "Bluetooth disabled"
-fi
-
-# Console rotation to portrait — matches the panel's mounted orientation.
-# (Wayland rotation is handled separately by wlr-randr in startup.sh;
-#  fbcon=rotate:3 covers the text console before/without the compositor.)
-if ! grep -q "fbcon=rotate:" "${CMDLINE_TXT}" 2>/dev/null; then
-  sed -i 's/$/ fbcon=rotate:3/' "${CMDLINE_TXT}"
-  info "Console rotated to portrait (fbcon=rotate:3)"
-fi
+# The panel's config.txt and cmdline.txt lines (display, amplifier, UART0,
+# USB current, Bluetooth off, landscape console) are written after the repo
+# step, by system/bootconfig.py, in one managed block.
 
 # TTY1 autologin (required for Wayland kiosk — do NOT use systemd user services)
 raspi-config nonint do_boot_behaviour B2
@@ -238,7 +250,7 @@ success "TTY1 autologin configured"
 
 step "Adding ${PANEL_USER} to required groups"
 
-for GROUP in video input render spi i2c gpio; do
+for GROUP in video input render spi i2c gpio audio; do
   if getent group "${GROUP}" > /dev/null 2>&1; then
     usermod -aG "${GROUP}" "${PANEL_USER}"
     info "Added to group: ${GROUP}"
@@ -255,7 +267,9 @@ step "Setting up repository"
 
 mkdir -p "${PANEL_BASE}"
 
-if [[ -d "${REPO_DIR}/.git" ]]; then
+if [[ ${RECONCILE} -eq 1 ]]; then
+  info "Reconcile: the repo is left as update.sh reset it"
+elif [[ -d "${REPO_DIR}/.git" ]]; then
   info "Repo already cloned — pulling latest…"
   # safe.directory: after a first run the repo belongs to ${PANEL_USER}, and
   # root's git refuses a repo it does not own (the same trap update.sh hit)
@@ -270,6 +284,49 @@ fi
 
 # Fix ownership
 chown -R "${PANEL_USER}:${PANEL_USER}" "${PANEL_BASE}"
+
+# ── Step 5a: Boot settings and EEPROM ─────────────────────────────────────────
+
+step "Boot settings"
+
+BOOT_CHANGED=0
+CONFIG_TXT="/boot/firmware/config.txt"
+CMDLINE_TXT="/boot/firmware/cmdline.txt"
+if RESULT="$(python3 "${REPO_DIR}/system/bootconfig.py" --config "${CONFIG_TXT}" --cmdline "${CMDLINE_TXT}")"; then
+  if [[ "${RESULT}" == "changed" ]]; then
+    BOOT_CHANGED=1
+    success "config.txt / cmdline.txt updated (takes effect at the next boot)"
+  else
+    info "config.txt / cmdline.txt already as wanted"
+  fi
+else
+  err "bootconfig.py failed — config.txt / cmdline.txt left as they were"
+fi
+
+# The Pi 5 takes 5 V from the main board without USB PD: tell the firmware it
+# is a 5 A supply (EEPROM, once per Pi; applied at the next reboot).
+if grep -qa "Raspberry Pi 5" /proc/device-tree/model 2>/dev/null; then
+  if rpi-eeprom-config 2>/dev/null | grep -qx "PSU_MAX_CURRENT=5000"; then
+    info "EEPROM: PSU_MAX_CURRENT=5000 already set"
+  else
+    EEPROM_TMP="$(mktemp)"
+    if rpi-eeprom-config > "${EEPROM_TMP}" 2>/dev/null; then
+      sed -i '/^PSU_MAX_CURRENT=/d' "${EEPROM_TMP}"
+      echo "PSU_MAX_CURRENT=5000" >> "${EEPROM_TMP}"
+      if rpi-eeprom-config --apply "${EEPROM_TMP}"; then
+        BOOT_CHANGED=1
+        success "EEPROM: PSU_MAX_CURRENT=5000 (written at the next reboot)"
+      else
+        err "EEPROM: rpi-eeprom-config --apply failed"
+      fi
+    else
+      err "EEPROM: could not read the current configuration"
+    fi
+    rm -f "${EEPROM_TMP}"
+  fi
+else
+  warn "Not a Raspberry Pi 5 — EEPROM left alone"
+fi
 
 # ── Step 6: Python venv ───────────────────────────────────────────────────────
 
@@ -317,6 +374,55 @@ systemctl enable panel-update.timer
 systemctl start  panel-update.timer
 
 success "Services installed and enabled"
+
+# ── Step 8a: Audio graph (v5) ──────────────────────────────────────────────────
+
+step "Audio graph"
+
+# PipeWire runs in the panel user's session; linger keeps it (and the voice
+# service that uses it) up independently of the TTY1 login.
+loginctl enable-linger "${PANEL_USER}" 2>/dev/null || warn "loginctl enable-linger failed"
+
+AUDIO_SRC="${REPO_DIR}/system/audio"
+install_conf() {  # $1 = source file, $2 = target directory; sets BOOT_CHANGED on change
+  local dst
+  dst="${2}/$(basename "${1}")"
+  mkdir -p "${2}"
+  if ! cmp -s "${1}" "${dst}" 2>/dev/null; then
+    install -m 644 "${1}" "${dst}"
+    BOOT_CHANGED=1
+    info "Installed ${dst}"
+  fi
+}
+for CONF in "${AUDIO_SRC}"/pipewire/*.conf; do
+  install_conf "${CONF}" /etc/pipewire/pipewire.conf.d
+done
+for CONF in "${AUDIO_SRC}"/wireplumber/*.conf; do
+  install_conf "${CONF}" /etc/wireplumber/wireplumber.conf.d
+done
+cp "${AUDIO_SRC}/ha-panel-amp-level.service" /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable ha-panel-amp-level.service
+success "Audio graph configured (takes effect at the next boot)"
+
+# ── Step 8b: Voice satellite and USB watchdog (v5) ────────────────────────────
+
+step "Voice satellite"
+
+# linux-voice-assistant at the commit pinned in system/voice/lva.pin; a no-op
+# when that commit is already built. A failure leaves the rest of the panel
+# working, and the next nightly reconcile tries again.
+if bash "${REPO_DIR}/system/voice/install-voice.sh" "${PANEL_USER}"; then
+  success "Voice satellite ready"
+else
+  err "Voice satellite install failed — see the log; retried at the next update"
+fi
+
+cp "${REPO_DIR}/system/voice/ha-panel-usb-watchdog.service" /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable ha-panel-usb-watchdog.service
+systemctl restart ha-panel-usb-watchdog.service || true
+success "USB watchdog enabled"
 
 # ── Step 9: ~/.bash_profile kiosk hook ───────────────────────────────────────
 
@@ -416,6 +522,11 @@ table inet filter {
     # SSH from local network only
     ip saddr ${LOCAL_SUBNET} tcp dport 22 accept
 
+    # Voice satellite: Home Assistant connects to its ESPHome API (6053),
+    # and finds it by mDNS (5353), from the local network only
+    ip saddr ${LOCAL_SUBNET} tcp dport 6053 accept
+    ip saddr ${LOCAL_SUBNET} udp dport 5353 accept
+
     # Provisioning server (localhost only — already bound to 127.0.0.1)
     # No external access needed
 
@@ -450,6 +561,15 @@ APT
 success "Unattended upgrades configured"
 
 # ── Done ──────────────────────────────────────────────────────────────────────
+
+if [[ ${RECONCILE} -eq 1 ]]; then
+  if [[ ${BOOT_CHANGED} -eq 1 ]]; then
+    touch /run/reboot-required
+    info "Boot settings changed — /run/reboot-required set for update.sh"
+  fi
+  success "Reconcile complete"
+  exit 0
+fi
 
 if [[ ${UNATTENDED} -eq 1 ]]; then
   success "Install complete (unattended) — the caller reboots"
