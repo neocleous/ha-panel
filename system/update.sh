@@ -11,7 +11,8 @@
 #    5. Protect sensor-config.py  ← before git
 #    6. git reset --hard origin/main  (as the repo owner, not root)
 #    7. Restore ownership + sensor-config.py symlink
-#    8. Reboot if kernel/eeprom changed
+#   7a. install.sh --reconcile: new packages, services, boot settings
+#    8. Reboot if kernel/eeprom/boot settings changed
 #    9. Return kiosk to the dashboard; screen stays off until touched
 #
 #  Splash: /run/ha-panel-updating marks an update in progress — the chromium
@@ -248,6 +249,15 @@ log "Repo updated to $(repo_git rev-parse --short HEAD)."
 # 7. Verify ownership + sensor config symlink after git reset
 restore_repo_ownership
 restore_sensor_config_link
+
+# 7a. Reconcile: re-run the installer's steps (without its repo step) so
+#     packages, services and boot settings added to the repo reach this panel.
+#     A changed boot setting sets /run/reboot-required, checked below.
+splash_status 88 "Applying panel settings…"
+PANEL_USER_NAME="$(stat -c '%U' "${PANEL_BASE}" 2>/dev/null || echo root)"
+log "Reconciling install (as ${PANEL_USER_NAME})…"
+bash "${REPO_DIR}/system/install.sh" --unattended --user "${PANEL_USER_NAME}" --reconcile \
+  >> "${LOG_FILE}" 2>&1 || err "install.sh --reconcile failed"
 
 # Restart sensor daemon to pick up any code changes
 splash_status 92 "Restarting services…"
