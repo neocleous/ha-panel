@@ -118,7 +118,12 @@ rm -f "${TMP_UNIT}"
 
 systemctl daemon-reload
 systemctl enable ha-panel-voice.service
-if [[ ${CHANGED} -eq 1 ]]; then
+if [[ ${CHANGED} -eq 1 && ! -S "/run/user/${PANEL_UID}/pulse/native" ]]; then
+  # First install: the panel user's sound server is not up until the reboot
+  # that follows; starting now would only make the service restart-loop (and
+  # trip the USB watchdog). It starts at boot.
+  echo "LVA: ${COMMIT:0:7} installed; starts at the next boot as ${VOICE_NAME}"
+elif [[ ${CHANGED} -eq 1 ]]; then
   systemctl restart ha-panel-voice.service || true
   echo "LVA: ${COMMIT:0:7} installed, service (re)started as ${VOICE_NAME}"
 else
