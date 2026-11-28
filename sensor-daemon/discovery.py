@@ -126,6 +126,8 @@ def entities(root, features):
                     diagnostic=True),
             _sensor("Software version", "software_version", f"{h}/software_version",
                     state_class=None, diagnostic=True, icon="mdi:source-commit"),
+            _sensor("USB power cycles", "usb_power_cycles", f"{h}/usb_power_cycles",
+                    state_class="total_increasing", diagnostic=True, icon="mdi:usb-port"),
             _binary("Under-voltage", "under_voltage", f"{h}/under_voltage", "problem",
                     diagnostic=True),
             _binary("Under-voltage since boot", "under_voltage_since_boot",

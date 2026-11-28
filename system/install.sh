@@ -196,6 +196,16 @@ APT_PACKAGES=(
   wireplumber
   alsa-utils               # amixer: the amplifier's fixed level
 
+  # Voice (v5): linux-voice-assistant's build and run dependencies (its
+  # bare-metal install guide), and uhubctl for the USB watchdog
+  build-essential
+  python3-dev
+  libmpv-dev
+  libasound2-plugins
+  pulseaudio-utils         # pactl: LVA's start script waits for the sound server
+  avahi-utils
+  uhubctl
+
   # Python
   python3
   python3-pip
@@ -375,7 +385,8 @@ loginctl enable-linger "${PANEL_USER}" 2>/dev/null || warn "loginctl enable-ling
 
 AUDIO_SRC="${REPO_DIR}/system/audio"
 install_conf() {  # $1 = source file, $2 = target directory; sets BOOT_CHANGED on change
-  local dst="${2}/$(basename "${1}")"
+  local dst
+  dst="${2}/$(basename "${1}")"
   mkdir -p "${2}"
   if ! cmp -s "${1}" "${dst}" 2>/dev/null; then
     install -m 644 "${1}" "${dst}"
@@ -393,6 +404,25 @@ cp "${AUDIO_SRC}/ha-panel-amp-level.service" /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable ha-panel-amp-level.service
 success "Audio graph configured (takes effect at the next boot)"
+
+# ── Step 8b: Voice satellite and USB watchdog (v5) ────────────────────────────
+
+step "Voice satellite"
+
+# linux-voice-assistant at the commit pinned in system/voice/lva.pin; a no-op
+# when that commit is already built. A failure leaves the rest of the panel
+# working, and the next nightly reconcile tries again.
+if bash "${REPO_DIR}/system/voice/install-voice.sh" "${PANEL_USER}"; then
+  success "Voice satellite ready"
+else
+  err "Voice satellite install failed — see the log; retried at the next update"
+fi
+
+cp "${REPO_DIR}/system/voice/ha-panel-usb-watchdog.service" /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable ha-panel-usb-watchdog.service
+systemctl restart ha-panel-usb-watchdog.service || true
+success "USB watchdog enabled"
 
 # ── Step 9: ~/.bash_profile kiosk hook ───────────────────────────────────────
 
@@ -491,6 +521,11 @@ table inet filter {
 
     # SSH from local network only
     ip saddr ${LOCAL_SUBNET} tcp dport 22 accept
+
+    # Voice satellite: Home Assistant connects to its ESPHome API (6053),
+    # and finds it by mDNS (5353), from the local network only
+    ip saddr ${LOCAL_SUBNET} tcp dport 6053 accept
+    ip saddr ${LOCAL_SUBNET} udp dport 5353 accept
 
     # Provisioning server (localhost only — already bound to 127.0.0.1)
     # No external access needed

@@ -16,6 +16,8 @@ Readings:
   boot_time         when the Pi last booted, UTC    /proc/uptime
   wifi_signal       Wi-Fi signal, dBm               /proc/net/wireless
   software_version  short commit of the panel repo  git rev-parse --short HEAD
+  usb_power_cycles  ReSpeaker USB power cycles      /var/lib/ha-panel/usb-power-cycles
+                    by the watchdog, since install  (system/voice/usb-watchdog.sh)
 
 Throttled bits (Raspberry Pi documentation, vcgencmd get_throttled):
   0 under-voltage now, 1 ARM frequency capped now, 2 throttled now,
@@ -35,6 +37,7 @@ FAN_GLOB = "/sys/devices/platform/cooling_fan/hwmon/hwmon*/fan1_input"
 MEMINFO = "/proc/meminfo"
 UPTIME = "/proc/uptime"
 WIRELESS = "/proc/net/wireless"
+USB_CYCLES = "/var/lib/ha-panel/usb-power-cycles"
 
 THROTTLE_BITS = {
     "under_voltage": 0,
@@ -126,6 +129,16 @@ def parse_boot_time(text, now=None):
     return boot.isoformat()
 
 
+def parse_count(text):
+    """A file holding one non-negative integer; a missing file counts 0."""
+    if text is None:
+        return 0
+    try:
+        return max(0, int(text.strip()))
+    except ValueError:
+        return None
+
+
 def parse_wifi_signal(text, interface="wlan0"):
     """/proc/net/wireless -> signal level of the interface in dBm."""
     if not text:
@@ -193,6 +206,7 @@ class PiHealth:
             "boot_time": parse_boot_time(_read(UPTIME)),
             "wifi_signal": parse_wifi_signal(_read(WIRELESS)),
             "software_version": self.software_version(),
+            "usb_power_cycles": parse_count(_read(USB_CYCLES)),
         }
         flags = parse_throttled(_run(["vcgencmd", "get_throttled"]))
         for name in THROTTLE_BITS:

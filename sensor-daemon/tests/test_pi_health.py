@@ -54,3 +54,9 @@ def test_read_never_raises_off_pi():
     for name in ph.THROTTLE_BITS:
         assert name in data
     assert "cpu_temperature" in data
+
+
+def test_count():
+    assert ph.parse_count(None) == 0
+    assert ph.parse_count("3\n") == 3
+    assert ph.parse_count("x") is None
