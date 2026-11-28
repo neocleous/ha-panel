@@ -1,7 +1,9 @@
 smbus2>=0.4.3
 paho-mqtt>=1.6.1
 bme680>=1.0.5
-adafruit-circuitpython-vl53l0x>=3.6.9
 adafruit-circuitpython-veml7700>=1.1.13
 adafruit-blinka>=8.40.0
 RPi.GPIO>=0.7.1
+# LD2410C radar (UART0). Pinned: a small library, tested on LD2410C firmware
+# v2.04.23022511 and v2.44.25070917 (its README).
+aio-ld2410==1.1.0

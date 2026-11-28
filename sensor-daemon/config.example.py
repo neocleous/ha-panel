@@ -23,23 +23,34 @@ MQTT_TOPIC_ROOT = f"home/{PANEL_ID}"
 I2C_BUS = 1
 
 # Polling intervals in seconds
-POLL_INTERVAL_TOUCH = 0.1       # AT42QT1070 — 100ms
-POLL_INTERVAL_PROXIMITY = 0.2   # VL53L0X — 200ms
-POLL_INTERVAL_LIGHT = 10        # VEML6030 — 10s
-POLL_INTERVAL_ENV = 30          # BME680 — 30s
+POLL_INTERVAL_TOUCH = 0.1       # AT42QT1070 - 100ms
+POLL_INTERVAL_LIGHT = 10        # VEML6030 - 10s
+POLL_INTERVAL_ENV = 30          # BME680 - 30s
+POLL_INTERVAL_HEALTH = 60       # the Pi's own health - 60s
 
-# Screen wake proximity threshold in mm
-PROXIMITY_WAKE_THRESHOLD_MM = 120   # 12cm
+# What this panel has. Entities of a feature left out are not announced to HA.
+FEATURES = ("environment", "light", "touch", "radar", "health")
 
-# Backlight sysfs path
+# Touch keys: TOUCH_KEY_MAP[k] is the button number published for the chip's
+# KEYk. The touch board rev E runs KEY0..KEY3 left to right seen from the
+# front, rev C ran KEY3..KEY0; (3, 2, 1, 0) keeps each key position on the
+# button number (and so the HA action) it had on the first panel. Check at
+# bring-up: touch each key, left to right, and watch which button turns on.
+TOUCH_KEY_MAP = (3, 2, 1, 0)
+
+# BME680 calibration offsets, applied before publishing
+TEMPERATURE_OFFSET = 0.0   # degrees C
+HUMIDITY_OFFSET    = 0.0   # percent RH
+
+# LD2410C radar on UART0 (dtparam=uart0=on in config.txt)
+RADAR_DEVICE = "/dev/ttyAMA0"
+RADAR_BAUD = 256000
+
+# Backlight sysfs path (the HA backlight switch)
 BACKLIGHT_PATH = "/sys/class/backlight/11-0045/brightness"
 BACKLIGHT_MAX = 255
 BACKLIGHT_ON = 255
 BACKLIGHT_OFF = 0
-
-# Screen wake timeout in seconds — screen turns off after this
-# if no proximity detected
-SCREEN_TIMEOUT = 60
 
 # ── Auto-brightness (system/screen-sleep.py) ─────────────────────────────────
 # While the screen is awake, the backlight follows ambient lux from the
