@@ -337,7 +337,7 @@ LEAD_STEPS = {
         "note": "Solder before the driver goes into its box.", "tip": ""},
     4: {"do": ["Cut two black jumpers in half; take four halves.", MARK,
                "Solder to the radar by its printed labels, 118 mm from the contacts; leave its OUT pin unwired.",
-               *_xh(4, "radar socket", "VCC", "R"), BEEP],
+               *_xh(4, "radar socket", "VCC", "RA"), BEEP],
         "note": BEEP_NOTE, "tip": ""},
     5: {"do": ["Cut two black jumpers in half; take four halves.", MARK,
                "Solder to the touch board's lead pads by their printed labels, 87 mm from the contacts.",
@@ -349,7 +349,7 @@ LEAD_STEPS = {
         "note": BEEP_NOTE, "tip": ""},
     7: {"do": ["Take the four wires in the table's colours off the jumper strip.", MARK,
                "Cut the contacts off one end; solder that end to the light sensor by its printed labels, 116 mm from the other contacts.",
-               "Push the other contacts into a 1 × 4 housing in the table's order.", "Mark L on the housing at the red wire's end.", BEEP],
+               "Push the other contacts into a 1 × 4 housing in the table's order.", "Mark LX on the housing at the red wire's end.", BEEP],
         "note": BEEP_NOTE, "tip": ""},
     8: {"do": ["Take the three wires in the table's colours off the jumper strip.",
                "Find pad 1, the square pad: seen from the back it is bottom right of each block; the odd pads are the row along the board edge.",
@@ -380,24 +380,48 @@ LEAD_STEPS = {
                 "Set the strip in its place in the cap; mark the long edge that faces the screen.",
                 "Solder one end to the left strip's pads 1 to 5, wire tips toward the strip's inner end, the lead leaving over the diodes, off the marked edge; nothing toward the other long edge.",
                 "Hot-melt over the pads: a thin bead, no higher than the logic chip, not past the pads' inner end.",
-                "Solder the other end to the footprint whose left/right pad is tied to ground, as in the table, 230 mm between the ends.",
+                "Solder the other end to the footprint marked L, as in the table, 230 mm between the ends.",
                 "Bridge that footprint's two ground pads.", MIC_BEEP],
          "note": MIC_NOTE, "tip": ""},
     14: {"do": ["Cut both plugs off one 5-way cable.", MARK,
                 "Set the right strip in its place in the cap; mark its long edge that faces the screen: the other physical edge from the left strip's.",
                 "Solder one end to the right strip's pads 1 to 5, wire tips toward the inner end, the lead off the marked edge.",
                 "Hot-melt over the pads as on the left strip.",
-                "Solder the other end to the footprint whose left/right pad is tied to the supply, as in the table, 230 mm between the ends.",
+                "Solder the other end to the footprint marked R, as in the table, 230 mm between the ends.",
                 "Bridge that footprint's two ground pads.", MIC_BEEP],
          "note": MIC_NOTE, "tip": ""},
 }
+# The ReSpeaker's own microphone, MEMSensing MSM261D3526H1CPM (datasheet v1.2: land pattern p. 8, pin functions p. 10).
+# Seen on the board with the microphone off: one row 3 DATA, 2 CLK, 1 VDD; the other 4 GND, 5 L/R, 6 GND, pad 4 under pad 3.
+# A footprint can be turned on the board but never mirrored, so the ground row fixes where every pad is.
+def _pad(x, y, w, job):
+    return f'<rect class="f-{job}" x="{x}" y="{y}" width="{w}" height="61.9" rx="2" style="stroke:var(--ink);stroke-width:1.2"/>'
+
+
+def _lab(x, y, anchor, num, name):
+    return (f'<text x="{x}" y="{y}" text-anchor="{anchor}" style="font:600 14px var(--f-body);fill:var(--ink)">'
+            f'<tspan style="font-weight:700;fill:var(--accent)">{num}</tspan> {name}</text>')
+
+
+RESPEAKER_PADS_SVG = (
+    '<svg class="ps1pic" style="max-width:340px" viewBox="0 0 340 262" role="img" '
+    'aria-label="An emptied microphone footprint with its ground row nearest you: far row 3 data, 2 clock, 1 supply; near row 4 ground, 5 left/right, 6 ground">'
+    + _pad(98, 44, 37.3, "adat") + _pad(154.7, 44, 30, "aclk") + _pad(204.1, 44, 37.3, "vplus")
+    + _pad(98, 176.5, 37.3, "gnd") + _pad(154.7, 176.5, 30, "ctl") + _pad(204.1, 176.5, 37.3, "gnd")
+    + _lab(90, 80, "end", 3, "data") + _lab(169.7, 34, "middle", 2, "clock") + _lab(249.4, 80, "start", 1, "supply")
+    + _lab(90, 212, "end", 4, "ground") + _lab(169.7, 256, "middle", 5, "left/right") + _lab(249.4, 212, "start", 6, "ground")
+    + '</svg>')
+
 # A step that is not a lead, shown before the lead it prepares.
 STEPS_BEFORE_LEAD = {
     13: {"title": "Clear the ReSpeaker's microphone pads",
+         "picture": RESPEAKER_PADS_SVG,
          "do": ["Take the ReSpeaker's own two microphones off; wick their pads flat.",
-                "Find pads 1 to 6 of each empty footprint (Not in the records gives the method).",
-                "Mark the footprint whose left/right pad is tied to ground: it takes the left strip."],
-         "note": "", "tip": "Flux, then the iron tip flat on a microphone's lid; lift it with tweezers when it floats."},
+                "Beep each footprint's pads to the USB-C socket's shell: the row whose two end pads beep is the ground row.",
+                "Turn the board so a footprint's ground row is nearest you: its pads then lie as in the picture.",
+                "Beep pad 5 to the shell on both footprints: the one that beeps takes the left strip, the other the right strip.",
+                "Mark pad 1, and L or R, beside each footprint."],
+         "note": "Pass: pad 5 beeps to ground on exactly one footprint; if not, stop.", "tip": "Flux, then the iron tip flat on a microphone's lid; lift it with tweezers when it floats."},
 }
 # Ruling 2a: the sensor leads' grounds are brown strip wire with a black mark (the strip has four black wires, the leads need six grounds).
 SENSOR_GROUND_LEADS = {6, 7}

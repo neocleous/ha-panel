@@ -117,7 +117,7 @@ def build():
             continue
         pre = panel.STEPS_BEFORE_LEAD.get(l["n"])
         if pre:
-            lead_steps.append({"title": pre["title"], "show": str(l["n"]), "do": pre["do"], "note": pre["note"], "tip": pre["tip"]})
+            lead_steps.append({"title": pre["title"], "show": str(l["n"]), "picture": pre.get("picture"), "do": pre["do"], "note": pre["note"], "tip": pre["tip"]})
         rows = []
         head_a, head_b = PG.end_group(m, [a for a, _ in l["wires"]]), PG.end_group(m, [b for _, b in l["wires"]])
         for a, b in l["wires"]:
@@ -253,11 +253,9 @@ def build():
 
     # ------------------------------------------------------------------ not in the records (D575)
     open_plain = [
-        ("ReSpeaker microphone pads", "Where each pad is in the emptied footprints, and which footprint has left/right at ground.",
-         "Pads by number, from the pad drawing in the microphone's datasheet (MEMSensing MSM261D3526H1CPM): 1 supply, 2 clock, 3 data, "
-         "4 and 6 ground, 5 left/right. Check with the meter: on beep from the USB-C shell, pads 4 and 6 beep. ReSpeaker on USB, "
-         "microphones off: pad 1 reads the supply (3.3 V or 1.8 V). Pad 5 beeps to ground in one footprint (left strip) and reads the "
-         "supply in the other (right strip)."),
+        ("ReSpeaker microphone pads", "How each emptied footprint is turned on the board, and which has left/right at ground.",
+         "The step “Clear the ReSpeaker's microphone pads” finds both with the meter. The pad order is the maker's "
+         "(MEMSensing MSM261D3526H1CPM datasheet v1.2, land pattern)."),
         ("Light sensor board", "Which board, and its pad order.", "Solder by its printed labels."),
         ("BME680 board pad order", "Not recorded.", "Solder by its printed labels. SDO and CS stay free."),
         ("Display power lead", "Which wires carry 5 V and ground; their colours; the lead's length.",
