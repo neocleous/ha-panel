@@ -39,7 +39,7 @@ def end_name(model, pid):
     if dev == "respeaker":
         side, pad = rest.split(".")
         fn = label.split()[-1]
-        return f"ReSpeaker, emptied pads with left/right at {'ground' if side == 'L' else '3.3 V'}: {fn}"
+        return f"ReSpeaker, emptied pads with left/right at {'ground' if side == 'L' else 'the supply'}: {fn}"
     if dev in ("micL", "micR"):
         return f"{mod['name'].lower()}, pad {rest}"
     return f"{mod['name']}, {label}"
@@ -76,7 +76,7 @@ def end_short(model, pid, head):
         return f"pin {rest}"
     if dev == "respeaker":
         fn = panel.MODULES[dev]["pins"][rest][0].split()[-1]
-        return f"pad {rest.split('.')[1]}, " + {"VDD": "3.3 V", "GND": "ground", "CLK": "clock", "L/R": "left/right", "DATA": "data"}[fn]
+        return f"pad {rest.split('.')[1]}, " + {"VDD": "supply", "GND": "ground", "CLK": "clock", "L/R": "left/right", "DATA": "data"}[fn]
     if dev in ("micL", "micR"):
         return f"pad {rest}"
     return panel.MODULES[dev]["pins"][rest][0].replace("UART_", "")
@@ -168,8 +168,9 @@ def step_html(i, n, sid, st):
     if st.get("note") or st.get("fields"):
         body = f"<p>{st['note']}</p>" if st.get("note") else ""
         for f in st.get("fields", []):
-            body += (f'<div class="reading"><label for="{sid}-{f["id"]}">{f["label"]}</label>'
-                     f'<input id="{sid}-{f["id"]}" data-key="{sid}-{f["id"]}" inputmode="decimal" autocomplete="off"><span class="exp">{f["expect"]}</span></div>')
+            fid = f'{sid}-{i + 1}-{f["id"]}'
+            body += (f'<div class="reading"><label for="{fid}">{f["label"]}</label>'
+                     f'<input id="{fid}" data-key="{fid}" inputmode="decimal" autocomplete="off"><span class="exp">{f["expect"]}</span></div>')
         out.append(f'<div class="sh note">Note</div><div class="note-box">{body}</div>')
     if st.get("tip"):
         out.append(f'<div class="sh tip">Tip</div><p class="muted">{st["tip"]}</p>')
@@ -205,10 +206,12 @@ S.forEach((card, si) => {
       stage.querySelectorAll('.lead').forEach(g => g.classList.toggle('on', g.dataset.lead === sh));
       stage.querySelectorAll('.hub').forEach(g => g.classList.toggle('on', g.dataset.leads.split(' ').indexOf(sh) >= 0));
       if (!stage._full) stage._full = stage.getAttribute('viewBox');
-      const lit = stage.querySelector('.lead.on');
-      if (lit && stage.clientWidth < 700) { const b = lit.getBBox(), p = 30;
-        stage.setAttribute('viewBox', [b.x - p, b.y - p, b.width + 2 * p, b.height + 2 * p].map(n => n.toFixed(1)).join(' ')); }
-      else stage.setAttribute('viewBox', stage._full); }
+      const lit = stage.querySelector('.lead.on'), frame = stage.parentNode;
+      if (frame.clientWidth < 700) { let v = stage._full.split(' ').map(Number);
+        if (lit) { const b = lit.getBBox(), p = 30; v = [b.x - p, b.y - p, b.width + 2 * p, b.height + 2 * p]; }
+        stage.setAttribute('viewBox', v.map(n => n.toFixed(1)).join(' '));
+        stage.style.minWidth = Math.round(v[2] * 1.1) + 'px'; frame.scrollLeft = 0; }
+      else { stage.setAttribute('viewBox', stage._full); stage.style.minWidth = ''; } }
     store.set('hae-' + card.id, String(i));
     if (scroll) card.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
@@ -453,14 +456,14 @@ def wiring_svg(model):
             g(n).append(wire(f"M{MX0 - 10},{y:.1f} L{MX1 - 70},{y:.1f}", spec, [(MX0 + 2, y, False), (MX1 - 82, y, False)]))
             pa = a.split(":")[1]
             pb = b.split(".")[-1]
-            fn = {"VDD": "3.3 V", "GND": "ground", "CLK": "clock", "L/R": "left/right", "DATA": "data"}[panel.MODULES["respeaker"]["pins"][b.split(":")[1]][0].split()[-1]]
+            fn = {"VDD": "supply", "GND": "ground", "CLK": "clock", "L/R": "left/right", "DATA": "data"}[panel.MODULES["respeaker"]["pins"][b.split(":")[1]][0].split()[-1]]
             g(n).append(f'<text class="t-wp" x="{MX0 - 24}" y="{y + 4:.1f}" text-anchor="end">{pa}</text><text class="t-wp" x="{MX1 - 64}" y="{y + 4:.1f}">{pb} {esc(fn)}</text>')
         b4, b6 = l["bridge"]
         g(n).append(f'<text class="t-ws" x="{MX1 - 64}" y="{y0 + len(l["wires"]) * PIT + 14:.1f}">bridge 4 to 6</text>')
     out_m.append('<g class="hub" data-leads="13 14 16">' + module_box(MX1 - 74, 62, 140, 380, "", ""))
     out_m.append(f'<text class="t-w" x="{MX1 - 66}" y="80">ReSpeaker</text>')
-    out_m.append(f'<text class="t-ws" x="{MX1 - 66}" y="100">pads with left/right</text><text class="t-ws" x="{MX1 - 66}" y="112">at ground</text>'
-                 f'<text class="t-ws" x="{MX1 - 66}" y="270">pads with left/right</text><text class="t-ws" x="{MX1 - 66}" y="282">at 3.3 V</text></g>')
+    out_m.append(f'<text class="t-ws" x="{MX1 - 66}" y="100">pads with left/right</text><text class="t-ws" x="{MX1 - 66}" y="114">at ground</text>'
+                 f'<text class="t-ws" x="{MX1 - 66}" y="270">pads with left/right</text><text class="t-ws" x="{MX1 - 66}" y="284">at the supply</text></g>')
     svg += out_m + out_s
     for n, parts in sorted(groups.items(), key=lambda t: t[0]):
         svg.append(f'<g class="lead" data-lead="{n}">' + "".join(parts) + "</g>")

@@ -382,7 +382,7 @@ svg.uscale .ub.on{stroke:var(--ink);stroke-width:1.6}
 .ukey li{display:flex;align-items:center;gap:7px}
 .markkey{display:inline-block;width:22px;height:4px;background:linear-gradient(90deg,#d3302a 0 5px,#23282b 5px 17px,#d3302a 17px)}
 @media (max-width:900px){.umain{grid-template-columns:minmax(0,1fr)} .umain .vpanel{position:static}}
-@media (max-width:700px){.upane[data-pane=wire] svg{min-width:920px} .upane[data-pane=back] svg,.upane[data-pane=plan] svg{min-width:660px}}
+@media (max-width:700px){.upane[data-pane=wire] svg{min-width:1400px} .upane[data-pane=back] svg,.upane[data-pane=plan] svg{min-width:800px}}
 @media (prefers-reduced-motion: reduce){.ub{transition:none}}
 """
 

@@ -60,13 +60,6 @@ def build():
     dnp = [p["ref"] for p in main["parts"] if p["dnp"]]
     hc = R.hc
 
-    def where(ref):
-        r, _, n = ref.partition(".")
-        pad = m.pad("main", r, n) if n else m.parts[("main", r)]["pads"][0]
-        x, y = pad["xy"]
-        b = main["bbox"]
-        return f"{x - b[0]:.0f} mm from the left, {b[3] - y:.0f} mm up"
-
     # ------------------------------------------------------------------ header and warnings
     head = """<header>
 <div class="eyebrow">HA Touch Panel · electronics</div>
@@ -122,6 +115,9 @@ def build():
         st = panel.LEAD_STEPS.get(l["n"])
         if not st:
             continue
+        pre = panel.STEPS_BEFORE_LEAD.get(l["n"])
+        if pre:
+            lead_steps.append({"title": pre["title"], "show": str(l["n"]), "do": pre["do"], "note": pre["note"], "tip": pre["tip"]})
         rows = []
         head_a, head_b = PG.end_group(m, [a for a, _ in l["wires"]]), PG.end_group(m, [b for _, b in l["wires"]])
         for a, b in l["wires"]:
@@ -133,53 +129,77 @@ def build():
         lead_steps.append({"title": nm[0].upper() + nm[1:], "show": str(l["n"]), "do": st["do"],
                            "table": table([head_a or "From", head_b or "To", "Wire"], rows), "note": st["note"], "tip": st["tip"]})
     stage = PG.wiring_legend() + '<div class="wiring">' + PG.wiring_svg(m) + "</div>"
-    leads = section("Make the leads", PG.stepper("leads", "Make the leads", lead_steps, stage=stage), sid="leads")
+    leads = section("Make the leads", PG.stepper("leads-steps", "Make the leads", lead_steps, stage=stage), sid="leads")
 
     # ------------------------------------------------------------------ Pi header (lookup)
     pifig = section("Pi header", '<div class="diagram">' + R.pi_header_svg(m) + "</div>",
                     "Configuration: <code>dtoverlay=rpi-digiampplus,auto_mute_amp</code> · <code>dtparam=uart0=on</code> · <code>usb_max_current_enable=1</code> · EEPROM <code>PSU_MAX_CURRENT=5000</code> · I²C on.")
 
     # ------------------------------------------------------------------ first power: steps with readings
-    TP_NAMES = {"TP1": "20 V in, before the protection chip", "TP2": "20 V, after the protection chip", "TP3": "20 V current monitor",
-                "TP4": "protection chip fault", "TP6": "protection chip shutdown", "TP8": "5 V module input", "TP9": "5 V module output",
-                "TP10": "5 V after the Pi fuse", "TP11": "5 V at the Pi power socket", "TP12": "radar 5 V", "TP13": "5 V module trim",
+    TP_NAMES = {"TP1": "20 V in, before the protection chip", "TP2": "20 V, after the protection chip",
+                "TP4": "protection chip fault", "TP8": "20 V into the 5 V module", "TP9": "5 V module output",
+                "TP10": "5 V after the Pi fuse", "TP11": "5 V at the Pi power socket", "TP12": "radar 5 V",
                 "TP16": "3.3 V", "TP19": "amplifier fault", "F5.2": "amplifier supply, F5's right-hand pad"}
 
     sm = ASM.sm
 
     def tpf(ref, expect):
-        return {"id": ref.replace(".", "_"), "label": f"{TP_NAMES[ref]} <small>({ref.replace('.', ' pad ')}) · {where(ref)}</small>", "expect": expect}
+        return {"id": ref.replace(".", "_"), "label": f"{TP_NAMES[ref]} <small>({ref.replace('.', ' pad ')})</small>", "expect": expect}
+    radar_cmd = "python3 -c \"import serial; print(serial.Serial('/dev/ttyAMA0', 256000, timeout=10).read(230).hex(' '))\""
     power_steps = [
+        # The inlet board ships at 5 V; the protection chip stays off below 17.05 V. Proved here before the board sees it.
+        {"title": "The 20 V lead alone",
+         "do": ["Check the 20 V lead's plug is on nothing.", "Put its inlet board on the charger; switch the charger on.",
+                "Read DC volts across the inlet board's + and − pads.", "Switch the charger off."],
+         "note": "Pass: 19 to 21 V with the + pad positive; about 5 V: the 5V jumper is still closed.",
+         "fields": [{"id": "inlet", "label": "inlet board, + pad to − pad", "expect": "19–21 V"}]},
         {"title": "20 V only",
-         "do": ["Main board on the bench. Charger off.", "Plug only the 20 V lead, its inlet board on the charger.",
-                f"Black probe on the ground test pad {sm('TP7')}.",
-                "Charger on."],
-         "note": "Each pad below: mm from the left edge and up from the socket edge, door side up. Any reading out of range: charger off, stop.",
-         "fields": [tpf("TP1", "about 20 V"), tpf("TP2", "about 20 V"), tpf("TP8", "about 20 V"), tpf("F5.2", "about 20 V"),
-                    tpf("TP6", "about 2.7 V"), tpf("TP9", "4.90–5.10 V"), tpf("TP10", "4.90–5.10 V"), tpf("TP11", "4.90–5.10 V"),
-                    tpf("TP12", "4.90–5.10 V"), tpf("TP16", "about 0 V"), tpf("TP19", "about 0 V"), tpf("TP4", "about 0 V")]},
+         "do": ["Check the charger is off; lay the main board on the bench.",
+                f"Plug the 20 V lead onto the middle 2-way socket {sm('J1')}, red dot to red dot; plug nothing else.",
+                f"Put the black probe on the ground test pad {sm('TP7')}.",
+                "Switch the charger on."],
+         "note": "Any reading out of range: charger off, stop.",
+         "look": ["J1", "TP7", "TP1", "TP2", "TP8", "F5", "TP9", "TP10", "TP11", "TP12"],
+         "fields": [tpf("TP1", "19–21 V"), tpf("TP2", "19–21 V"), tpf("TP8", "19–21 V"), tpf("F5.2", "19–21 V"),
+                    tpf("TP9", "4.90–5.10 V"), tpf("TP10", "4.90–5.10 V"), tpf("TP11", "4.90–5.10 V"), tpf("TP12", "4.90–5.10 V")]},
         {"title": "Pi on",
-         "do": ["Charger off.", "Plug the three Pi housings, the display power lead and the display ribbon, then the Pi power cable.", "Charger on."],
+         "do": ["Switch the charger off.",
+                "Plug the Pi housings: 1 × 3 on pins 1, 3, 5, red at pin 1; 2 × 5 on pins 7 to 16; 2 × 3 on pins 35 to 40.",
+                "Plug the display power lead on pins 2, 4, 6, red at pin 2; then the display ribbon; then the Pi power cable.",
+                "Switch the charger on."],
          "note": "Pass: <code>vcgencmd get_throttled</code> reads <code>0x0</code>, and the readings below.",
+         "look": ["TP7", "TP16", "TP4", "TP19"],
          "fields": [tpf("TP16", "3.21–3.34 V"), tpf("TP4", "about 3.3 V"), tpf("TP19", "about 3.3 V")]},
         {"title": "5 V under load",
-         "do": ["Display on; run <code>stress-ng --cpu 4 --timeout 120</code>.",
-                f"While it runs, read <code>vcgencmd pmic_read_adc EXT5V_V</code> and the 5 V at the Pi power socket {sm('TP11')}."],
-         "note": "Pass: both 4.87 V or more. Lower: stop; the 5 V needs trimming before use.", "fields": [tpf("TP11", "4.87 V or more")]},
+         "do": ["Install the test tools once: <code>sudo apt install stress-ng i2c-tools python3-serial</code>.",
+                "Check the display is lit; run <code>stress-ng --cpu 4 --timeout 120 &amp;</code>.",
+                f"Read <code>vcgencmd pmic_read_adc EXT5V_V</code> and the 5 V at the Pi power socket {sm('TP11')} while it runs."],
+         "note": "Pass: both 4.87 V or more; lower: stop, the 5 V needs trimming before use.",
+         "look": ["TP7", "TP11"], "fields": [tpf("TP11", "4.87 V or more")]},
         {"title": "Configure and plug the sensors",
-         "do": ["Set in <code>config.txt</code>: <code>dtoverlay=rpi-digiampplus,auto_mute_amp</code>, <code>dtparam=uart0=on</code>, <code>usb_max_current_enable=1</code>; I²C on. EEPROM: <code>PSU_MAX_CURRENT=5000</code>.",
-                "Shut the Pi down; charger off.", "Plug the BME680, light-sensor, touch and radar leads.", "Charger on."],
-         "note": "Pass: the Pi boots first time. No boot, or a restart: stop.", "fields": [tpf("TP9", "4.90–5.10 V")]},
-        {"title": "The buses",
-         "do": ["Run <code>sudo i2cdetect -y 1</code>.",
-                "Pi under full load, radar running: <code>stty -F /dev/ttyAMA0 256000 raw; timeout 10 xxd /dev/ttyAMA0</code>."],
-         "note": "Pass: I²C shows <code>1b</code> touch, <code>48</code> light sensor, <code>UU</code> at <code>4c</code> amplifier, <code>76</code> or <code>77</code> BME680. "
-                 "Radar: every frame starts <code>F4 F3 F2 F1</code> and ends <code>F8 F7 F6 F5</code>; none broken.",
-         },
-        {"title": "Microphones",
-         "do": ["ReSpeaker's USB cable in the Pi.", "Run <code>arecord -l</code>."], "note": "Pass: the ReSpeaker is listed."},
+         "do": ["Add to <code>/boot/firmware/config.txt</code>: <code>dtoverlay=rpi-digiampplus,auto_mute_amp</code>, <code>dtparam=uart0=on</code>, <code>usb_max_current_enable=1</code>.",
+                "Run <code>sudo raspi-config nonint do_i2c 0</code>.",
+                "Run <code>sudo rpi-eeprom-config --edit</code>; set <code>PSU_MAX_CURRENT=5000</code>.",
+                "Shut the Pi down; switch the charger off.",
+                "Plug the BME680, light-sensor, touch and radar leads, mark to mark.", "Switch the charger on."],
+         "note": "Pass: the Pi boots first time; no boot, or a restart: stop.",
+         "look": ["J10", "J11", "J6", "J5", "TP7", "TP9"], "fields": [tpf("TP9", "4.90–5.10 V")]},
+        {"title": "The sensors' bus",
+         "do": ["Run <code>sudo i2cdetect -y 1</code>."],
+         "note": "Pass: <code>1b</code> touch, <code>48</code> light sensor, <code>UU</code> at <code>4c</code> amplifier, <code>76</code> or <code>77</code> BME680."},
+        # stty rejects 256000 before glibc 2.42 (Pi OS has 2.36 or 2.41); pyserial sets it.
+        {"title": "The radar",
+         "do": ["Run <code>stress-ng --cpu 4 --timeout 120 &amp;</code>.",
+                f"Run <code>{esc(radar_cmd)}</code> while it runs."],
+         "note": "Pass: <code>f4 f3 f2 f1</code> … <code>f8 f7 f6 f5</code> repeats, nothing between an <code>f5</code> and the next <code>f4</code>."},
+        {"title": "ReSpeaker on USB",
+         "do": ["Plug the ReSpeaker's USB cable into the Pi.", "Run <code>arecord -l</code>."], "note": "Pass: the ReSpeaker is listed."},
     ]
-    firstpower = section("First power", PG.stepper("power", "First power", power_steps), sid="power")
+    # Each step lights the pads it reads; the rest of the board stays faint behind them.
+    for st in power_steps:
+        st["data"] = {"cur": "", "done": "", "look": " ".join(st.pop("look", []))}
+    pstage = f'<div class="asm-stage">{ASM.board_svg(m, "main")}</div>'
+    firstpower = section("First power", PG.stepper("power-steps", "First power", power_steps, stage=pstage), sid="power")
 
     # ------------------------------------------------------------------ fit in the unit (after first power)
     order = " → ".join(f'{panel.SOCKET_NAMES[r]} <small>({r})</small>' for r in panel.PLUG_ORDER)
@@ -187,24 +207,34 @@ def build():
         {"title": "Speaker leads through the boxes", "show": "2",
          "do": ["Thread each speaker lead's contacts from inside its box out through the hole in its rear wall.",
                 "Hot-melt round the lead in the hole, from outside.",
-                "Push the contacts into a 2-way XH housing: + (the red-marked wire) in the place over the speaker socket's square pad. Tug each wire: it stays."],
-         "note": "Beep each wire from the housing to its tab: + in the place over the square pad. Fail: re-seat. Keep the left lead clear of the ReSpeaker USB cable while the left box slides back."},
+                "Push the contacts into a 2-way XH housing: + (the red-marked wire) in the place over the speaker socket's square pad.",
+                "Ignore the + printed above the left speaker socket: it sits over pin 2.",
+                "Tug each wire: it stays.", "Read ohms across each housing's two contacts.",
+                "Keep the left lead clear of the ReSpeaker USB cable while the left box slides back."],
+         "note": "Pass: a few ohms and a click from the cone; open: re-seat."},
         {"title": "Radar lead on its holder", "show": "4",
-         "do": ["Tie the radar lead through the slot in the holder's top plate, 10 mm behind the radar.", "Run it over the Pi to the board."]},
+         "do": ["Fix the radar lead with a cable tie through the slot in the holder's top plate, 10 mm behind the radar.", "Run it over the Pi to the board."]},
         {"title": "BME680 lead in its tray", "show": "6",
          "do": ["Thread the lead through the tray's slot.", "Wrap a plug of 2 mm foam round it in the slot."]},
         {"title": "Plug the leads", "show": "all",
-         "do": [f"Plug in this order: {order}.", "Match each plug's mark to the mark beside its socket."],
-         "note": "The 20 V plug goes first, on the middle 2-way socket. The Pi power cable goes last.",
-         "tip": "Speaker plugs: long-nose pliers on the housing's top and bottom; press home with closed tweezers."},
+         "do": ["Switch the charger off.",
+                "Check the Pi end is plugged as in First power, step 3, and the ReSpeaker USB cable is in the Pi's lower blue USB port.",
+                f"Plug onto the main board in this order: {order}.", "Match each plug's mark to the mark beside its socket."],
+         "note": "The 20 V plug goes first, on the middle 2-way socket; the Pi power cable goes last.",
+         "tip": "Speaker plugs: long-nose pliers on top and bottom; press home with closed tweezers."},
         {"title": "Coil the microphone leads", "show": "13",
-         "do": ["Once the module is home: coil each microphone lead's spare in three turns, about 19 mm across.", "Bind each coil with tape; lay it behind the screen plate."]},
-        {"title": "Speakers",
-         "do": ["Charger on; wait for the Pi to boot.", "Run <code>speaker-test -c 2 -t wav -l 1</code>."],
-         "note": "Pass: “Front Left” from the left speaker, “Front Right” from the right."},
+         "do": ["Coil each microphone lead's spare in three turns, about 19 mm across, once the display module is home.",
+                "Bind each coil with tape; lay it behind the screen plate."]},
+        {"title": "Speakers", "show": "2",
+         "do": ["Switch the charger on; wait for the Pi to boot.", "Run <code>speaker-test -c 2 -t wav -l 1</code>."],
+         "note": "Pass: “Front Left” from the left speaker, “Front Right” from the right, as you face the screen.",
+         "tip": "No sound: find the amplifier's card number N with <code>aplay -l</code>; add <code>-D plughw:N,0</code>."},
+        {"title": "Check again",
+         "do": ["Run <code>sudo i2cdetect -y 1</code> and <code>arecord -l</code>."],
+         "note": "Pass: the same four addresses, and the ReSpeaker listed."},
     ]
     fstage = PG.wiring_legend() + '<div class="wiring">' + PG.wiring_svg(m) + "</div>"
-    fitunit = section("Fit in the unit", PG.stepper("fit", "Fit in the unit", fit_steps, stage=fstage), sid="fit")
+    fitunit = section("Fit in the unit", PG.stepper("fit-steps", "Fit in the unit", fit_steps, stage=fstage), sid="fit")
 
     # ------------------------------------------------------------------ parts (lookup)
     def parts_rows(bkey):
@@ -218,13 +248,16 @@ def build():
                          "leave empty" if p["dnp"] else ("iron" if p["type"] == "through_hole" else "hotplate")])
         return rows
     head_p = ["On the board", "Value", "Part", "DigiKey", "Fit"]
-    plist = section("Parts", "<h3>Main board</h3>" + table(head_p, parts_rows("main"), "mono", stack=False) + "<h3>Touch board</h3>" + table(head_p, parts_rows("touch"), "mono", stack=False)
-                    + "<h3>Microphone strip, each</h3>" + table(head_p, parts_rows("mic"), "mono", stack=False), "LK1 is 1.0 mm tinned copper wire.")
+    plist = section("Parts", "<h3>Main board</h3>" + table(head_p, parts_rows("main"), "mono") + "<h3>Touch board</h3>" + table(head_p, parts_rows("touch"), "mono")
+                    + "<h3>Microphone strip, each</h3>" + table(head_p, parts_rows("mic"), "mono"), "LK1 is 1.0 mm tinned copper wire.")
 
     # ------------------------------------------------------------------ not in the records (D575)
     open_plain = [
-        ("ReSpeaker microphone pads", "Where pad 1 is in each emptied footprint, and which footprint has left/right at ground.",
-         "Meter on beep from the USB-C shell: pads 4 and 6 beep. ReSpeaker on USB, microphones off: pad 1 reads about 3.3 V. Pad 5 beeps to ground in one footprint (left strip) and reads 3.3 V in the other (right strip)."),
+        ("ReSpeaker microphone pads", "Where each pad is in the emptied footprints, and which footprint has left/right at ground.",
+         "Pads by number, from the pad drawing in the microphone's datasheet (MEMSensing MSM261D3526H1CPM): 1 supply, 2 clock, 3 data, "
+         "4 and 6 ground, 5 left/right. Check with the meter: on beep from the USB-C shell, pads 4 and 6 beep. ReSpeaker on USB, "
+         "microphones off: pad 1 reads the supply (3.3 V or 1.8 V). Pad 5 beeps to ground in one footprint (left strip) and reads the "
+         "supply in the other (right strip)."),
         ("Light sensor board", "Which board, and its pad order.", "Solder by its printed labels."),
         ("BME680 board pad order", "Not recorded.", "Solder by its printed labels. SDO and CS stay free."),
         ("Display power lead", "Which wires carry 5 V and ground; their colours; the lead's length.",

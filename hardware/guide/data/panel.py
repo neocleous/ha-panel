@@ -296,79 +296,108 @@ MODULES["bme680"]["name"] = "BME680 board"
 MODULES["inlet"]["name"] = "Inlet board"
 MODULES["display"]["name"] = "Display"
 
-# The steps for each lead (D572: Do, Note, Tip). Facts: harness list 2026-11-27 §1–§5.
+# KiCad's value text says 25 V (10 V on the two small boards) where the part bought is rated 16 V: KEMET C1206C106K4RACTU,
+# Yageo CC0603KRX7R7BB225, Taiyo Yuden EMK107BBJ106MA-T (touch-board README, Parts). The page shows the part's rating.
+VALUE_AS_FITTED = {("main", r): "10u 16V" for r in ("C8", "C11")}
+VALUE_AS_FITTED.update({("main", r): "2.2u 16V" for r in ("C106", "C107", "C113", "C114")})
+VALUE_AS_FITTED.update({("touch", "C2"): "10u 16V", ("mic", "C1"): "10u 16V"})
+
+# The steps for each lead (D572: Do, Note, Tip; D579: each Note and Tip one line). Facts: harness list 2026-11-27 §1–§5.
 # Which wire goes where, its colour and its mark come from the model and are tabled under each step; they are not typed here.
 MARK = "Mark each wire at both ends as in the table."
-BEEP = "Beep each wire end to end: each reaches its place in the table. Fail: re-seat before going on."
+BEEP = "Beep each wire end to end."
+BEEP_NOTE = "Pass: each wire reaches its place in the table; fail: re-seat."
+PADS_BEEP = "Beep each contact to its pad, then each pad to the pads beside it."
+PADS_NOTE = "Pass: each contact reaches its own pad only; black wires beep to each other."
+MIC_BEEP = "Beep each strip pad to its ReSpeaker pad, then strip pad 1 to strip pad 2."
+MIC_NOTE = "Pass: each strip pad reaches its own ReSpeaker pad; pads 1 and 2 don't stay beeping."
+PLUS_TAB = "Find the driver's + tab: its mark, or the test under Not in the records."
 
 
 def _xh(ways, socket, first, mark):
-    return (f"Push the contacts into a {ways}-way XH housing, in the table's order: {first} in the place over the {socket}'s square pad. "
-            f"Tug each wire: it stays. Mark the housing {mark}.")
+    return [f"Push the contacts into a {ways}-way XH housing in the table's order: {first} in the place over the {socket}'s square pad.",
+            "Tug each wire: it stays.", f"Mark the housing {mark}."]
 
 
 LEAD_STEPS = {
-    1: {"do": ["Cut one black jumper in half.", "Mark one half red at both ends: it is +.",
+    # The inlet board ships set to 5 V (its 5V jumper closed). Adafruit's pinout page: cut it and leave the other voltage
+    # jumpers open for 20 V; its overview speaks of a 20V jumper to close. The step covers both; First power, step 1, proves it.
+    1: {"do": ["Cut the inlet board's 5V jumper; leave 9V to 18V open; bridge a pad marked 20V if there is one.",
+               "Cut one black jumper in half.", "Mark one half red at both ends: it is +.",
                "Solder the cut ends to the inlet board's + and − pads, 90 mm from the contacts.",
-               _xh(2, "20 V socket", "+", "with a red dot")],
-        "note": BEEP + " Plugged on a speaker socket, 20 V destroys the board.", "tip": ""},
-    2: {"do": ["Cut one black jumper in half.", MARK,
+               *_xh(2, "20 V socket", "+", "with a red dot"), BEEP],
+        "note": BEEP_NOTE, "tip": ""},
+    2: {"do": ["Cut one black jumper in half.", MARK, PLUS_TAB,
                "Solder to the driver's + and − tabs, tabs pointing up toward the box's roof, about 135 mm from the contacts.",
                "Leave the housing off: the lead goes through the box's wall first (Fit in the unit)."],
         "note": "Solder before the driver goes into its box.", "tip": ""},
-    3: {"do": ["Cut one black jumper in half.", MARK,
+    3: {"do": ["Cut one black jumper in half.", MARK, PLUS_TAB,
                "Solder to the driver's + and − tabs, tabs pointing up, about 127 mm from the contacts.",
                "Leave the housing off: the lead goes through the box's wall first (Fit in the unit)."],
         "note": "Solder before the driver goes into its box.", "tip": ""},
     4: {"do": ["Cut two black jumpers in half; take four halves.", MARK,
-               "Solder to the radar by its printed labels, 118 mm from the contacts. Leave its OUT pin unwired.",
-               _xh(4, "radar socket", "VCC", "R")],
-        "note": BEEP, "tip": ""},
+               "Solder to the radar by its printed labels, 118 mm from the contacts; leave its OUT pin unwired.",
+               *_xh(4, "radar socket", "VCC", "R"), BEEP],
+        "note": BEEP_NOTE, "tip": ""},
     5: {"do": ["Cut two black jumpers in half; take four halves.", MARK,
                "Solder to the touch board's lead pads by their printed labels, 87 mm from the contacts.",
-               _xh(4, "touch socket", "VCC", "T")],
-        "note": BEEP + " This plug also fits the radar socket: match T to T.", "tip": ""},
+               *_xh(4, "touch socket", "VCC", "T"), BEEP],
+        "note": BEEP_NOTE, "tip": ""},
     6: {"do": ["Take the four wires in the table's colours off the jumper strip.", MARK,
                "Cut the contacts off one end; solder that end to the BME680 board by its printed labels, 93 mm from the other contacts.",
-               "Push the other contacts into a 1 × 4 housing in the table's order. Mark B at the red wire's end."],
-        "note": BEEP + " The header has no key: B to B, red on pin 1.", "tip": ""},
+               "Push the other contacts into a 1 × 4 housing in the table's order.", "Mark B on the housing at the red wire's end.", BEEP],
+        "note": BEEP_NOTE, "tip": ""},
     7: {"do": ["Take the four wires in the table's colours off the jumper strip.", MARK,
                "Cut the contacts off one end; solder that end to the light sensor by its printed labels, 116 mm from the other contacts.",
-               "Push the other contacts into a 1 × 4 housing in the table's order. Mark L at the red wire's end."],
-        "note": BEEP + " The header has no key: L to L, red on pin 1.", "tip": ""},
+               "Push the other contacts into a 1 × 4 housing in the table's order.", "Mark L on the housing at the red wire's end.", BEEP],
+        "note": BEEP_NOTE, "tip": ""},
     8: {"do": ["Take the three wires in the table's colours off the jumper strip.",
-               "Pad 1 is the square pad. Seen from the back it is bottom right of each block; odd pads are the row along the board edge.",
-               "Cut the contacts off one end. Push each wire through its pad from the back of the board and solder it on the door side, 70 mm from the contacts.",
-               "Push the other contacts into a 1 × 3 housing for Pi pins 1, 3 and 5."],
-        "note": "", "tip": ""},
+               "Find pad 1, the square pad: seen from the back it is bottom right of each block; the odd pads are the row along the board edge.",
+               "Cut the contacts off one end; push each wire through its pad from the back of the board and solder it on the door side, 70 mm from the contacts.",
+               "Push the other contacts into a 1 × 3 housing in the table's order, for Pi pins 1, 3 and 5.", PADS_BEEP],
+        "note": "Pass: each contact reaches its own pad only.", "tip": ""},
     9: {"do": ["Take the six wires in the table's colours off the jumper strip.",
-               "Cut the contacts off one end. Push each through its pad from the back (pad numbers as in the previous step) and solder it on the door side, 70 mm from the contacts.",
-               "Push the other contacts into a 2 × 5 housing for Pi pins 7 to 16. Pins 7, 11, 13 and 16 stay empty."],
-        "note": "", "tip": "Seat the empty housing on the Pi header, then push each contact in from behind onto its pin."},
+               "Cut the contacts off one end; push each through its pad from the back (pad numbers as in the previous step) and solder it on the door side, 70 mm from the contacts.",
+               "Leave pad 10 empty.",
+               "Seat an empty 2 × 5 housing on Pi pins 7 to 16; push each contact in from behind onto its pin.",
+               "Leave pins 7, 11, 13 and 16 empty.", PADS_BEEP],
+        "note": PADS_NOTE, "tip": ""},
     10: {"do": ["Take the four wires in the table's colours off the jumper strip.",
-                "Cut the contacts off one end. Push each through its pad from the back (pad numbers as two steps back) and solder it on the door side, 70 mm from the contacts.",
-                "Push the other contacts into a 2 × 3 housing for Pi pins 35 to 40. Pins 36 and 37 stay empty."],
-         "note": "Two orange wires: pad 2 goes to Pi pin 38, pad 4 to Pi pin 40.",
-         "tip": "Tag the pad-4 wire at both ends before you cut its contact. Seat the empty housing on the Pi header, then push each contact in from behind onto its pin."},
-    11: {"do": ["Plug the display's own lead onto its 4-pin header.", "Find ground: it beeps to a display mounting screw. Find 5 V: the wire at the header pin printed 5V."
+                "Tag the orange wire for pad 4 at both ends: it goes to Pi pin 40, the other orange wire to pin 38.",
+                "Cut the contacts off one end; push each through its pad from the back (pad numbers as two steps back) and solder it on the door side, 70 mm from the contacts.",
+                "Seat an empty 2 × 3 housing on Pi pins 35 to 40; push each contact in from behind onto its pin.",
+                "Leave pins 36 and 37 empty.", PADS_BEEP],
+         "note": PADS_NOTE, "tip": ""},
+    11: {"do": ["Plug the display's own lead onto its 4-pin header.",
+                "Find ground: the contact that beeps to a display mounting screw.",
+                "Find 5 V: the wire at the header pin printed 5V; no print: Not in the records gives the test.",
                 "Cut the 5 V and ground wires short of the lead's Pi-end housing; take their contacts out of it.",
                 "Splice a red jumper-strip wire to 5 V and a black one to ground, heat-shrink over each: 180 mm from the display's header to the contacts.",
-                "Push red into the housing's pin-2 end, black into its pin-6 end."],
-         "note": "Pins 2 and 4 are both 5 V: check the row before pressing the housing home.", "tip": "Insulate the lead's two unused wires."},
-    13: {"do": ["On the ReSpeaker, take off its own two microphones and wick their pads flat.",
-                "Meter the two empty footprints: find each one's pad 1 and its left/right pad (Not in the records gives the method).",
-                "Cut both plugs off one 5-way cable.", MARK,
+                "Push red into the housing's pin-2 end, black into its pin-6 end.",
+                "Insulate the lead's two unused wires."],
+         "note": "Pins 2 and 4 are both 5 V: check the row before pressing the housing home.", "tip": ""},
+    13: {"do": ["Cut both plugs off one 5-way cable.", MARK,
                 "Set the strip in its place in the cap; mark the long edge that faces the screen.",
-                "Solder one end to the left strip's pads 1 to 5, wire tips toward the strip's inner end, so the lead leaves over the diodes, off the marked edge. Nothing toward the other long edge.",
+                "Solder one end to the left strip's pads 1 to 5, wire tips toward the strip's inner end, the lead leaving over the diodes, off the marked edge; nothing toward the other long edge.",
                 "Hot-melt over the pads: a thin bead, no higher than the logic chip, not past the pads' inner end.",
-                "Solder the other end to the empty footprint whose left/right pad is tied to ground, as in the table. Bridge its two ground pads. 230 mm between the ends."],
-         "note": "", "tip": ""},
+                "Solder the other end to the footprint whose left/right pad is tied to ground, as in the table, 230 mm between the ends.",
+                "Bridge that footprint's two ground pads.", MIC_BEEP],
+         "note": MIC_NOTE, "tip": ""},
     14: {"do": ["Cut both plugs off one 5-way cable.", MARK,
-                "Set the right strip in its place in the cap; mark its long edge that faces the screen. It is the other physical edge from the left strip's.",
+                "Set the right strip in its place in the cap; mark its long edge that faces the screen: the other physical edge from the left strip's.",
                 "Solder one end to the right strip's pads 1 to 5, wire tips toward the inner end, the lead off the marked edge.",
                 "Hot-melt over the pads as on the left strip.",
-                "Solder the other end to the empty footprint whose left/right pad is tied to 3.3 V, as in the table. Bridge its two ground pads. 230 mm between the ends."],
-         "note": "", "tip": ""},
+                "Solder the other end to the footprint whose left/right pad is tied to the supply, as in the table, 230 mm between the ends.",
+                "Bridge that footprint's two ground pads.", MIC_BEEP],
+         "note": MIC_NOTE, "tip": ""},
+}
+# A step that is not a lead, shown before the lead it prepares.
+STEPS_BEFORE_LEAD = {
+    13: {"title": "Clear the ReSpeaker's microphone pads",
+         "do": ["Take the ReSpeaker's own two microphones off; wick their pads flat.",
+                "Find pads 1 to 6 of each empty footprint (Not in the records gives the method).",
+                "Mark the footprint whose left/right pad is tied to ground: it takes the left strip."],
+         "note": "", "tip": "Flux, then the iron tip flat on a microphone's lid; lift it with tweezers when it floats."},
 }
 # Ruling 2a: the sensor leads' grounds are brown strip wire with a black mark (the strip has four black wires, the leads need six grounds).
 SENSOR_GROUND_LEADS = {6, 7}

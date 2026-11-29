@@ -64,7 +64,9 @@ def parse_bom(path):
         if not key:
             continue
         for ref in [r.strip() for r in row["References"].split(",")]:
-            by_ref[(key, ref)] = row
+            run = re.match(r"^([A-Z]+)(\d+)[–-](?:[A-Z]+)?(\d+)$", ref)
+            for one in ([f"{run.group(1)}{i}" for i in range(int(run.group(2)), int(run.group(3)) + 1)] if run else [ref]):
+                by_ref[(key, one)] = row
     return by_ref
 
 
@@ -77,6 +79,7 @@ class Model:
             for p in b["parts"]:
                 for pad in p["pads"]:
                     pad["net"] = short_net(pad["net"])
+                p["value"] = panel.VALUE_AS_FITTED.get((key, p["ref"]), p["value"])
             self.boards[key] = b
         self.parts = {(k, p["ref"]): p for k, b in self.boards.items() for p in b["parts"]}
         self.bom = parse_bom(os.path.join(HW, "notes", "bom-2026-11-17.csv"))

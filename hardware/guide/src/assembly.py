@@ -55,7 +55,8 @@ def board_svg(model, bkey):
         s = R.small_board_svg(model, "touch", R.S_TOUCH, "TOUCH BOARD REV E", "back face up · 90 × 44 mm", True)
     else:
         s = R.small_board_svg(model, "mic", R.S_MIC, "MICROPHONE STRIP REV 3", "back face up · 28 × 6 mm", True)
-    # Red rings on pin 1 of every part that has a way round (chips, diodes, the round capacitors, the power module).
+    # Red rings on pin 1 of every part that has a way round (chips, diodes, the round capacitors, the power module,
+    # the plug sockets and the sensor headers).
     from svgboard import View
     scale = {"main": R.S_MAIN, "touch": R.S_TOUCH, "mic": R.S_MIC}[bkey]
     v = View(model.boards[bkey], scale, 40, 70, mirror=(bkey != "main"))
@@ -74,6 +75,8 @@ def board_svg(model, bkey):
         v = NAMES.get((bkey, r)) or NAMES.get(r)
         if v is None:
             v = nice(str(p["value"] or ""), r).split(",")[0]
+            if v == "0.1 µF":  # KiCad writes C100 and C121 as 0.1u; the steps say 100 nF
+                v = "100 nF"
             if bkey == "main" and r in ("C103",):
                 v += ", 50 V"
             if bkey == "main" and r in ("C105", "C112", "C118", "C119", "C120"):
@@ -90,11 +93,14 @@ NAMES = {("main", "U100"): "amplifier", ("main", "U1"): "protection chip", ("mai
          ("main", "J5"): "radar socket", ("main", "J6"): "touch socket", ("main", "J8"): "left speaker", ("main", "J9"): "right speaker",
          ("main", "J10"): "BME680 header", ("main", "J11"): "light-sensor header", ("main", "J7"): "stays empty",
          ("main", "TP7"): "ground", ("main", "TP2"): "20 V", ("main", "TP9"): "5 V", ("main", "TP16"): "3.3 V",
+         ("main", "TP1"): "20 V in", ("main", "TP8"): "20 V into the 5 V module", ("main", "TP10"): "5 V after the Pi fuse",
+         ("main", "TP11"): "5 V at the Pi socket", ("main", "TP12"): "radar 5 V", ("main", "TP4"): "protection fault",
+         ("main", "TP19"): "amplifier fault", ("touch", "J1"): "lead pads", ("mic", "J1"): "lead pads 1 to 5",
          ("touch", "U1"): "touch chip", ("mic", "U1"): "logic chip", ("mic", "MK1"): "microphone",
          ("mic", "D1"): "protection diode", ("mic", "D2"): "protection diode", ("mic", "D3"): "protection diode"}
 
 
-POLAR = {"main": ["U100", "U1", "U2", "D1", "D2", "C5", "C6", "C7", "PS1"], "touch": ["U1"], "mic": ["U1", "D1", "D2", "D3"]}
+POLAR = {"main": ["U100", "U1", "U2", "D1", "D2", "C5", "C6", "C7", "PS1", "J1", "J8", "J9", "J5", "J6", "J10", "J11"], "touch": ["U1"], "mic": ["U1", "D1", "D2", "D3"]}
 
 
 def _stamp(steps):
@@ -112,9 +118,11 @@ def refs(*rs):
     return " ".join(hc(r) for r in rs)
 
 
-SHORTS = (f"Meter on ohms, black probe on the ground test pad {sm('TP7')}. Red probe in turn on 20 V in {sm('TP1')}, "
-          f"20 V {sm('TP2')}, 5 V {sm('TP9')}, 3.3 V {sm('TP16')} and the right-hand pad of the amplifier's fuse {sm('F5 pad 2')}.")
-SHORTS_NOTE = "Pass: each reads open, or climbs toward open as the capacitors charge. Fail: a steady few ohms or less: find the short before going on."
+SHORTS_DO = [f"Set the meter to ohms; black probe on the ground test pad {sm('TP7')}.",
+             f"Touch the red probe in turn to 20 V in {sm('TP1')}, 20 V {sm('TP2')}, 5 V {sm('TP9')}, 3.3 V {sm('TP16')} and the right-hand pad of the amplifier's fuse {sm('F5 pad 2')}."]
+SHORTS_LOOK = ["TP7", "TP1", "TP2", "TP9", "TP16", "F5"]
+# TP1 sits on the under- and over-voltage divider (R1 + R2 + R3 = 443 kΩ to ground): it never reads open.
+HOTPLATE = "Set 150 °C for 90 s, then 230 °C; switch off 30 s after the last pad turns shiny."
 
 
 def main_steps(model):
@@ -125,25 +133,25 @@ def main_steps(model):
     s0805 = ["R12", "C1", "C10", "C109", "C110", "C116", "C117", "C12", "C101", "C102", "C122", "C123"]
     steps = [
         {"title": "Test-fit the 5 V power module",
-         "do": [f"Push the 5 V power module {sm('PS1')} into its 13 holes, pin 1 at the end marked “+Vo”. Don't solder.",
+         "do": ["Set the meter to beep; find the end of the module's pin row whose four end pins beep together: that end is pin 1.",
+                f"Push the 5 V power module {sm('PS1')} into its 13 holes, pin 1 at the board's “+Vo” mark; don't solder.",
                 "Hold it upright and look straight down."],
-         "note": "Pass: the body stays inside its printed rectangle, clear of the outlines of the two large round capacitors and the coil. "
-                 "Fail: stop; don't build this board.",
+         "note": "Body inside its printed rectangle, clear of the capacitor and coil outlines; if not, stop.",
          "look": ["PS1", "C5", "C6", "L1"]},
         {"title": "Check the bare board for shorts",
-         "do": [f"Meter on ohms, black probe on the ground test pad {sm('TP7')}.",
-                f"Red probe in turn on 20 V {sm('TP2')}, 5 V {sm('TP9')}, 3.3 V {sm('TP16')} and the right-hand pad of the amplifier's fuse {sm('F5 pad 2')}."],
-         "note": "Pass: each reads open. Fail: stop; the board is faulty.",
+         "do": [f"Set the meter to ohms; black probe on the ground test pad {sm('TP7')}.",
+                f"Touch the red probe in turn to 20 V {sm('TP2')}, 5 V {sm('TP9')}, 3.3 V {sm('TP16')} and the right-hand pad of the amplifier's fuse {sm('F5 pad 2')}."],
+         "note": "Pass: each reads open; fail: stop, the board is faulty.",
          "look": ["TP7", "TP2", "TP9", "TP16", "F5"]},
         {"title": "Paste the board",
          "do": ["Line the main board's stencil up on the pads; tape it down along one edge.",
-                "Paste with one firm pass of the squeegee. Lift the stencil straight up."],
-         "note": "Paste on every surface-mount pad, the empty places too; none on the test pads or the through-holes.",
-         "tip": "Smeared or thin under the amplifier: wipe the board with IPA on a lint-free wipe, let it dry, paste again."},
+                "Paste with one firm pass of the squeegee; lift the stencil straight up."],
+         "note": "Paste on every surface-mount pad, empty places too; none on test pads or holes.",
+         "tip": "Smeared or thin under the amplifier: wipe with IPA, let it dry, paste again."},
         {"title": "Place the three chips",
          "do": [f"Place the amplifier chip {sm('U100')} and the 20 V protection chip {sm('U1')}: the dot at the red ring.",
                 f"Place the 3.3 V regulator {sm('U2')}: three legs on the three-pad side; it fits one way."],
-         "tip": "Set each chip down square in one go; nudge it on its pads, don't drag it through the paste.",
+         "tip": "Set each chip down square in one go; nudge it, don't drag it through the paste.",
          "parts": ["U100", "U1", "U2"]},
         {"title": "Place the diodes",
          "do": [f"Place the 20 V surge diode {sm('D1')} and the 5 V surge diode {sm('D2')}, each straight from its own tape: they look alike.",
@@ -151,23 +159,23 @@ def main_steps(model):
          "parts": ["D1", "D2"]},
         {"title": "Place the small resistors (0603), one value at a time",
          "do": [
-                f"412 kΩ: {refs('R1')}", f"9.09 kΩ: {refs('R2')}", f"22.1 kΩ: {refs('R3')}", f"5.49 kΩ: {refs('R4')}",
-                f"10 kΩ: {refs('R5', 'R10', 'R11')}", f"100 kΩ: {refs('R6', 'R13', 'R17', 'R18', 'R100', 'R102', 'R103', 'R104', 'R105')}",
-                f"150 kΩ: {refs('R101')}", f"4.7 kΩ: {refs('R19')}", f"0 Ω: {refs('R7', 'R14', 'R15', 'R16', 'R26')}",
+                f"Place 412 kΩ: {refs('R1')}", f"Place 9.09 kΩ: {refs('R2')}", f"Place 22.1 kΩ: {refs('R3')}", f"Place 5.49 kΩ: {refs('R4')}",
+                f"Place 10 kΩ: {refs('R5', 'R10', 'R11')}", f"Place 100 kΩ: {refs('R6', 'R13', 'R17', 'R18', 'R100', 'R102', 'R103', 'R104', 'R105')}",
+                f"Place 150 kΩ: {refs('R101')}", f"Place 4.7 kΩ: {refs('R19')}", f"Place 0 Ω: {refs('R7', 'R14', 'R15', 'R16', 'R26')}",
                 f"Leave empty: {refs('R20', 'R21', 'R22', 'R23', 'R24', 'R25', 'R27')}"],
          "tip": "Straight from its tape; close the tape before the next.",
          "parts": r0603},
         {"title": "Place the small capacitors (0603), one value at a time",
          "do": [
-                f"100 nF: {refs('C2', 'C4', 'C9', 'C100', 'C121')}", f"47 nF: {refs('C3')}", f"0.22 µF: {refs('C104', 'C108', 'C111', 'C115')}",
-                f"1 µF, 50 V: {refs('C103')}", f"1 µF, 25 V: {refs('C105', 'C112', 'C118', 'C119', 'C120')}",
-                f"2.2 µF: {refs('C106', 'C107', 'C113', 'C114')}"],
+                f"Place 100 nF: {refs('C2', 'C4', 'C9', 'C100', 'C121')}", f"Place 47 nF: {refs('C3')}", f"Place 0.22 µF: {refs('C104', 'C108', 'C111', 'C115')}",
+                f"Place 1 µF, 50 V: {refs('C103')}", f"Place 1 µF, 25 V: {refs('C105', 'C112', 'C118', 'C119', 'C120')}",
+                f"Place 2.2 µF: {refs('C106', 'C107', 'C113', 'C114')}"],
          "tip": "Capacitors carry no marking: straight from the tape, close it before the next.",
          "parts": c0603},
         {"title": "Place the 0805 parts, one value at a time",
          "do": [
-                f"2.2 Ω: {refs('R12')}", f"1 µF: {refs('C1', 'C10')}", f"0.68 µF: {refs('C109', 'C110', 'C116', 'C117')}",
-                f"4.7 µF: {refs('C12', 'C101', 'C102', 'C122', 'C123')}", f"Leave empty: {refs('R8', 'R9')}"],
+                f"Place 2.2 Ω: {refs('R12')}", f"Place 1 µF: {refs('C1', 'C10')}", f"Place 0.68 µF: {refs('C109', 'C110', 'C116', 'C117')}",
+                f"Place 4.7 µF: {refs('C12', 'C101', 'C102', 'C122', 'C123')}", f"Leave empty: {refs('R8', 'R9')}"],
          "parts": s0805},
         {"title": "Place the fuses and 1206 capacitors",
          "do": [f"Place 10 µF (1206): {refs('C8', 'C11')}",
@@ -180,21 +188,28 @@ def main_steps(model):
          "parts": ["L100", "L101", "L102", "L103", "L1"]},
         {"title": "Check before heating",
          "do": ["Compare the board with the drawing: every pasted place has its part, the nine empty places stay empty.",
-                "Check each part sits square on its pads; chips and diodes match the red rings."],
-         "tip": "A photo now makes the inspection after the hotplate quicker."},
+                "Check each part sits square on its pads; chips and diodes match the red rings.",
+                f"Read the marking on each of the three fuses: 5 A {sm('F1')}, 10 A {sm('F2')}, 1 A {sm('F3')}."],
+         "tip": "A photo now makes the inspection after the hotplate quicker.",
+         "look": ["F1", "F2", "F3"]},
         {"title": "Reflow on the hotplate",
          "do": ["Lay the board on the hotplate, door side up.",
                 "Set 150 °C; hold 90 s once the plate is there.",
-                "Set 230 °C. Watch the paste turn from grey to shiny; the last to go are under the large parts.",
-                "30 s after the last pad turns shiny, switch off. Let it cool where it lies until the solder has set."],
+                "Set 230 °C; watch the paste turn from grey to shiny, last under the large parts.",
+                "Switch off 30 s after the last pad turns shiny; let the board cool where it lies until the solder has set."],
          "note": "One pass only."},
         {"title": "Inspect and touch up",
-         "do": [f"Under magnification, check every pin of the amplifier and protection chips {sm('U100, U1')} for bridges and lifted pins.",
+         "do": [f"Check every pin of the amplifier and protection chips {sm('U100, U1')} under magnification for bridges and lifted pins.",
                 "Check every other joint."],
-         "tip": "A bridge: flux on it, then a clean iron tip along the pins, or wick. Leave the flux residue."},
-        {"title": "Check the supplies for shorts", "do": [SHORTS], "note": SHORTS_NOTE},
+         "tip": "A bridge: flux, then a clean iron tip along the pins, or wick; leave the flux residue.",
+         "look": ["U100", "U1"]},
+        {"title": "Check the supplies for shorts", "do": SHORTS_DO,
+         "note": "Pass: 20 V in settles at a few hundred kΩ, the rest read open or climb; fail: a steady few ohms.",
+         "look": SHORTS_LOOK},
         {"title": "Fit the wire link",
-         "do": [f"Fit the wire link {sm('LK1')}: 1.0 mm tinned copper wire, in from the door side, soldered on the back. Every through-hole part goes in the same way."],
+         "do": [f"Fit the wire link {sm('LK1')}: 1.0 mm tinned copper wire, in from the door side, soldered on the back.",
+                "Fit every through-hole part the same way: in from the door side, soldered on the back.",
+                f"Leave the row of pads at the top left {sm('J7')} empty."],
          "tip": "Solder one end, check it lies flat, then the other.",
          "parts": ["LK1"]},
         {"title": "Fit the Pi power socket",
@@ -202,52 +217,55 @@ def main_steps(model):
          "tip": "Fine tip; fill each hole: the pins barely come through.",
          "parts": ["J2"]},
         {"title": "Fit the plug sockets",
-         "do": [f"Fit the 2-way sockets: 20 V {sm('J1')} in the middle, left speaker {sm('J8')}, right speaker {sm('J9')}.",
-                f"Fit the 4-way sockets: radar {sm('J5')}, touch {sm('J6')}.",
-                "Each flat on the board, its outline on the printed one.",
-                f"With a fine marker, beside each socket: 20 V {sm('J1')} a red dot; radar {sm('J5')} R; touch {sm('J6')} T."],
+         "do": [f"Mark beside each socket's square pad (pin 1, red ring): 20 V {sm('J1')} a red dot; radar {sm('J5')} R; touch {sm('J6')} T.",
+                "Turn the board door side up, the socket edge toward you.",
+                f"Fit the three 2-way sockets, slotted wall away from you: 20 V {sm('J1')} in the middle, left speaker {sm('J8')}, right speaker {sm('J9')}.",
+                f"Fit the two 4-way sockets, slotted wall to the left: radar {sm('J5')}, touch {sm('J6')}.",
+                "Seat each flat, its slots over the gaps in the printed outline."],
+         "note": "A socket turned round reverses its plug: check all five before soldering.",
          "tip": "Solder one pin, check the socket sits flat, re-melt if not, then the rest.",
          "parts": ["J1", "J8", "J9", "J5", "J6"]},
         {"title": "Fit the sensor headers",
-         "do": [f"Before fitting, mark beside each header's square pad (pin 1): BME680 {sm('J10')} B; light sensor {sm('J11')} L.",
+         "do": [f"Mark beside each header's square pad (pin 1, red ring): BME680 {sm('J10')} B; light sensor {sm('J11')} L.",
                 "Fit the two 1 × 4 pin headers, short pins through the board."],
          "parts": ["J10", "J11"]},
-        {"title": "Fit the small capacitor",
-         "do": [f"Fit 22 µF {sm('C7')}: the long (+) lead in the hole at the red ring. The stripe on the can marks −."],
-         "parts": ["C7"]},
-        {"title": "Fit the large capacitors",
-         "do": [f"Fit 120 µF {sm('C5, C6')}: the long (+) lead in the hole at the red ring, seated on the board. The stripe marks −."],
-         "parts": ["C5", "C6"]},
+        {"title": "Fit the three round capacitors",
+         "do": [f"Fit 22 µF {sm('C7')}, then 120 µF {sm('C5, C6')}: the long (+) lead in the hole at the red ring, the can seated on the board.",
+                "Check each can's stripe, which marks −, is on the side away from the red ring."],
+         "parts": ["C7", "C5", "C6"]},
         {"title": "Fit the power module",
-         "do": [f"Fit the 5 V power module {sm('PS1')}: pin 1 at the red ring, the end marked “+Vo”; upright and seated.",
+         "do": [f"Fit the 5 V power module {sm('PS1')}: pin 1, the end found in step 1, at the red ring and “+Vo”; upright and seated.",
                 "Solder the two end pins, check it is upright, then the rest."],
          "parts": ["PS1"]},
         {"title": "Trim the leads",
-         "do": [f"Cut the leads of the three round capacitors and the wire link {sm('C5, C6, C7, LK1')} as short as flush cutters go, 1.5 mm at most."],
-         "note": f"The row of pads at the top left {sm('J7')} stays empty."},
-        {"title": "Check the supplies again", "do": [SHORTS], "note": SHORTS_NOTE},
+         "do": [f"Cut the leads of the three round capacitors and the wire link {sm('C5, C6, C7, LK1')} flush."],
+         "look": ["C5", "C6", "C7", "LK1"]},
+        {"title": "Check the supplies again", "do": SHORTS_DO,
+         "note": "Pass: no pad reads a steady few ohms or less; fail: find the short before power.",
+         "look": SHORTS_LOOK},
     ]
     return _stamp(steps)
 
 
 def touch_steps(model):
     steps = [
-        {"title": "Check the bare board", "do": ["Meter on ohms across the lead's pads marked VCC and GND."], "note": "Pass: open."},
+        {"title": "Check the bare board", "do": ["Set the meter to ohms; read across the lead's pads marked VCC and GND."], "note": "Pass: open.",
+         "look": ["J1"]},
         {"title": "Paste the back",
          "do": ["Lay the board face-down, the four touch pads underneath.",
                 "Line up the touch board's openings on the second stencil; tape over the strip's openings.",
                 "Paste with one pass of the squeegee; lift the stencil straight up."],
-         "note": "The lead's four pads get no paste. Use the stencil as it comes; don't turn it over."},
+         "note": "The lead's four pads get no paste; openings off the pads: turn the stencil over."},
         {"title": "Place the chip", "do": [f"Place the touch chip {sm('U1')}: the dot at the red ring."], "parts": ["U1"]},
         {"title": "Place the resistors and capacitors",
          "do": [f"Place 4.7 kΩ: {refs('R1', 'R2', 'R3', 'R4')}", f"Place 100 nF: {refs('C1')}", f"Place 10 µF: {refs('C2')}"],
          "parts": ["R1", "R2", "R3", "R4", "C1", "C2"]},
         {"title": "Reflow on the hotplate",
-         "do": ["Lay the board face-down on a clean sheet on the hotplate.", "Same settings as the main board: 150 °C for 90 s, then 230 °C; off 30 s after the last pad turns shiny.",
-                "Let it cool where it lies."]},
+         "do": ["Lay the board face-down on a clean sheet on the hotplate.", HOTPLATE, "Let it cool where it lies."]},
         {"title": "Inspect and check",
-         "do": ["Under magnification, check the touch chip's pins for bridges.", "Meter on ohms across the lead's pads VCC and GND."],
-         "note": "Pass: no bridges; VCC–GND not 0 Ω."},
+         "do": ["Check the touch chip's pins under magnification for bridges.", "Read ohms across the lead's pads VCC and GND."],
+         "note": "Pass: no bridges; VCC–GND climbs above 1 kΩ.",
+         "look": ["U1", "J1"]},
     ]
     return _stamp(steps)
 
@@ -256,17 +274,19 @@ def mic_steps(model):
     steps = [
         {"title": "Check the bare strips",
          "do": ["Hold each strip back up, sound-hole end to the right: pad 1 is the top pad of the five.",
-                "Hold each strip to the light.", "Meter on ohms across pads 1 and 2."],
-         "note": "Pass: light through the sound hole; pads 1–2 open. Every step from here is for both strips."},
+                "Hold each strip to the light.", "Read ohms across pads 1 and 2.",
+                "Do every step from here for both strips."],
+         "note": "Pass: light through the sound hole; pads 1–2 open.",
+         "look": ["J1"]},
         {"title": "Tape the sound hole",
-         "do": ["Put Kapton tape over the sound hole on the plain face, the one that meets the gasket."],
+         "do": ["Put Kapton tape over the sound hole on the plain face."],
          "note": "Keep flux, paste, water, alcohol and compressed air away from the hole."},
         {"title": "Set the strip in a jig",
          "do": ["Lay the strip face-down in a pocket its size, or ringed by spare strips each on a layer of Kapton, its back level with them."]},
         {"title": "Paste the back",
          "do": ["Line up the strip's openings on the second stencil; tape over the touch board's.",
                 "Paste with one pass of the squeegee; lift the stencil straight up."],
-         "note": "No paste in the sound hole or inside the microphone's ring-shaped pad. Any there: wipe the strip clean and paste again."},
+         "note": "No paste in the sound hole or inside the ring pad: wipe clean and paste again."},
         {"title": "Place the logic chip",
          "do": [f"Place the logic chip {sm('U1')}: three legs on the three-pad side; it fits one way."], "parts": ["U1"]},
         {"title": "Place the diodes",
@@ -277,17 +297,18 @@ def mic_steps(model):
                 f"Place 10 µF: {refs('C1')}", f"Place 100 nF: {refs('C2', 'C3')}"],
          "parts": ["R1", "R2", "R4", "R5", "C1", "C2", "C3"]},
         {"title": "Place the microphone",
-         "do": [f"Place the microphone {sm('MK1')} last: lid up, its sound port over the hole. Hold it by the lid only."],
+         "do": [f"Place the microphone {sm('MK1')} last: lid up, its sound port over the hole; hold it by the lid only."],
          "parts": ["MK1"]},
         {"title": "Reflow on the hotplate",
-         "do": ["Lay the strip face-down on the hotplate, as it lay for pasting.", "Same settings as the main board: 150 °C for 90 s, then 230 °C; off 30 s after the last pad turns shiny.",
+         "do": ["Lift the strip out of the jig; lay it face-down, parts up, straight on the hotplate.", HOTPLATE,
                 "Let it cool where it lies."],
-         "note": "One pass. Rework only if you must: the microphone takes only two more heatings."},
+         "note": "One pass: the microphone takes only two more heatings."},
         {"title": "Untape and check",
-         "do": ["Once cool, peel off the Kapton; no washing.",
-                "Meter on diode test: red on pad 2, black in turn on pads 1, 3 and 5; then reversed.",
-                "Meter on ohms across pads 1 and 2.", f"Look: the 0 Ω link {sm('R5')} is fitted."],
-         "note": "Pass: each conducts one way and is open the other (pad 1 climbs to open); pads 1–2 not 0 Ω."},
+         "do": ["Peel off the Kapton once the strip is cool; don't wash it.",
+                "Set the meter to diode test: red on pad 2, black in turn on pads 1, 3 and 5; then reversed.",
+                "Read ohms across pads 1 and 2.", f"Check the 0 Ω link {sm('R5')} is fitted."],
+         "note": "Pass: each conducts one way only (pad 1 climbs to open); pads 1–2 climb above 1 kΩ.",
+         "look": ["J1", "R5"]},
     ]
     return _stamp(steps)
 
@@ -301,7 +322,7 @@ svg.asm .t-ref.cur{fill:var(--accent)}
 .asm-h{margin:26px 0 10px;font:700 22px var(--f-display)}
 .asm-jump{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--ink);color:var(--panel);font:600 15px var(--f-body);text-decoration:none;margin:0 8px 12px 0}
 .asm-stage{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:6px;margin:0 0 14px;overflow-x:auto}
-@media (max-width:700px){.asm-stage svg{min-width:900px}}
+@media (max-width:700px){.asm-stage svg{min-width:1100px}}
 .asm-key{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 8px 6px;font:13px var(--f-body);color:var(--muted)}
 .asm-key span{display:inline-block;width:18px;height:12px;border-radius:3px;margin-left:8px}
 .asm-key .k-box{border:2.4px solid var(--accent)} .asm-key .k-solid{background:var(--ink)} .asm-key .k-faint{background:var(--ink);opacity:.18}
@@ -362,11 +383,12 @@ document.querySelectorAll('[data-stepper]').forEach(card => {
       t.appendChild(a); t.appendChild(v); g.appendChild(bg); g.appendChild(t); hl.appendChild(g);
       const tb = t.getBBox(), W = tb.width + 12, H = tb.height + 6;
       const cx = it.x + it.w / 2, cy = it.y + it.h / 2;
-      let best = null;
-      for (const d of [1, 8, 18, 30, 46, 64, 86, 110, 140]) {
+      let best = null, clean = null;
+      for (const d of [1, 8, 18, 30, 46, 64, 86, 110, 140, 175, 215]) {
         const c = [[it.x + it.w + d, cy - H / 2], [it.x - d - W, cy - H / 2], [cx - W / 2, it.y - d - H], [cx - W / 2, it.y + it.h + d],
                    [it.x + it.w + d, it.y - d - H], [it.x - d - W, it.y - d - H], [it.x + it.w + d, it.y + it.h + d], [it.x - d - W, it.y + it.h + d],
-                   [it.x + it.w + d, cy - H * 1.6], [it.x + it.w + d, cy + H * 0.6], [it.x - d - W, cy - H * 1.6], [it.x - d - W, cy + H * 0.6]];
+                   [it.x + it.w + d, cy - H * 1.6], [it.x + it.w + d, cy + H * 0.6], [it.x - d - W, cy - H * 1.6], [it.x - d - W, cy + H * 0.6],
+                   [cx - W, it.y - d - H], [cx, it.y - d - H], [cx - W, it.y + it.h + d], [cx, it.y + it.h + d]];
         for (const [x, y] of c) {
           const L = { x, y, w: W, h: H };
           if (x < lim.x || y < lim.y || x + W > lim.x2 || y + H > lim.y2) continue;
@@ -375,11 +397,13 @@ document.querySelectorAll('[data-stepper]').forEach(card => {
           if (d > 1) { const q = near(L, { x: cx, y: cy }), p = near(it, q); seg = [p, q];
             if (leaders.some(s => cross(s[0], s[1], p, q)) || placed.some(r => segHits(p, q, r)) || items.some(o => o !== it && segHits(p, q, o))) continue; }
           if (leaders.some(s => segHits(s[0], s[1], L))) continue;
-          const score = d + 60 * doneBoxes.filter(b => ov(L, b, 0)).length;
+          const hits = doneBoxes.filter(b => ov(L, b, 0)).length, score = d + 60 * hits;
           if (!best || score < best.score) best = { L, seg, score };
+          if (!hits && !clean) clean = { L, seg, score };
         }
-        if (best && best.score < 60) break;
+        if (clean) break;
       }
+      if (clean) best = clean;
       if (!best) { g.remove(); return; }
       const L = best.L; placed.push(L);
       bg.setAttribute('x', L.x); bg.setAttribute('y', L.y); bg.setAttribute('width', L.w); bg.setAttribute('height', L.h);
@@ -393,6 +417,15 @@ document.querySelectorAll('[data-stepper]').forEach(card => {
     const f = full.split(' ').map(Number);
     const x0 = Math.min(f[0], lx0 - 8), y0 = Math.min(f[1], ly0 - 8), x1 = Math.max(f[0] + f[2], lx1 + 8), y1 = Math.max(f[1] + f[3], ly1 + 8);
     svg.setAttribute('viewBox', [x0, y0, x1 - x0, y1 - y0].map(n => n.toFixed(1)).join(' '));
+    // Narrow screens: the drawing is wider than its frame, so bring the lit parts and their labels into view.
+    const stage = svg.closest('.asm-stage');
+    if (stage && stage.scrollWidth > stage.clientWidth + 1) {
+      const xs = items.map(it => [it.x, it.x + it.w]).concat(placed.map(L => [L.x, L.x + L.w]));
+      if (xs.length) { const k = svg.getBoundingClientRect().width / (x1 - x0), w = stage.clientWidth;
+        const a = (Math.min(...xs.map(v => v[0])) - x0) * k, b = (Math.max(...xs.map(v => v[1])) - x0) * k;
+        stage.scrollLeft = Math.max(0, b - a <= w - 16 ? (a + b) / 2 - w / 2 : a - 8); }
+      else stage.scrollLeft = 0;
+    }
   }
   const mo = new MutationObserver(paint); steps.forEach(s => mo.observe(s, { attributes: true, attributeFilter: ['class'] }));
   paint();
