@@ -261,7 +261,7 @@ def touch_steps(model):
          "do": [f"Place 4.7 kΩ: {refs('R1', 'R2', 'R3', 'R4')}", f"Place 100 nF: {refs('C1')}", f"Place 10 µF: {refs('C2')}"],
          "parts": ["R1", "R2", "R3", "R4", "C1", "C2"]},
         {"title": "Reflow on the hotplate",
-         "do": ["Lay the board face-down on a clean sheet on the hotplate.", HOTPLATE, "Let it cool where it lies."]},
+         "do": ["Lay the board face-down on a clean sheet of aluminium foil on the hotplate.", HOTPLATE, "Let it cool where it lies."]},
         {"title": "Inspect and check",
          "do": ["Check the touch chip's pins under magnification for bridges.", "Read ohms across the lead's pads VCC and GND."],
          "note": "Pass: no bridges; VCC–GND climbs above 1 kΩ.",
