@@ -40,11 +40,11 @@ class AT42QT1070:
 
     def read(self):
         if not self._available:
-            return []
+            return None
         try:
             key_status = self.bus.read_byte_data(AT42QT1070_ADDR, REG_KEY_STATUS)
         except Exception:
-            return []
+            return None  # not the same as "nothing changed"
         events = []
         for key in range(4):
             pressed = bool(key_status & (1 << key))

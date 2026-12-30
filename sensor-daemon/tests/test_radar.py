@@ -52,6 +52,31 @@ def test_calibration_states_are_ignored():
     assert st.presence is None
 
 
+def test_a_lost_radar_reports_nobody_once():
+    st = RadarState(clock=Clock())
+    st.update(1, 120, 60, 0, 0, 120)
+    out = dict(st.lost())
+    assert out == {"radar/presence": "off", "radar/target": "none",
+                   "radar/detection_distance": 0, "radar/moving_distance": 0,
+                   "radar/static_distance": 0, "radar/moving_energy": 0,
+                   "radar/static_energy": 0}
+    assert st.lost() == []
+
+
+def test_a_radar_that_never_reported_still_clears_what_the_broker_kept():
+    assert ("radar/presence", "off") in RadarState().lost()
+
+
+def test_someone_there_when_the_radar_comes_back_is_reported():
+    clock = Clock()
+    st = RadarState(clock=clock)
+    st.update(1, 120, 60, 0, 0, 120)
+    st.lost()
+    out = dict(st.update(1, 120, 60, 0, 0, 120))
+    assert out["radar/presence"] == "on"
+    assert out["radar/detection_distance"] == 120
+
+
 def basic_frame(status, mdist, menergy, sdist, senergy, ddist):
     """An LD2410 basic report frame as the radar sends it on the UART."""
     payload = (bytes([0x02, 0xAA]) + struct.pack("<BHBHBH", status, mdist, menergy, sdist,
@@ -82,3 +107,37 @@ def test_reports_through_the_library_on_a_pty():
         radar.stop()
     assert ("radar/presence", "on") in published
     assert ("radar/detection_distance", 150) in published
+
+
+@pytest.mark.skipif(not hasattr(os, "openpty"), reason="needs a pseudo-terminal")
+def test_a_radar_that_goes_silent():
+    master, slave = os.openpty()
+    published, available, lines = [], [], []
+    radar = LD2410C(lambda s, p: published.append((s, p)), device=os.ttyname(slave),
+                    log=lines.append, silence_timeout=0.5, available=available.append)
+
+    def wait_for(condition, feed=False):
+        deadline = time.monotonic() + 10
+        while not condition() and time.monotonic() < deadline:
+            if feed:
+                os.write(master, basic_frame(1, 150, 70, 0, 0, 150))
+            time.sleep(0.05)
+        assert condition()
+
+    radar.start()
+    try:
+        # Port open, nothing heard yet: not a working radar.
+        wait_for(lambda: available == [False])
+        assert ("radar/presence", "off") in published
+        assert not any("reporting" in line for line in lines)
+
+        wait_for(lambda: available[-1] is True, feed=True)
+        assert published[-1][0].startswith("radar/")
+        assert ("radar/presence", "on") in published
+        assert any("LD2410C: reporting" in line for line in lines)
+
+        published.clear()
+        wait_for(lambda: available[-1] is False)
+        assert ("radar/presence", "off") in published
+    finally:
+        radar.stop()

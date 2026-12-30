@@ -13,9 +13,20 @@ Settings come from config.py (a symlink to /opt/ha-panel/sensor-config.py,
 outside the repo). Every setting added for the v5 panel is optional, with the
 default shown in config.example.py.
 
+A sensor that is missing or stops answering is looked for again until it is
+back (source.py); its entities are unavailable in Home Assistant meanwhile.
+
 Availability: the daemon's MQTT last will sets <root>/status to "offline",
 and it publishes "online" on every connect, so Home Assistant marks the
-panel's entities unavailable when the daemon or the Pi stops.
+panel's entities unavailable when the daemon or the Pi stops. Each sensor has
+its own <root>/status/<source> under that.
+
+Every message is remembered and sent again on every connect: a key released
+or a person leaving while the broker was away would otherwise stay "pressed"
+or "on" in Home Assistant.
+
+The backlight is not touched here: system/screen-sleep.py owns the screen and
+answers the Backlight switch.
 """
 
 import os
@@ -30,11 +41,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import config as cfg  # noqa: E402  (the panel's own config, symlinked)
 import discovery  # noqa: E402
-from backlight import set_backlight  # noqa: E402
 from sensors.at42qt1070 import AT42QT1070  # noqa: E402
 from sensors.bme680 import BME680  # noqa: E402
 from sensors.pi_health import PiHealth  # noqa: E402
 from sensors.veml6030 import VEML6030  # noqa: E402
+from source import Source  # noqa: E402
 
 PANEL_ID = cfg.PANEL_ID
 ROOT = getattr(cfg, "MQTT_TOPIC_ROOT", f"home/{PANEL_ID}")
@@ -67,10 +78,22 @@ def make_client():
 mqtt_client = make_client()
 health = PiHealth()
 
+# The last payload of every topic under the root, sent again on every connect.
+_states = {f"{discovery.STATUS_SUFFIX}/{source}": discovery.OFFLINE
+           for source in discovery.SOURCES if source in FEATURES}
+_states_lock = threading.RLock()
+
 
 def publish(topic, payload):
-    """Publish retained under the panel's topic root."""
-    mqtt_client.publish(f"{ROOT}/{topic}", payload, retain=True)
+    """Publish retained under the panel's topic root, and remember it."""
+    with _states_lock:
+        _states[topic] = payload
+        mqtt_client.publish(f"{ROOT}/{topic}", payload, retain=True)
+
+
+def set_available(source, up):
+    log(f"{source}: {'answering' if up else 'not answering'}")
+    publish(f"{discovery.STATUS_SUFFIX}/{source}", discovery.ONLINE if up else discovery.OFFLINE)
 
 
 def on_connect(client, userdata, flags, rc):
@@ -80,40 +103,50 @@ def on_connect(client, userdata, flags, rc):
     for topic, payload in discovery.discovery_messages(
             PANEL_ID, ROOT, FEATURES, sw_version=health.software_version()):
         client.publish(topic, payload, retain=True)
-    client.publish(STATUS_TOPIC, discovery.ONLINE, qos=1, retain=True)
-    client.subscribe(f"{ROOT}/backlight/set")
-    log("MQTT connected: discovery and online status published")
+    with _states_lock:
+        for topic, payload in _states.items():
+            client.publish(f"{ROOT}/{topic}", payload, retain=True)
+        client.publish(STATUS_TOPIC, discovery.ONLINE, qos=1, retain=True)
+    log("MQTT connected: discovery, states and online status published")
 
 
-def on_message(client, userdata, msg):
-    payload = msg.payload.decode(errors="replace").strip().lower()
-    if msg.topic == f"{ROOT}/backlight/set" and payload in ("on", "off"):
-        set_backlight(payload == "on")
-        publish("backlight/state", payload)
+def open_touch(bus):
+    touch = AT42QT1070(bus, key_map=getattr(cfg, "TOUCH_KEY_MAP", (0, 1, 2, 3)))
+    if not touch.available:
+        return None
+    log(f"AT42QT1070: key map {touch.key_map}")
+    return touch
 
 
-def touch_loop(sensor):
-    while True:
-        for event in sensor.read():
-            publish(f"touch/button{event['button']}", event["state"])
-        time.sleep(POLL_INTERVAL_TOUCH)
+def read_touch(sensor):
+    events = sensor.read()
+    if events is None:
+        return None
+    return [(f"touch/button{e['button']}", e["state"]) for e in events]
 
 
-def environment_loop(sensor):
-    while True:
-        data = sensor.read()
-        if data:
-            for key in ("temperature", "humidity", "pressure", "voc"):
-                publish(f"sensor/{key}", data[key])
-        time.sleep(POLL_INTERVAL_ENV)
+def open_environment():
+    env = BME680(bus_number=getattr(cfg, "I2C_BUS", 1),
+                 temperature_offset=getattr(cfg, "TEMPERATURE_OFFSET", 0.0),
+                 humidity_offset=getattr(cfg, "HUMIDITY_OFFSET", 0.0))
+    return env if env.available else None
 
 
-def light_loop(sensor):
-    while True:
-        lux = sensor.read()
-        if lux is not None:
-            publish("sensor/light", lux)
-        time.sleep(POLL_INTERVAL_LIGHT)
+def read_environment(sensor):
+    data = sensor.read()
+    if not data:
+        return None
+    return [(f"sensor/{key}", data[key]) for key in ("temperature", "humidity", "pressure", "voc")]
+
+
+def open_light():
+    light = VEML6030()
+    return light if light.sensor is not None else None
+
+
+def read_light(sensor):
+    lux = sensor.read()
+    return None if lux is None else [("sensor/light", lux)]
 
 
 def health_payload(value):
@@ -141,7 +174,6 @@ def start(target, *args):
 
 def main():
     mqtt_client.on_connect = on_connect
-    mqtt_client.on_message = on_message
     # connect_async + loop_start: start-up never blocks on the broker and the
     # client reconnects in the background (discovery is re-sent on connect).
     mqtt_client.connect_async(cfg.MQTT_BROKER, getattr(cfg, "MQTT_PORT", 1883), 60)
@@ -149,25 +181,17 @@ def main():
 
     bus = smbus2.SMBus(getattr(cfg, "I2C_BUS", 1))
 
+    def poll(name, open_sensor, read, interval, **kwargs):
+        start(Source(name, open_sensor, read, publish, set_available, interval, **kwargs).run)
+
     if "touch" in FEATURES:
-        touch = AT42QT1070(bus, key_map=getattr(cfg, "TOUCH_KEY_MAP", (0, 1, 2, 3)))
-        if touch.available:
-            log(f"AT42QT1070: key map {touch.key_map}")
-            start(touch_loop, touch)
-        else:
-            log("AT42QT1070: not found — touch keys disabled")
-
+        released = [(f"touch/button{n}", "released") for n in range(4)]
+        poll("touch", lambda: open_touch(bus), read_touch, POLL_INTERVAL_TOUCH, grace=2.0,
+             when_opened=released, when_lost=released)
     if "environment" in FEATURES:
-        env = BME680(bus_number=getattr(cfg, "I2C_BUS", 1),
-                     temperature_offset=getattr(cfg, "TEMPERATURE_OFFSET", 0.0),
-                     humidity_offset=getattr(cfg, "HUMIDITY_OFFSET", 0.0))
-        if env.available:
-            start(environment_loop, env)
-
+        poll("environment", open_environment, read_environment, POLL_INTERVAL_ENV)
     if "light" in FEATURES:
-        light = VEML6030()
-        if light.sensor is not None:
-            start(light_loop, light)
+        poll("light", open_light, read_light, POLL_INTERVAL_LIGHT)
 
     if "radar" in FEATURES:
         try:
@@ -175,7 +199,8 @@ def main():
             LD2410C(publish,
                     device=getattr(cfg, "RADAR_DEVICE", "/dev/ttyAMA0"),
                     baud_rate=getattr(cfg, "RADAR_BAUD", 256000),
-                    log=log).start()
+                    log=log,
+                    available=lambda up: set_available("radar", up)).start()
         except ImportError as e:
             log(f"LD2410C: library missing ({e}) — radar disabled")
 
