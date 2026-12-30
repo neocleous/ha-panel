@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HA panel build</title>
+<meta name="claude:search" content="Step-by-step assembly guide for a home touch panel: tools, parts, calibration print, 3D prints, fitting and building, with pictures. One step per screen, Next and Back buttons, Yes and No checks, and a Results list to copy. Build manual, assembly instructions, workbench checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a bench card. Do, Check, Tip; nothing else.
+   LAYOUT: menu at the top, Back and a large Next step at the thumb; one column on a phone, picture beside the text from 900px.
+   COLOUR: orange this step, blue movement, red warnings and No, amber measurements, green Yes. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f5f2,#16181b);--card:light-dark(#ffffff,#1f2226);--ink:light-dark(#1b1d20,#eceae6);
+ --mute:light-dark(#5d6268,#a3a8ae);--line:light-dark(#dcdad5,#33373c);--fig:light-dark(#fbfaf8,#24282d);
+ --step:#e2801a;--move:#1e60c8;--red:#d23c3c;--amber:light-dark(#fff4d6,#3a3020);--amberline:#d9a21b;--ok:#2f8a4c;
+ --warn:light-dark(#fde8e6,#3a2222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;overflow-wrap:anywhere}
+h1,h2,h3,button{font-family:"Barlow Semi Condensed",Inter,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:6px max(3vw,10px) 6px}
+.top{display:flex;align-items:center;gap:8px}
+.top h1{font-size:18px;margin:0;flex:1}
+.rbtn{min-height:36px;border:1px solid var(--amberline);border-radius:9px;background:var(--amber);color:var(--ink);font-size:15px;font-weight:600;padding:0 10px;cursor:pointer}
+.menu{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:6px}
+@media(min-width:900px){.menu{grid-template-columns:repeat(8,1fr)}}
+.menu button{min-height:36px;border:0;border-radius:8px;background:none;color:var(--ink);font-size:14.5px;font-weight:600;cursor:pointer;padding:0 1px;white-space:nowrap;overflow:hidden}
+.menu button[aria-current=true]{background:var(--step);color:#fff}
+.menu button:disabled{color:var(--mute);opacity:.45}
+main{max-width:1200px;margin:0 auto;padding:12px max(4vw,14px) calc(96px + env(safe-area-inset-bottom))}
+.where{font-size:14px;color:var(--mute);margin:0}
+h2{font-size:28px;line-height:1.08;margin:2px 0 12px;text-wrap:balance}
+.grid{display:grid;gap:16px}.one{max-width:760px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.figs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:4px}
+figure{flex:0 0 100%;scroll-snap-align:start;margin:0;background:var(--fig);border:1px solid var(--line);border-radius:12px;padding:10px}
+.pic{position:relative;cursor:zoom-in}.pic img{display:block;width:100%;height:auto;max-height:60vh;object-fit:contain}
+.mk{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:#111;color:#fff;border:2px solid #fff;font:700 16px/26px "Barlow Semi Condensed";text-align:center;box-shadow:0 1px 4px #0006}
+figcaption{font-size:15px;margin-top:6px}
+.leg{list-style:none;padding:0;margin:4px 0 0;font-size:15px;color:var(--mute);display:grid;gap:1px}
+.leg b{display:inline-block;min-width:24px;color:var(--ink)}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:4px}.dots button{width:44px;height:26px;border:0;background:none;cursor:pointer}
+.dots button::after{content:"";display:block;width:10px;height:10px;border-radius:50%;margin:auto;background:var(--line)}.dots button[aria-current=true]::after{background:var(--step)}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+section h3{margin:0 0 6px;font-size:20px}
+section.do h3{color:var(--step)}section.note h3{color:var(--ink)}section.tip h3{color:var(--move)}
+ol.act{margin:0;padding-left:26px}ol.act li{margin:0 0 7px}ol.act li::marker{font:700 18px "Barlow Semi Condensed";color:var(--step)}
+.mtag{font:600 12px Inter;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:0 4px;margin-right:4px;vertical-align:1px}
+.warn{background:var(--warn);border-left:4px solid var(--red);border-radius:8px;padding:7px 10px;margin:6px 0;font-weight:500}
+.chk{padding:9px 0;border-top:1px solid var(--line)}.chk:first-child{border-top:0}
+.chk .q{display:flex;gap:10px;align-items:center}.chk .q>span{flex:1}
+.yn{display:flex;gap:6px;flex:none}
+.yn button{min-height:44px;min-width:52px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:16px;cursor:pointer}
+.yn button[data-v=yes][aria-pressed=true]{background:#2f7d47;border-color:#2f7d47;color:#fff}
+.yn button[data-v=no][aria-pressed=true]{background:#c22f2f;border-color:#c22f2f;color:#fff}
+.no{background:var(--warn);border-radius:8px;padding:8px 10px;margin-top:8px}
+.no p{margin:0 0 8px;font-weight:500}
+.no label{display:grid;gap:3px;font-size:14px}
+.no input{font:16px Inter,sans-serif;min-height:44px;width:100%;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.ready{margin:0 0 10px;font-size:15.5px}
+.facts{font-size:15px;color:var(--mute);margin:-6px 0 12px}
+table{border-collapse:collapse;width:100%;margin:10px 0 0;font-size:15px}th,td{text-align:left;padding:6px 8px 6px 0;border-top:1px solid var(--line)}th{border-top:0;color:var(--mute);font-weight:500}
+.lk{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0 14px;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-weight:600;text-decoration:none}
+.rd{background:var(--amber);border:2px solid var(--amberline);border-radius:10px;padding:8px 10px;margin:8px 0 2px}
+.rd .lab{font-weight:600}
+.rd .fl{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.rd label{display:grid;gap:2px;flex:1 1 110px;font-size:13px;color:var(--mute)}
+.rd input{font-size:18px;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+ul.tip{margin:0;padding-left:20px}
+.start p{margin:0 0 8px}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:8px max(3vw,10px) calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px}
+.foot button{min-height:54px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:19px;font-weight:600;cursor:pointer}
+.foot .bk{flex:0 0 84px}.foot .nx{flex:1;background:var(--step);border-color:var(--step);color:#fff;font-size:22px}
+.foot button:disabled{opacity:.35}
+button:focus-visible,input:focus-visible{outline:3px solid var(--move);outline-offset:2px}
+dialog{border:0;border-radius:14px;padding:0;max-width:min(96vw,1100px);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#000a}
+.dlg{padding:14px}.dlg .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:600;cursor:pointer}
+.btn.go{background:var(--step);border-color:var(--step);color:#fff}
+pre.out{white-space:pre-wrap;font-size:14px;background:var(--fig);padding:10px;border-radius:8px;max-height:50vh;overflow:auto}
+#pbig img{width:100%;height:auto}
+@media(max-width:600px){h2{font-size:25px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><h1>HA panel build</h1>
+  <button class="rbtn" id="bRead">Results</button></div>
+ <nav class="menu" id="menu" aria-label="Sections"></nav>
+</header>
+<main id="m"><p>Loading…</p></main>
+<div class="foot"><button class="bk" id="bPrev">‹ Back</button><button class="nx" id="bNext">Next step ›</button></div>
+<dialog id="dRead"><div class="dlg"><div class="hd"><h3>Results</h3><button class="btn" data-close>Close</button></div>
+ <pre class="out" id="out"></pre><button class="btn go" id="bCopy" style="width:100%">Copy all</button><p id="cmsg" aria-live="polite"></p></div></dialog>
+<dialog id="dPic"><div class="dlg"><div class="hd"><span id="pcap"></span><button class="btn" data-close>Close</button></div><div class="pic" id="pbig" style="cursor:auto"></div></div></dialog>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="haPanel.trial1.";
+const store={get(k,d){try{const v=localStorage.getItem(KEY+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}}};
+// ans: check id -> "yes" or "no"; notes: check id -> words; reads: reading id.field -> value. The ids come from page.json: never change one.
+let data=null,marks={},at=store.get("at",-1),ans=store.get("ans",{}),notes=store.get("notes",{}),reads=store.get("reads",{}),flat=[],pics=[];
+
+function build(){flat=[];data.sections.forEach(s=>s.steps.forEach((st,i)=>flat.push({sec:s,st,i})))}
+function menu(){$("#menu").innerHTML=data.sections.map(s=>`<button data-s="${esc(s.id)}" ${s.steps.length?"":"disabled"} aria-current="${at>=0&&flat[at].sec.id===s.id}">${esc(s.name)}</button>`).join("");
+ document.querySelectorAll("#menu button").forEach(b=>b.onclick=()=>{const i=flat.findIndex(f=>f.sec.id===b.dataset.s);if(i>=0){at=i;render()}})}
+function figs(list){
+ const base=pics.length;pics.push(...list);
+ const f=list.map((p,i)=>{const k=base+i,src=`img/${esc(p.img)}.png`,m=((marks[p.img]||{marks:[]}).marks).filter(q=>q.label in p.legend);
+  return `<figure id="f${k}" class="fg"><div class="pic" data-i="${k}"><img src="${src}" alt="${esc(p.caption||"Picture")}" loading="lazy">
+  ${m.map(q=>`<span class="mk" style="left:${+q.x}%;top:${+q.y}%">${esc(q.label)}</span>`).join("")}</div>
+  ${p.caption?`<figcaption>${esc(p.caption)}</figcaption>`:""}${Object.keys(p.legend||{}).length?`<ul class="leg">${Object.entries(p.legend).filter(([a,b])=>b).map(([a,b])=>`<li><b>${esc(a)}</b>${esc(b)}</li>`).join("")}</ul>`:""}</figure>`}).join("");
+ const dots=list.length>1?`<div class="dots">${list.map((p,i)=>`<button aria-label="Picture ${i+1}" data-f="${base+i}" aria-current="${i===0}"></button>`).join("")}</div>`:"";
+ return list.length?`<div class="figs">${f}</div>${dots}`:"";
+}
+function noHTML(c){return `<div class="no"><p>${esc(c.no)}</p><label for="n-${esc(c.id)}">What you see<input id="n-${esc(c.id)}" data-n="${esc(c.id)}" value="${esc(notes[c.id])}"></label></div>`}
+function chk(c){const v=ans[c.id];return `<div class="chk" id="c-${esc(c.id)}"><div class="q"><span>${esc(c.t)}</span><div class="yn" role="group" aria-label="${esc(c.t)}">${["yes","no"].map(o=>`<button data-a="${esc(c.id)}" data-v="${o}" aria-pressed="${v===o}">${o==="yes"?"Yes":"No"}</button>`).join("")}</div></div>${v==="no"?noHTML(c):""}</div>`}
+function rd(r){return `<div class="rd"><div class="lab">${esc(r.name)}</div><div class="fl">${r.fields.map(f=>{const kk=r.id+"."+f[0];
+  return `<label for="r-${esc(kk)}">${esc(f[1])} (${esc(f[2])})<input id="r-${esc(kk)}" data-t="${esc(kk)}" inputmode="decimal" value="${esc(reads[kk])}"></label>`}).join("")}</div></div>`}
+function tbl(t){return `<table><thead><tr>${t.head.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`}
+function stepHTML(f){const s=f.st;
+ return `<p class="where">${esc(f.sec.name)} · step ${f.i+1} of ${f.sec.steps.length}</p><h2>${esc(s.title)}</h2>${s.facts?`<p class="facts">${esc(s.facts)}</p>`:""}
+ <div class="${s.pics.length?"grid":"one"}">${s.pics.length?`<div>${figs(s.pics)}</div>`:""}<div>
+ ${s.warn.map(w=>`<p class="warn">${esc(w)}</p>`).join("")}
+ ${s.ready?`<p class="ready"><b>Have ready:</b> ${esc(s.ready)}.</p>`:""}
+ <section class="do"><h3>${esc(f.sec.head)}</h3>${f.sec.head==="Do"&&s.do.length>1?`<ol class="act">${s.do.map(a=>`<li>${esc(a)}</li>`).join("")}</ol>`:`<ul class="tip">${s.do.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`}${s.table?tbl(s.table):""}${s.reads.map(rd).join("")}${s.links.map(l=>`<a class="lk" href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join("")}</section>
+ ${s.checks.length?`<section class="note"><h3>Check</h3>${s.checks.map(chk).join("")}</section>`:""}
+ ${s.tip.length?`<section class="tip"><h3>Tip</h3><ul class="tip">${s.tip.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></section>`:""}</div></div>`}
+function startHTML(){return `<h2>HA panel build</h2><section class="start">${data.use.map(l=>`<p>${esc(l)}</p>`).join("")}</section>`}
+function bindNote(i){i.oninput=()=>{notes[i.dataset.n]=i.value;store.set("notes",notes)}}
+function render(){
+ pics=[];menu();
+ $("#m").innerHTML=at<0?startHTML():stepHTML(flat[at]);
+ $("#bPrev").disabled=at<0;$("#bNext").disabled=at>=flat.length-1;
+ $("#bNext").textContent=at<0?"Start ›":"Next step ›";
+ history.replaceState(null,"",at<0?"#start":"#"+flat[at].st.id);store.set("at",at);
+ document.querySelectorAll(".figs").forEach(fg=>fg.addEventListener("scroll",()=>{const k=Math.round(fg.scrollLeft/fg.clientWidth),ds=fg.nextElementSibling;if(ds&&ds.classList.contains("dots"))ds.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-current",k===j))}));
+ document.querySelectorAll(".dots button").forEach(b=>b.onclick=()=>{const f=$("#f"+b.dataset.f);f.parentElement.scrollTo({left:f.offsetLeft-f.parentElement.offsetLeft,behavior:"smooth"})});
+ document.querySelectorAll(".pic[data-i]").forEach(p=>p.onclick=()=>{$("#pbig").innerHTML=p.innerHTML;$("#pcap").textContent=pics[+p.dataset.i].caption||"";$("#dPic").showModal()});
+ document.querySelectorAll("[data-t]").forEach(c=>c.oninput=()=>{reads[c.dataset.t]=c.value;store.set("reads",reads)});
+ document.querySelectorAll("[data-n]").forEach(bindNote);
+ document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const id=b.dataset.a,c=flat[at].st.checks.find(x=>x.id===id),box=$("#c-"+CSS.escape(id));
+  ans[id]=ans[id]===b.dataset.v?"":b.dataset.v;store.set("ans",ans);
+  box.querySelectorAll("[data-a]").forEach(x=>x.setAttribute("aria-pressed",ans[id]===x.dataset.v));
+  box.querySelector(".no")?.remove();
+  if(ans[id]==="no"){box.insertAdjacentHTML("beforeend",noHTML(c));bindNote(box.querySelector("[data-n]"))}});
+ window.scrollTo(0,0);
+}
+function resultsText(){const L=["HA panel, PLA trial"],no=[],open=[];
+ flat.forEach((f,i)=>{f.st.reads.forEach(r=>r.fields.forEach(x=>{const v=(reads[r.id+"."+x[0]]||"").trim();if(v)L.push(`${x[1]}: ${v} ${x[2]}`)}));
+  f.st.checks.forEach(c=>{if(ans[c.id]==="no")no.push(`- ${f.st.title}: ${c.t}. ${notes[c.id]?"Seen: "+notes[c.id]:"Nothing written."}`);
+   else if(ans[c.id]!=="yes"&&i<=at)open.push(`- ${f.st.title}: ${c.t}`)})});
+ L.push("",no.length?"No:":"No: none",...no);if(open.length)L.push("","Not answered yet:",...open);return L.join("\n")}
+$("#bPrev").onclick=()=>{at=Math.max(-1,at-1);render()};
+$("#bNext").onclick=()=>{if(at<flat.length-1){at++;render()}};
+$("#bRead").onclick=()=>{$("#out").textContent=resultsText();$("#cmsg").textContent="";$("#dRead").showModal()};
+$("#bCopy").onclick=async()=>{try{await navigator.clipboard.writeText(resultsText());$("#cmsg").textContent="Copied."}catch(e){$("#cmsg").textContent="Copy refused: select the text and copy by hand."}};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+document.addEventListener("keydown",e=>{if(document.querySelector("dialog[open]")||e.target.tagName==="INPUT")return;if(e.key==="ArrowRight")$("#bNext").click();if(e.key==="ArrowLeft")$("#bPrev").click()});
+function fromHash(){const h=location.hash.slice(1);if(h==="start"){at=-1;return true}const i=flat.findIndex(f=>f.st.id===h);if(i>=0){at=i;return true}return false}
+window.addEventListener("hashchange",()=>{if(fromHash())render()});
+Promise.all([fetch("page.json").then(r=>r.json()),fetch("marks.json").then(r=>r.json())]).then(([d,m])=>{data=d;marks=m;build();if(!fromHash()&&(at<-1||at>=flat.length))at=-1;render()})
+ .catch(e=>{$("#m").textContent="The page's data did not load: "+e.message});
+}
+</script>
+</body>
+</html>

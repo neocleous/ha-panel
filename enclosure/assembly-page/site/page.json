@@ -1,0 +1,1821 @@
+{
+ "title": "HA panel build",
+ "use": [
+  "This is the PLA trial: print the inside parts, fit them, then print the outside parts and build the unit.",
+  "Left and right are as seen from the screen side. Lengths are in mm.",
+  "In the pictures orange is this step, grey is already there, blue is the way in. Numbers are screws, letters are places.",
+  "Answer each check with Yes or No. No shows what to do. Results, at the top, copies the measurements and every No, to paste in the project chat."
+ ],
+ "sections": [
+  {
+   "id": "tools",
+   "name": "Tools",
+   "head": "Have ready",
+   "steps": [
+    {
+     "id": "tools-hand",
+     "title": "Hand tools",
+     "facts": "",
+     "ready": "",
+     "do": [
+      "Ball-end key 2.0: every M3 × 8 and M2.5 screw.",
+      "Ball-end key 2.5: the display's four M3 × 5 screws.",
+      "Phillips precision screwdriver: every M2 × 6 screw.",
+      "Drills 1.6 (in the pin vise), 2.0 and 4.0, turned by hand.",
+      "Long-nose pliers, tweezers, flush cutters, knife, scissors.",
+      "Calipers, steel ruler, fine marker.",
+      "Feeler gauges: 1.00, 0.30 and 0.10.",
+      "A block about 8 high and a folded soft cloth."
+     ],
+     "pics": [],
+     "checks": [],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "tools-heat",
+     "title": "Heat tools and tape",
+     "facts": "",
+     "ready": "",
+     "do": [
+      "TS101 with the Ruthex insert tips: the inserts.",
+      "TS101 with its normal tip: the leads.",
+      "Hot-melt gun: the holes where the speaker leads leave the boxes.",
+      "Kapton tape, ordinary tape and masking tape."
+     ],
+     "pics": [],
+     "checks": [],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    }
+   ]
+  },
+  {
+   "id": "parts",
+   "name": "Parts",
+   "head": "Have ready",
+   "steps": [
+    {
+     "id": "parts-screws",
+     "title": "Screws, inserts and small parts",
+     "facts": "",
+     "ready": "",
+     "do": [
+      "The screws below. All of them can be used again in the ABS set.",
+      "The inserts below, and one more M3 insert for the calibration plate. Inserts stay in the trial parts.",
+      "Magnets: 10 of Ø8 × 2 and 10 of Ø8 × 1.",
+      "3 cable ties, 4 feet.",
+      "Foam tape: 1 mm for the microphones, 2 mm and 0.5 mm for the BME680."
+     ],
+     "pics": [],
+     "checks": [],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": {
+      "head": [
+       "",
+       "Pieces"
+      ],
+      "rows": [
+       [
+        "M3 × 8 button head",
+        "35"
+       ],
+       [
+        "M2 × 6 flat head, for plastic",
+        "11"
+       ],
+       [
+        "M2.5 × 6 cap head",
+        "4"
+       ],
+       [
+        "M2.5 × 5 cap head",
+        "4"
+       ],
+       [
+        "M3 × 5 cap head",
+        "4"
+       ],
+       [
+        "M3 insert, Ruthex M3 × 5.7",
+        "32"
+       ],
+       [
+        "M2.5 insert, Ruthex M2.5",
+        "4"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "parts-bought",
+     "title": "Boards and bought parts",
+     "facts": "",
+     "ready": "",
+     "do": [
+      "Raspberry Pi 5 with its cooler and microSD card.",
+      "Waveshare 8-inch display, its power lead, and the 200 mm ribbon with its spare.",
+      "ReSpeaker Lite, and its flat 25 cm USB cable (ADT-Link S3K-T2G).",
+      "Main board, touch board, two microphone strips.",
+      "Radar (LD2410C), BME680, light sensor (VEML6030).",
+      "USB-C inlet board (Adafruit 5807); USB-C cable 0.2 m with its 90° adapter.",
+      "Two speaker drivers (Dayton DMA45-4).",
+      "A spare piece of cloth."
+     ],
+     "pics": [],
+     "checks": [],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    }
+   ]
+  },
+  {
+   "id": "calibration",
+   "name": "Calibration",
+   "head": "Do",
+   "steps": [
+    {
+     "id": "cal-print",
+     "title": "Print the calibration plate",
+     "facts": "50 min, 29 g of PLA",
+     "ready": "",
+     "do": [
+      "File TRIAL_PLA_00_calibration_v91, on the Mac in Documents/HA_panel_renders/print_files_v91/1_PLA_trial.",
+      "Textured PEI, no glue. No brim, no support.",
+      "Let it cool on the printer.",
+      "Mark which side of the frame lies along the printer's X."
+     ],
+     "pics": [],
+     "checks": [],
+     "warn": [],
+     "tip": [
+      "This is the only file to print before the new ones are made."
+     ],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "cal-measure",
+     "title": "Measure the frame and the tower",
+     "facts": "",
+     "ready": "",
+     "do": [
+      "Frame: measure at half height, away from the corners.",
+      "Tower: measure its height, then its width along X at the first layer and at 15 high."
+     ],
+     "pics": [],
+     "checks": [],
+     "warn": [],
+     "tip": [],
+     "reads": [
+      {
+       "id": "cal-frame",
+       "name": "Frame and tower",
+       "fields": [
+        [
+         "xo",
+         "Frame X, outside",
+         "mm"
+        ],
+        [
+         "xi",
+         "Frame X, inside",
+         "mm"
+        ],
+        [
+         "yo",
+         "Frame Y, outside",
+         "mm"
+        ],
+        [
+         "yi",
+         "Frame Y, inside",
+         "mm"
+        ],
+        [
+         "h",
+         "Tower height",
+         "mm"
+        ],
+        [
+         "w0",
+         "Tower width, first layer",
+         "mm"
+        ],
+        [
+         "w15",
+         "Tower width, at 15 high",
+         "mm"
+        ]
+       ]
+      }
+     ],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "cal-old",
+     "title": "Try the block with the lug",
+     "facts": "",
+     "ready": "",
+     "do": [
+      "Push the 4.0 drill's shank into both 4.0 holes.",
+      "Push an M3 screw through both 3.4 holes.",
+      "Drive an M3 × 8 into the hole in the lug and out, three times."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "cal-40",
+       "t": "The shank reaches the bottom of both holes by hand",
+       "no": "Go on: the new files open the holes."
+      },
+      {
+       "id": "cal-34",
+       "t": "The screw passes both holes",
+       "no": "Go on: the new files open the holes."
+      },
+      {
+       "id": "cal-lug",
+       "t": "No crack in the lug",
+       "no": "Write where it cracked."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "cal-new",
+     "title": "Try the solid block",
+     "facts": "",
+     "ready": "",
+     "do": [
+      "The two small upright holes at the left end: drive an M2 × 6 to its head and out, three times each.",
+      "The small hole in the long side toward the frame: the same. If the screw won't start, turn the 1.6 drill through once.",
+      "The larger hole in the other long side: drive an M3 × 8 to its head and out, three times.",
+      "The small round hole near the middle: push the 2.0 drill's shank through from below.",
+      "The large hole at the right end: set an M3 insert flush, then drive an M3 × 8 into it."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "cal-16",
+       "t": "Upright holes: the screw tightens every time, no crack",
+       "no": "Write which hole, and whether it cracked or turned free."
+      },
+      {
+       "id": "cal-16l",
+       "t": "Small side hole: the same, without drilling",
+       "no": "Write whether one pass with the drill was enough."
+      },
+      {
+       "id": "cal-27",
+       "t": "Larger side hole: firm every time, no crack",
+       "no": "Write whether it cracked or turned free."
+      },
+      {
+       "id": "cal-20",
+       "t": "The 2.0 shank passes",
+       "no": "Go on: the new files open the hole."
+      },
+      {
+       "id": "cal-ins",
+       "t": "Insert: no crack or bulge in the thin wall",
+       "no": "Write what you see."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "cal-send",
+     "title": "Send the results",
+     "facts": "",
+     "ready": "",
+     "do": [
+      "Tap Results at the top, then Copy all, and paste it in the project chat.",
+      "Wait for the new files. Their names end in _cal."
+     ],
+     "pics": [],
+     "checks": [],
+     "warn": [
+      "Print nothing else from the old files: the speaker boxes and the shell have changed since."
+     ],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    }
+   ]
+  },
+  {
+   "id": "print-inside",
+   "name": "Inside prints",
+   "head": "Do",
+   "steps": [
+    {
+     "id": "pr-base",
+     "title": "Base plate",
+     "facts": "2 h 11, 32 g of PLA",
+     "ready": "",
+     "do": [
+      "Print file 01, the one whose name ends in _cal.",
+      "Before you start it, compare the preview: support only round the rim and in the 8 screw recesses.",
+      "Take the disc of support out of each screw recess."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "pr-base-flat",
+       "t": "It lies flat on a sheet of glass",
+       "no": "Print it again; clean the plate first."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "pr-boxes",
+     "title": "Speaker boxes and touch clips",
+     "facts": "3 h 04, 78 g of PLA",
+     "ready": "",
+     "do": [
+      "Print file 02, the one whose name ends in _cal.",
+      "Before you start it, compare the preview: support inside both boxes, and one trunk up through each small hole in the rear walls.",
+      "Break the trunk off at each rear hole and lift the support out through the driver opening.",
+      "Left box: take the support out of the USB plug's pocket sideways, and pare its marks flush.",
+      "Push the 4.0 drill's shank through each rear hole."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "pr-box-shake",
+       "t": "Shaken, nothing rattles in either box",
+       "no": "Get the last support out through the driver opening."
+      },
+      {
+       "id": "pr-box-bore",
+       "t": "The screw hole beside the pocket is clear",
+       "no": "Clear the support out of it."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "pr-carrier",
+     "title": "Carrier, inlet cradle and BME680 hood",
+     "facts": "42 min, 17 g of PLA",
+     "ready": "",
+     "do": [
+      "Print file 03, the one whose name ends in _cal.",
+      "Before you start it, compare the preview: no support at all."
+     ],
+     "pics": [],
+     "checks": [],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "pr-clamps",
+     "title": "Microphone clamps and radar holder",
+     "facts": "29 min, 5 g of PLA",
+     "ready": "",
+     "do": [
+      "Print file 04, the one whose name ends in _cal.",
+      "Before you start it, compare the preview: support under the radar holder and a little under each clamp.",
+      "Lift the radar holder's support out to the rear in one piece."
+     ],
+     "pics": [],
+     "checks": [],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    }
+   ]
+  },
+  {
+   "id": "electronics",
+   "name": "Electronics",
+   "head": "Do",
+   "steps": [
+    {
+     "id": "el-page",
+     "title": "Build the boards and the leads",
+     "facts": "",
+     "ready": "",
+     "do": [
+      "Electronics page: assemble the boards, make the leads, then First power, on the bench.",
+      "Leave the microphone leads and the speaker leads' housings for later: the steps here say when."
+     ],
+     "pics": [],
+     "checks": [],
+     "warn": [],
+     "tip": [
+      "A board that isn't built yet can go in bare: the fit is what this trial checks. Skip its leads."
+     ],
+     "reads": [],
+     "links": [
+      {
+       "t": "Electronics page",
+       "u": "https://claude.ai/artifact/8RJGBsVPPSDXNigAoCBctf"
+      }
+     ],
+     "table": null
+    }
+   ]
+  },
+  {
+   "id": "fit-inside",
+   "name": "Inside fit",
+   "head": "Do",
+   "steps": [
+    {
+     "id": "in-inserts",
+     "title": "Set the inserts in the inside parts",
+     "facts": "",
+     "ready": "base plate, left speaker box, right speaker box, carrier, 18 M3 inserts, 4 M2.5 inserts",
+     "do": [
+      "Boxes: first turn the 4.0 drill by hand through the two holes in each floor.",
+      "Set each insert with the iron straight down the hole.",
+      "On the boxes' fronts, stop when the insert is level with the raised pad round it."
+     ],
+     "pics": [
+      {
+       "img": "s01_a_inserts",
+       "legend": {
+        "P": "Raspberry Pi posts: M2.5 inserts",
+        "C": "cradle posts",
+        "S": "raised pads, 4 on each box; 2 more in each box's floor"
+       },
+       "caption": ""
+      },
+      {
+       "img": "s01_b_inserts",
+       "legend": {
+        "C": "carrier: 4"
+       },
+       "caption": "The carrier. The door and the cap come later"
+      }
+     ],
+     "checks": [
+      {
+       "id": "in-ins-run",
+       "t": "A screw runs into every insert by hand",
+       "no": "Heat the insert again and straighten it."
+      },
+      {
+       "id": "in-ins-proud",
+       "t": "No insert stands above its pad",
+       "no": "Heat it and press it level: it would hold the driver off the box."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "in-pilots",
+     "title": "Open the small screw holes",
+     "facts": "",
+     "ready": "inlet cradle, radar holder",
+     "do": [
+      "Inlet cradle: turn the 1.6 drill through both holes.",
+      "Radar holder: one light pass in both holes."
+     ],
+     "pics": [
+      {
+       "img": "s03_a_pilots",
+       "legend": {
+        "C": "cradle",
+        "H": "radar holder"
+       },
+       "caption": ""
+      }
+     ],
+     "checks": [
+      {
+       "id": "in-pil-start",
+       "t": "An M2 × 6 starts by hand in all four",
+       "no": "One more light pass."
+      }
+     ],
+     "warn": [
+      "Leave the carrier's holes as printed."
+     ],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "in-carrier",
+     "title": "Carrier onto the display",
+     "facts": "",
+     "ready": "carrier, display, 4 × M2.5 × 5",
+     "do": [
+      "Lay the display face down on the cloth, its ribbon connector on the left-speaker side.",
+      "Lay the carrier on it with its arrow pointing to the top.",
+      "Drive the four screws."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "in-car-flat",
+       "t": "The carrier lies flat, the arrow up",
+       "no": "Turn it round: it fits both ways, only one is right."
+      }
+     ],
+     "warn": [],
+     "tip": [
+      "From the back, the left-speaker side is on your right."
+     ],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "in-respeaker",
+     "title": "ReSpeaker onto the carrier",
+     "facts": "",
+     "ready": "carrier, ReSpeaker, 2 × M2 × 6",
+     "do": [
+      "Lay the ReSpeaker on its two posts.",
+      "Drive both screws until the heads touch the board, and stop."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "in-resp-head",
+       "t": "Neither head sits on a component",
+       "no": "Take the screw out. Write which head and what is under it."
+      },
+      {
+       "id": "in-resp-flat",
+       "t": "Both heads sit flat, the board touches both posts",
+       "no": "Loosen both and tighten in turn. If it stays tilted, write which side."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "in-main-try",
+     "title": "Try the main board on the carrier",
+     "facts": "",
+     "ready": "carrier, main board, 4 × M3 × 8",
+     "do": [
+      "Set the board on the carrier's four posts.",
+      "Start all four screws by hand, then drive them until the heads touch.",
+      "Take the board off again: the microphone leads go behind it later."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "in-main-start",
+       "t": "All four screws start by hand",
+       "no": "Write which one does not."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "in-pi",
+     "title": "Raspberry Pi onto the base plate",
+     "facts": "",
+     "ready": "base plate, Raspberry Pi with cooler and card, 90° adapter, ReSpeaker USB cable, 4 × M2.5 × 6",
+     "do": [
+      "Pi with its cooler onto the four posts; drive the four screws. Beside the cooler, lean the key away from it.",
+      "Push the 90° adapter into the Pi's power socket, its open end toward the left speaker.",
+      "Cover the bare back of the USB-A plug with Kapton tape.",
+      "Fold the USB cable once, 6.6 behind the USB-A plug's sleeve, at 45°, so that it turns straight up. Tape the fold.",
+      "Push it into the lower blue USB port, beside the Ethernet jack."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "in-pi-usb",
+       "t": "The USB cable leaves toward the back",
+       "no": "Use the other cable (S3J-T2G)."
+      },
+      {
+       "id": "in-pi-adapter",
+       "t": "The adapter's open end points to the left speaker",
+       "no": "It is the wrong version of the adapter. Write it down."
+      }
+     ],
+     "warn": [
+      "Fold the cable once only. The left speaker box covers the plug later: push it fully home now."
+     ],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "in-inlet",
+     "title": "Inlet cradle and inlet board",
+     "facts": "",
+     "ready": "base plate, inlet cradle, inlet board with its 20 V lead, 2 × M3 × 8, 2 × M2 × 6",
+     "do": [
+      "Cradle onto its two posts: two M3 × 8.",
+      "Inlet board into the cradle: two M2 × 6, the screwdriver straight down through the slots in the roof. Stop when the heads touch the board."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "in-inlet-sq",
+       "t": "The inlet board sits square",
+       "no": "Loosen its two screws, straighten it, tighten."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "in-drivers",
+     "title": "Speaker drivers into the boxes",
+     "facts": "",
+     "ready": "left speaker box, right speaker box, two speaker drivers, both speaker leads, 8 × M3 × 8",
+     "do": [
+      "Solder each lead to its driver first.",
+      "Driver in from the front on its own foam, its tabs up toward the box's roof. Lead out through the rear hole.",
+      "Drive the four screws a little at a time, in turn, until each goes firm.",
+      "Seal the rear hole round the lead with hot-melt, from outside.",
+      "Push the lead's contacts into its housing."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "in-drv-gap",
+       "t": "Between two screws, 1.10 slides under the driver's rim and 1.40 does not",
+       "no": "Loosen all four, tighten again in turn. If 1.40 still goes in, a screw has hit the bottom of its hole: write which."
+      },
+      {
+       "id": "in-drv-air",
+       "t": "Cone pushed in and held: it does not creep further in, and springs back when let go",
+       "no": "The box leaks. Seal the rear hole again, then try once more."
+      }
+     ],
+     "warn": [
+      "Push the cone with two fingertips on its outer rim. The middle dents."
+     ],
+     "tip": [
+      "Feelers: 1.00 + 0.10, and 1.00 + 0.30 + 0.10."
+     ],
+     "reads": [],
+     "links": [
+      {
+       "t": "Electronics page",
+       "u": "https://claude.ai/artifact/8RJGBsVPPSDXNigAoCBctf"
+      }
+     ],
+     "table": null
+    },
+    {
+     "id": "in-boxes",
+     "title": "Speaker boxes onto the base plate",
+     "facts": "",
+     "ready": "base plate, left speaker box, right speaker box, 4 × M3 × 8",
+     "do": [
+      "Right box: straight down into place.",
+      "Left box: set it down about 50 in front of its place and slide it back over the USB plug. Hold its speaker lead clear of the USB cable.",
+      "Two screws into each box, from below through the base plate."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "in-box-usb",
+       "t": "Left box home, nothing presses on the USB plug or cable",
+       "no": "Slide it forward, check the fold in the cable, try again. If it still presses, write where."
+      },
+      {
+       "id": "in-box-sd",
+       "t": "The microSD card comes out and goes back, behind the right box",
+       "no": "Try with tweezers. If it won't, write what is in the way."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "in-radar",
+     "title": "Radar onto its holder",
+     "facts": "",
+     "ready": "radar holder, radar with its lead, cable tie, 2 × M2 × 6",
+     "do": [
+      "Radar board onto the holder's ledge, its antenna side toward the holder's three feet.",
+      "Drive the two screws until the heads touch the board, and stop.",
+      "Tie the lead through the slot in the holder's top, with 10 of slack behind the radar."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "in-rad-flat",
+       "t": "The board sits flat under both heads",
+       "no": "Write what lifts it."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "in-done",
+     "title": "Before you print the outside",
+     "facts": "",
+     "ready": "",
+     "do": [
+      "Tap Results. If a No is listed, copy it to the project chat before you print the shell.",
+      "If there is none, go on."
+     ],
+     "pics": [],
+     "checks": [],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    }
+   ]
+  },
+  {
+   "id": "print-outside",
+   "name": "Outside prints",
+   "head": "Do",
+   "steps": [
+    {
+     "id": "pr-screen",
+     "title": "Screen plate",
+     "facts": "1 h 21, 83 g of PLA",
+     "ready": "",
+     "do": [
+      "Print file 05, the one whose name ends in _cal.",
+      "Before you start it, compare the preview: support only under the two raised strips at the ends.",
+      "Take the support off the two strips."
+     ],
+     "pics": [],
+     "checks": [],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "pr-shell",
+     "title": "Shell",
+     "facts": "7 h 41, 171 g of PLA",
+     "ready": "",
+     "do": [
+      "Print file 06, the one whose name ends in _cal.",
+      "Before you start it, compare the preview: one warning about 2 overhangs without support. It is expected.",
+      "Take all support out, from the four post holes too.",
+      "Trim the brim off the bottom front edge."
+     ],
+     "pics": [],
+     "checks": [],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "pr-slab",
+     "title": "Display frame",
+     "facts": "3 h 13, 36 g of PLA",
+     "ready": "",
+     "do": [
+      "Print file 07, the one whose name ends in _cal.",
+      "Before you start it, compare the preview: support under the ledge for the glass and under the lower edge.",
+      "Take the support off the ledge: the glass lies on it."
+     ],
+     "pics": [],
+     "checks": [],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "pr-cap",
+     "title": "Cap",
+     "facts": "53 min, 10 g of PLA",
+     "ready": "",
+     "do": [
+      "Print file 08, the one whose name ends in _cal.",
+      "Before you start it, compare the preview: no support, ears at the corners."
+     ],
+     "pics": [],
+     "checks": [],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "pr-grommet",
+     "title": "Cable grommet",
+     "facts": "26 min, 2 g of PLA",
+     "ready": "",
+     "do": [
+      "Print file 09, the one whose name ends in _cal.",
+      "Before you start it, compare the preview: support under the grommet."
+     ],
+     "pics": [],
+     "checks": [],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "pr-door",
+     "title": "Door",
+     "facts": "2 h 11, 53 g of PLA",
+     "ready": "",
+     "do": [
+      "Print file 10, the one whose name ends in _cal.",
+      "Before you start it, compare the preview: support under the top of the cable opening and under the inner wall.",
+      "Trim the brim flush."
+     ],
+     "pics": [],
+     "checks": [],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    }
+   ]
+  },
+  {
+   "id": "fit-outside",
+   "name": "Build",
+   "head": "Do",
+   "steps": [
+    {
+     "id": "out-ins-loose",
+     "title": "Set the inserts in the door and the cap",
+     "facts": "",
+     "ready": "door, cap, 8 M3 inserts",
+     "do": [
+      "Iron straight down each hole.",
+      "Stop when the insert is level: the visible face is just behind it."
+     ],
+     "pics": [
+      {
+       "img": "s01_b_inserts",
+       "legend": {
+        "D": "door: 4",
+        "K": "cap: 4"
+       },
+       "caption": ""
+      }
+     ],
+     "checks": [
+      {
+       "id": "out-ins-run",
+       "t": "A screw runs into every insert by hand",
+       "no": "Heat the insert again and straighten it."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-ins-shell",
+     "title": "Set the inserts in the shell and the screen plate",
+     "facts": "",
+     "ready": "shell, screen plate, 6 M3 inserts",
+     "do": [
+      "Shell on its back, the block under the top of the door opening.",
+      "Turn the 4.0 drill 1 deep into the mouth of each post, by hand.",
+      "Set the four inserts square to the screen, level with the ends of the posts. Pare off plastic that wells up.",
+      "Screen plate: its two holes lean. Set both inserts from the back, the iron along the hole, until level with the front face."
+     ],
+     "pics": [
+      {
+       "img": "s02_inserts",
+       "legend": {
+        "S": "shell posts",
+        "P": "leaning holes"
+       },
+       "caption": ""
+      }
+     ],
+     "checks": [
+      {
+       "id": "out-ins-pegs",
+       "t": "The screen plate drops onto the shell's two pegs by its own weight",
+       "no": "File the ends of the pegs flat."
+      },
+      {
+       "id": "out-ins-lean",
+       "t": "A screw runs into both leaning inserts by hand, from the back",
+       "no": "Heat the insert and line it up with the hole."
+      }
+     ],
+     "warn": [
+      "Never leave an insert standing above a post: the screen plate would rock."
+     ],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-hood-pilot",
+     "title": "Open the BME680 hood's screw hole",
+     "facts": "",
+     "ready": "shell",
+     "do": [
+      "Mark the 1.6 drill 5.3 from its tip.",
+      "One light pass in the hole inside the shell's right wall, no deeper than the mark."
+     ],
+     "pics": [
+      {
+       "img": "s03_b_hood_pilot",
+       "legend": {
+        "P": "the hole"
+       },
+       "caption": ""
+      }
+     ],
+     "checks": [
+      {
+       "id": "out-hood-start",
+       "t": "An M2 × 6 starts by hand",
+       "no": "One more light pass."
+      }
+     ],
+     "warn": [
+      "Deeper goes toward the outside of the shell."
+     ],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-magnets",
+     "title": "Try the magnets, without glue",
+     "facts": "",
+     "ready": "door, shell",
+     "do": [
+      "Door: Ø8 × 2 into the ten pockets from outside, all with the same pole up. Tape over them.",
+      "Close the door on the shell.",
+      "Shell: drop Ø8 × 1 into the ten pockets from inside. Each turns itself to its partner. Tape over them.",
+      "Lay the spare cloth over the door."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "out-mag-hold",
+       "t": "The door holds all round and comes off by hand",
+       "no": "Turn over the magnet that pushes away."
+      },
+      {
+       "id": "out-mag-show",
+       "t": "No magnet shows through the cloth",
+       "no": "Write which ones show."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-cloth",
+     "title": "Try the cloth, without glue",
+     "facts": "",
+     "ready": "shell, screen plate",
+     "do": [
+      "Stretch the spare cloth round the shell and tape it at the edges.",
+      "Set the screen plate on and start its four screws.",
+      "Take the plate and the cloth off again."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "out-cloth-pegs",
+       "t": "Under the stretched cloth the plate still drops onto both pegs, and all four screws start by hand",
+       "no": "Write it down: the cloth will be glued with the plate screwed on."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-grommet",
+     "title": "Grommet onto the door",
+     "facts": "",
+     "ready": "door, grommet, 2 × M2 × 6",
+     "do": [
+      "Push the grommet in from outside, its two pegs into the door's holes.",
+      "Drive the two screws from inside, through the lugs. Stop when the heads touch."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "out-gro-sq",
+       "t": "The grommet sits square in the opening",
+       "no": "Loosen both screws, straighten it, tighten."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-cap",
+     "title": "Microphones and light sensor into the cap",
+     "facts": "",
+     "ready": "cap, microphone clamps, two microphone strips with their leads, light sensor with its lead, 1 mm foam tape, 2 × M2 × 6",
+     "do": [
+      "Cut two gaskets from the 1 mm foam, 28 × 6: notch the corners clear of the solder pads, and cut a hole over the microphone's opening. Stick one on each strip.",
+      "Cap upside down. Light sensor onto its two pins.",
+      "Each strip into its pocket, gasket down.",
+      "A clamp onto each strip: its lug round the peg, its spring finger under the edge of the light sensor.",
+      "One screw in each clamp. Stop when the head touches: it stays 0.7 above the clamp."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "out-cap-mark",
+       "t": "No mark on the cap's top above the two screws",
+       "no": "Stop turning. Write which side."
+      },
+      {
+       "id": "out-cap-rattle",
+       "t": "The light sensor doesn't rattle",
+       "no": "Put a piece of 0.5 foam on its post."
+      }
+     ],
+     "warn": [
+      "Don't sink the heads: the screw would come through the cap's top."
+     ],
+     "tip": [],
+     "reads": [],
+     "links": [
+      {
+       "t": "Electronics page",
+       "u": "https://claude.ai/artifact/8RJGBsVPPSDXNigAoCBctf"
+      }
+     ],
+     "table": null
+    },
+    {
+     "id": "out-frame",
+     "title": "Display into its frame",
+     "facts": "",
+     "ready": "display frame, display with carrier and ReSpeaker",
+     "do": [
+      "Lower the display into the frame from the front, until the glass lies flat on the ledge.",
+      "The frame's wider border goes on the right-speaker side."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "out-frame-flat",
+       "t": "The glass lies flat, with an even gap all round",
+       "no": "Look for support left on the ledge."
+      }
+     ],
+     "warn": [],
+     "tip": [
+      "The frame stays loose until the display's four screws hold it."
+     ],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-mic-leads",
+     "title": "Microphone leads onto the ReSpeaker",
+     "facts": "",
+     "ready": "",
+     "do": [
+      "Solder both microphone leads to the ReSpeaker.",
+      "Tape the cap to the back of the display."
+     ],
+     "pics": [],
+     "checks": [],
+     "warn": [
+      "From here the cap and the display hang together."
+     ],
+     "tip": [],
+     "reads": [],
+     "links": [
+      {
+       "t": "Electronics page",
+       "u": "https://claude.ai/artifact/8RJGBsVPPSDXNigAoCBctf"
+      }
+     ],
+     "table": null
+    },
+    {
+     "id": "out-ribbon",
+     "title": "Fold the display ribbon",
+     "facts": "",
+     "ready": "display ribbon",
+     "do": [
+      "Push the wide end into the display, its bare contacts facing away from the display's board. Push the other end into the Pi, contacts toward the Ethernet jack.",
+      "The contacts must be on the same face at both ends. If not, stop: it is the wrong ribbon.",
+      "Mark the ribbon at the mouth of the display's connector, and where the stiff end stops. Take it out of both.",
+      "Crease it on the ruler at the three distances below, measured from the mouth mark. Every fold goes the same way: the free part comes over toward the middle of the unit.",
+      "Push it into the display again and close the latch with the tweezers."
+     ],
+     "pics": [
+      {
+       "img": "w_lead_12",
+       "legend": {
+        "A": "into the Pi",
+        "B": "into the display"
+       },
+       "caption": "Its way in the finished unit, from behind"
+      }
+     ],
+     "checks": [
+      {
+       "id": "out-rib-stiff",
+       "t": "The stiff end stops no more than 3.8 past the mark",
+       "no": "Stop. Write how far it goes."
+      }
+     ],
+     "warn": [
+      "Fold once only. Your spare ribbon is the second try."
+     ],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": {
+      "head": [
+       "Stiff end stops",
+       "1st fold, 45°",
+       "2nd fold, 45°",
+       "3rd fold, 39°"
+      ],
+      "rows": [
+       [
+        "up to 1.5 past the mark",
+        "15.5",
+        "24.7",
+        "70.5"
+       ],
+       [
+        "2.5",
+        "16.5",
+        "25.8",
+        "72.6"
+       ],
+       [
+        "3.3",
+        "17.3",
+        "26.6",
+        "74.2"
+       ],
+       [
+        "3.8",
+        "17.8",
+        "27.1",
+        "75.2"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "out-power-lead",
+     "title": "Display power lead",
+     "facts": "",
+     "ready": "display power lead",
+     "do": [
+      "Plug it onto the display's 4-pin header.",
+      "Lay it along the top edge of the ReSpeaker toward the middle, then straight down, 12 to the right-speaker side of the centre.",
+      "Hold it with two strips of tape."
+     ],
+     "pics": [
+      {
+       "img": "w_lead_11",
+       "legend": {
+        "A": "Pi, pins 2, 4, 6",
+        "B": "display"
+       },
+       "caption": "Its way in the finished unit, from behind"
+      }
+     ],
+     "checks": [],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-main",
+     "title": "Main board onto the carrier",
+     "facts": "",
+     "ready": "main board with its Pi wires, 4 × M3 × 8",
+     "do": [
+      "Set the board on the four posts. Look under it from below: the power lead lies flat, between the power module's two rows of pins.",
+      "Start all four screws by hand, then drive them until the heads touch."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "out-main-lead",
+       "t": "The power lead isn't pinched",
+       "no": "Take the board off and lay the lead again."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-bme",
+     "title": "BME680 into the shell",
+     "facts": "",
+     "ready": "shell, BME680 hood, BME680 with its lead, foam tape, 1 × M2 × 6",
+     "do": [
+      "Thread the lead down through the slot in the tray on the right wall. Close the slot round it with a plug of 2 mm foam.",
+      "Board into the tray. Foam 21 × 16, two strips of the 2 mm tape side by side, between the board and the hood; foam 21 × 9 of the 0.5 mm tape on top.",
+      "Bring the hood in through the door opening, across above its two pins, and down onto them.",
+      "One screw through the hood's ear. Stop when the head touches."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "out-bme-pins",
+       "t": "The hood sits on both pins",
+       "no": "Lift it, move the foam, set it down again."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-plate",
+     "title": "Screen plate onto the shell",
+     "facts": "",
+     "ready": "shell, screen plate, 4 × M3 × 8",
+     "do": [
+      "Shell on its back on the cloth, the block under the top of the door opening.",
+      "Hold the plate by its middle and lower it straight down onto the two pegs.",
+      "Start all four screws by hand, the bottom two first. Then tighten in turn."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "out-plate-start",
+       "t": "All four screws start by hand",
+       "no": "Open that hole in the plate with the 4.0 drill, by hand. Write which."
+      },
+      {
+       "id": "out-plate-rock",
+       "t": "The plate doesn't rock, and 0.40 doesn't slide behind it at the top or the bottom",
+       "no": "Take it off: pare the insert or the plastic that stands above a post."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-shell",
+     "title": "Shell down over the base",
+     "facts": "",
+     "ready": "shell, screen plate",
+     "do": [
+      "Lay all loose plugs over the boxes, toward the back.",
+      "Hold the shell over the base, moved toward the screen side until the bottom of its door frame rests against the backs of the boxes.",
+      "Lower it straight down in that position.",
+      "Down on the base plate, slide it back until it stops."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "out-shell-down",
+       "t": "It comes down without catching",
+       "no": "Lift it, centre it, try again. If it still catches, write where."
+      },
+      {
+       "id": "out-shell-home",
+       "t": "The base plate's rim shows evenly all round",
+       "no": "Pull the shell 1 forward, set it square, slide it back. Don't force it."
+      },
+      {
+       "id": "out-shell-lead",
+       "t": "No lead is caught under the shell",
+       "no": "Lift the shell and lay the lead over the box."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-tabs",
+     "title": "Screw the boxes to the screen plate",
+     "facts": "",
+     "ready": "2 × M3 × 8",
+     "do": [
+      "Through the door opening: one screw through the tab on top of each box.",
+      "Key leaning 10° toward the middle. Hold the BME680 lead and the USB cable aside."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "out-tabs-start",
+       "t": "Both screws start by hand",
+       "no": "The shell isn't home. Pull it 1 forward, slide it back, try again."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-touch",
+     "title": "Touch board and its clips",
+     "facts": "",
+     "ready": "touch clips, touch board with its lead, 2 × M3 × 8",
+     "do": [
+      "Tilt the touch board in against the front wall, below the screen.",
+      "Right clip: push it onto the board, its screw slot high. Drive its screw.",
+      "Left clip: the same, its screw slot low."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "out-touch-firm",
+       "t": "Pushed in the middle, the touch board doesn't move",
+       "no": "Put 0.5 foam on the clip's tongue. Write which clip."
+      }
+     ],
+     "warn": [],
+     "tip": [
+      "Use the key's short arm in the screw, in short strokes. The screws cut their own thread: stop when the head touches."
+     ],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-radar",
+     "title": "Radar holder behind the touch board",
+     "facts": "",
+     "ready": "radar holder, 1 × M3 × 8",
+     "do": [
+      "Through the door opening, push the holder onto the back of the touch board.",
+      "One screw into the block on the left box: snug, not hard."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "out-rad-feet",
+       "t": "All three feet touch the touch board",
+       "no": "Loosen the screw, push the holder in, tighten. If one stands off, write which."
+      },
+      {
+       "id": "out-rad-day",
+       "t": "A day later the screw is still snug",
+       "no": "Write it down."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-cap-in",
+     "title": "Cap into the top",
+     "facts": "",
+     "ready": "cap, 4 × M3 × 8",
+     "do": [
+      "Take the tape off the cap. Bring it on its leads through the screen opening into the shell. The display stays in front.",
+      "Stand the cap on end, leaning 20° toward the door, and push it up through the middle of the top opening.",
+      "Turn it level and lower it onto its seat.",
+      "Four screws from inside, through the door opening. Stop when the heads touch. The two at the sides take short part turns."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "out-cap-leads",
+       "t": "The cap reached its seat without pulling on a lead",
+       "no": "Write what held it. Then put the display in first and the cap after it."
+      },
+      {
+       "id": "out-cap-even",
+       "t": "The cap sits level with an even gap",
+       "no": "Loosen all four, centre it, tighten in turn."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-display",
+     "title": "Display into the shell",
+     "facts": "",
+     "ready": "screen plate, display with cap leads, ribbon and Pi wires, 4 × M3 × 5",
+     "do": [
+      "Fold the USB cable once, 15 behind the USB-C plug's sleeve, at 39°, so that it turns straight down. Tape the fold. Bring this end out through the screen opening and plug it into the ReSpeaker.",
+      "Lay the ribbon in on the left-speaker side, on edge beside the board.",
+      "Lay the leads in the notches of the opening. Bottom, right-speaker side: the 3 and the 6 Pi wires and the display power lead. Bottom, left-speaker side: the 4 Pi wires. Top: the microphone leads.",
+      "Push the display straight in. Draw the USB cable back through the door opening as it goes.",
+      "Four M3 × 5 screws from behind, through the door opening, with the 2.5 key."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "out-dis-usb",
+       "t": "It goes in without the USB cable catching",
+       "no": "Draw it out and check the fold. If it still catches, write where."
+      },
+      {
+       "id": "out-dis-pinch",
+       "t": "No lead is pinched behind the display frame",
+       "no": "Draw it out and lay the lead in its notch."
+      },
+      {
+       "id": "out-dis-fit",
+       "t": "The frame goes over the screen plate by hand",
+       "no": "Pare the frame's lower rim. Write it down."
+      },
+      {
+       "id": "out-dis-rattle",
+       "t": "Tapped, the display frame doesn't rattle",
+       "no": "Put 0.5 foam beside the glass at each side."
+      }
+     ],
+     "warn": [
+      "Hold the unit by the shell or the base, never by the display frame."
+     ],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-coils",
+     "title": "Coil the microphone leads",
+     "facts": "",
+     "ready": "",
+     "do": [
+      "Draw each spare loop out through the door opening, over the top of the main board.",
+      "Wind it in three turns, about 19 across, and tape it.",
+      "Push each coil back up behind the screen plate with the tweezers, one each side of the light sensor's lead."
+     ],
+     "pics": [
+      {
+       "img": "w_lead_13",
+       "legend": {},
+       "caption": "The left coil, from behind"
+      }
+     ],
+     "checks": [
+      {
+       "id": "out-coil-stay",
+       "t": "Both coils stay up there",
+       "no": "Write which one falls out."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-pi-plugs",
+     "title": "Plugs onto the Raspberry Pi",
+     "facts": "",
+     "ready": "",
+     "do": [
+      "The main board's 1 × 3 plug on pins 1, 3, 5.",
+      "The 2 × 5 plug on pins 7 to 16.",
+      "The 2 × 3 plug on pins 35 to 40.",
+      "The display's 1 × 3 plug on pins 2, 4, 6."
+     ],
+     "pics": [
+      {
+       "img": "w_lead_08",
+       "legend": {
+        "A": "pins 1, 3, 5"
+       },
+       "caption": "From behind: the main board's three plugs"
+      }
+     ],
+     "checks": [
+      {
+       "id": "out-pi-rows",
+       "t": "The two 1 × 3 plugs are on the right rows",
+       "no": "Swap them: pins 2 and 4 carry 5 V."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [
+      {
+       "t": "Electronics page",
+       "u": "https://claude.ai/artifact/8RJGBsVPPSDXNigAoCBctf"
+      }
+     ],
+     "table": null
+    },
+    {
+     "id": "out-main-plugs",
+     "title": "Plugs onto the main board",
+     "facts": "",
+     "ready": "cable tie",
+     "do": [
+      "Charger unplugged. Match each plug's mark to the mark beside its socket.",
+      "20 V first, on the middle of the three 2-way sockets.",
+      "Right speaker, left speaker, touch, radar, BME680, light sensor.",
+      "Ribbon into the Pi, contacts toward the Ethernet jack. Close the latch with the tweezers.",
+      "Pi power cable last. Lay its spare in one upright loop behind its plug, and tie it."
+     ],
+     "pics": [
+      {
+       "img": "w_lead_01",
+       "legend": {
+        "A": "inlet board",
+        "B": "20 V socket, the middle one"
+       },
+       "caption": "20 V goes on first"
+      },
+      {
+       "img": "w_lead_04",
+       "legend": {
+        "A": "radar",
+        "B": "radar socket"
+       },
+       "caption": "The radar's lead"
+      },
+      {
+       "img": "w_lead_12",
+       "legend": {
+        "A": "ribbon into the Pi"
+       },
+       "caption": "The ribbon"
+      },
+      {
+       "img": "w_lead_15",
+       "legend": {},
+       "caption": "Pi power cable: one upright loop"
+      }
+     ],
+     "checks": [
+      {
+       "id": "out-plug-reach",
+       "t": "Every plug could be reached and is fully home",
+       "no": "Write which one."
+      },
+      {
+       "id": "out-plug-latch",
+       "t": "The ribbon's latch closed",
+       "no": "Write what is in the way."
+      },
+      {
+       "id": "out-plug-cooler",
+       "t": "The radar's lead stands clear of the Pi's cooler",
+       "no": "Move the tie on the radar holder to shorten the free part."
+      }
+     ],
+     "warn": [
+      "20 V on a speaker socket can destroy the board."
+     ],
+     "tip": [
+      "Left speaker: hold the plug with the long-nose pliers, top and bottom; press it home with closed tweezers."
+     ],
+     "reads": [],
+     "links": [
+      {
+       "t": "Electronics page",
+       "u": "https://claude.ai/artifact/8RJGBsVPPSDXNigAoCBctf"
+      }
+     ],
+     "table": null
+    },
+    {
+     "id": "out-usb-roll",
+     "title": "Stow the USB cable",
+     "facts": "",
+     "ready": "cable tie",
+     "do": [
+      "Thread a cable tie through the slot in the base plate behind the left box.",
+      "Double the spare cable and roll it up flat, about 17 wide and 25 high. Stand the roll on edge behind the left box.",
+      "Lead the left speaker's wires through the middle of the roll.",
+      "Close the tie loosely round the lowest strand."
+     ],
+     "pics": [
+      {
+       "img": "w_lead_16",
+       "legend": {},
+       "caption": "The roll, from behind"
+      }
+     ],
+     "checks": [
+      {
+       "id": "out-roll-slide",
+       "t": "The cable slides in the tie, without a kink",
+       "no": "Fit a new tie, looser."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-service",
+     "title": "Try the hidden plug and the hood",
+     "facts": "",
+     "ready": "",
+     "do": [
+      "Pull the ReSpeaker's USB-C plug with the long-nose pliers, through the door opening, and push it back.",
+      "Take the BME680 hood out and put it back: one screw, lift it off its pins, move it to the middle, draw it back."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "out-ser-usb",
+       "t": "The USB-C plug comes out and goes back",
+       "no": "Write what is in the way."
+      },
+      {
+       "id": "out-ser-hood",
+       "t": "The hood comes out and goes back",
+       "no": "Write what is in the way."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-door",
+     "title": "Door and feet",
+     "facts": "",
+     "ready": "door, 4 feet, 4 × M3 × 8",
+     "do": [
+      "Lay the unit on its face on the cloth.",
+      "Door onto the shell: the magnets hold it. Even out the gap at both sides.",
+      "Four screws from below, through the base plate.",
+      "Four feet into the round recesses."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "out-door-lead",
+       "t": "No lead presses against the door",
+       "no": "Lay the Pi power cable's loop flatter."
+      },
+      {
+       "id": "out-door-gap",
+       "t": "The gap round the screen is even",
+       "no": "Loosen the four screen plate screws, push the plate across, tighten. Write which side was wider."
+      },
+      {
+       "id": "out-door-off",
+       "t": "With the four screws out, the door comes off with two fingertips in the hollows at the back of the base",
+       "no": "Write what holds it."
+      }
+     ],
+     "warn": [
+      "Never pull at the grommet."
+     ],
+     "tip": [
+      "A strip of tape on the key holds the screw."
+     ],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-send",
+     "title": "Send the results",
+     "facts": "",
+     "ready": "",
+     "do": [
+      "Tap Results, then Copy all, and paste it in the project chat.",
+      "The ABS files are made after that."
+     ],
+     "pics": [],
+     "checks": [],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-apart",
+     "title": "Take it apart for the ABS build",
+     "facts": "",
+     "ready": "",
+     "do": [
+      "Go back through the steps. Charger unplugged, door off, Pi power plug first, 20 V plug last.",
+      "Before you lift the shell: radar holder out, ribbon out of the Pi, USB-C out of the ReSpeaker, the USB roll's tie cut, the two screws on top of the boxes out.",
+      "Look at the foam gaskets on the microphones."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "out-apart-gasket",
+       "t": "Each gasket shows an unbroken ring round the microphone's hole",
+       "no": "Write which one is broken: the microphone isn't sealed."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    }
+   ]
+  }
+ ]
+}
