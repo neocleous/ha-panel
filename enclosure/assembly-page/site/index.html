@@ -24,9 +24,8 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 .top{display:flex;align-items:center;gap:8px}
 .top h1{font-size:18px;margin:0;flex:1}
 .rbtn{min-height:36px;border:1px solid var(--amberline);border-radius:9px;background:var(--amber);color:var(--ink);font-size:15px;font-weight:600;padding:0 10px;cursor:pointer}
-.menu{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:6px}
-@media(min-width:900px){.menu{grid-template-columns:repeat(8,1fr)}}
-.menu button{min-height:36px;border:0;border-radius:8px;background:none;color:var(--ink);font-size:14.5px;font-weight:600;cursor:pointer;padding:0 1px;white-space:nowrap;overflow:hidden}
+.menu{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.menu button{flex:1 1 auto;min-height:36px;border:0;border-radius:8px;background:none;color:var(--ink);font-size:14.5px;font-weight:600;cursor:pointer;padding:0 7px;white-space:nowrap}
 .menu button[aria-current=true]{background:var(--step);color:#fff}
 .menu button:disabled{color:var(--mute);opacity:.45}
 main{max-width:1200px;margin:0 auto;padding:12px max(4vw,14px) calc(96px + env(safe-area-inset-bottom))}
@@ -68,17 +67,18 @@ table{border-collapse:collapse;width:100%;margin:10px 0 0;font-size:15px}th,td{t
 .rd .fl{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .rd label{display:grid;gap:2px;flex:1 1 110px;font-size:13px;color:var(--mute)}
 .rd input{font-size:18px;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+pre.cmd{white-space:pre-wrap;font-size:14px;background:var(--fig);border:1px solid var(--line);padding:10px;border-radius:8px;margin:10px 0 0}
 ul.tip{margin:0;padding-left:20px}
 .start p{margin:0 0 8px}
 .foot{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:8px max(3vw,10px) calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px}
 .foot button{min-height:54px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:19px;font-weight:600;cursor:pointer}
-.foot .bk{flex:0 0 84px}.foot .nx{flex:1;background:var(--step);border-color:var(--step);color:#fff;font-size:22px}
+.foot .bk{flex:0 0 84px}.foot .pc{flex:0 0 84px}.foot [hidden]{display:none}.foot .nx{flex:1;background:var(--step);border-color:var(--step);color:#fff;font-size:22px}
 .foot button:disabled{opacity:.35}
 button:focus-visible,input:focus-visible{outline:3px solid var(--move);outline-offset:2px}
 dialog{border:0;border-radius:14px;padding:0;max-width:min(96vw,1100px);width:100%;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#000a}
 .dlg{padding:14px}.dlg .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
-.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:600;cursor:pointer}
+.btn{flex:none;white-space:nowrap;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:600;cursor:pointer}
 .btn.go{background:var(--step);border-color:var(--step);color:#fff}
 pre.out{white-space:pre-wrap;font-size:14px;background:var(--fig);padding:10px;border-radius:8px;max-height:50vh;overflow:auto}
 #pbig img{width:100%;height:auto}
@@ -92,28 +92,33 @@ pre.out{white-space:pre-wrap;font-size:14px;background:var(--fig);padding:10px;b
  <nav class="menu" id="menu" aria-label="Sections"></nav>
 </header>
 <main id="m"><p>Loading…</p></main>
-<div class="foot"><button class="bk" id="bPrev">‹ Back</button><button class="nx" id="bNext">Next step ›</button></div>
+<div class="foot"><button class="bk" id="bPrev">‹ Back</button><button class="pc" id="bPic" hidden>Picture</button><button class="nx" id="bNext">Next step ›</button></div>
 <dialog id="dRead"><div class="dlg"><div class="hd"><h3>Results</h3><button class="btn" data-close>Close</button></div>
  <pre class="out" id="out"></pre><button class="btn go" id="bCopy" style="width:100%">Copy all</button><p id="cmsg" aria-live="polite"></p></div></dialog>
-<dialog id="dPic"><div class="dlg"><div class="hd"><span id="pcap"></span><button class="btn" data-close>Close</button></div><div class="pic" id="pbig" style="cursor:auto"></div></div></dialog>
+<dialog id="dPic"><div class="dlg"><div class="hd"><span id="pcap"></span><button class="btn" data-close>Close</button></div><div class="pic" id="pbig" style="cursor:auto"></div><ul class="leg" id="pleg"></ul></div></dialog>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const KEY="haPanel.trial1.";
 const store={get(k,d){try{const v=localStorage.getItem(KEY+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}}};
+// last: section id -> the step last open there, and "." -> the step last open, "*" -> the furthest one opened (far).
 // ans: check id -> "yes" or "no"; notes: check id -> words; reads: reading id.field -> value. The ids come from page.json: never change one.
-let data=null,marks={},at=store.get("at",-1),ans=store.get("ans",{}),notes=store.get("notes",{}),reads=store.get("reads",{}),flat=[],pics=[];
+let data=null,marks={},at=-1,far=-1,last=store.get("last",{}),ans=store.get("ans",{}),notes=store.get("notes",{}),reads=store.get("reads",{}),flat=[],pics=[];
 
 function build(){flat=[];data.sections.forEach(s=>s.steps.forEach((st,i)=>flat.push({sec:s,st,i})))}
 function menu(){$("#menu").innerHTML=data.sections.map(s=>`<button data-s="${esc(s.id)}" ${s.steps.length?"":"disabled"} aria-current="${at>=0&&flat[at].sec.id===s.id}">${esc(s.name)}</button>`).join("");
- document.querySelectorAll("#menu button").forEach(b=>b.onclick=()=>{const i=flat.findIndex(f=>f.sec.id===b.dataset.s);if(i>=0){at=i;render()}})}
+ document.querySelectorAll("#menu button").forEach(b=>b.onclick=()=>{const s=b.dataset.s,k=flat.findIndex(f=>f.st.id===last[s]&&f.sec.id===s&&flat[at]?.sec.id!==s),i=k>=0?k:flat.findIndex(f=>f.sec.id===s);if(i>=0){at=i;render()}})}
+const legend=p=>Object.entries(p.legend||{}).filter(([a,b])=>b).map(([a,b])=>`<li><b>${esc(a)}</b>${esc(b)}</li>`).join("");
+function openPic(p){const q=pics[+p.dataset.i];$("#pbig").innerHTML=p.innerHTML;$("#pcap").textContent=q.caption||"";$("#pleg").innerHTML=legend(q);$("#dPic").showModal()}
+// The Picture button shows while the step's pictures are scrolled out of sight.
+const seen=new IntersectionObserver(l=>{$("#bPic").hidden=l[l.length-1].isIntersecting},{rootMargin:"-80px 0px -70px"});
 function figs(list){
  const base=pics.length;pics.push(...list);
  const f=list.map((p,i)=>{const k=base+i,src=`img/${esc(p.img)}.png`,m=((marks[p.img]||{marks:[]}).marks).filter(q=>q.label in p.legend);
   return `<figure id="f${k}" class="fg"><div class="pic" data-i="${k}"><img src="${src}" alt="${esc(p.caption||"Picture")}" loading="lazy">
   ${m.map(q=>`<span class="mk" style="left:${+q.x}%;top:${+q.y}%">${esc(q.label)}</span>`).join("")}</div>
-  ${p.caption?`<figcaption>${esc(p.caption)}</figcaption>`:""}${Object.keys(p.legend||{}).length?`<ul class="leg">${Object.entries(p.legend).filter(([a,b])=>b).map(([a,b])=>`<li><b>${esc(a)}</b>${esc(b)}</li>`).join("")}</ul>`:""}</figure>`}).join("");
+  ${p.caption?`<figcaption>${esc(p.caption)}</figcaption>`:""}${legend(p)?`<ul class="leg">${legend(p)}</ul>`:""}</figure>`}).join("");
  const dots=list.length>1?`<div class="dots">${list.map((p,i)=>`<button aria-label="Picture ${i+1}" data-f="${base+i}" aria-current="${i===0}"></button>`).join("")}</div>`:"";
  return list.length?`<div class="figs">${f}</div>${dots}`:"";
 }
@@ -127,7 +132,7 @@ function stepHTML(f){const s=f.st;
  <div class="${s.pics.length?"grid":"one"}">${s.pics.length?`<div>${figs(s.pics)}</div>`:""}<div>
  ${s.warn.map(w=>`<p class="warn">${esc(w)}</p>`).join("")}
  ${s.ready?`<p class="ready"><b>Have ready:</b> ${esc(s.ready)}.</p>`:""}
- <section class="do"><h3>${esc(f.sec.head)}</h3>${f.sec.head==="Do"&&s.do.length>1?`<ol class="act">${s.do.map(a=>`<li>${esc(a)}</li>`).join("")}</ol>`:`<ul class="tip">${s.do.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`}${s.table?tbl(s.table):""}${s.reads.map(rd).join("")}${s.links.map(l=>`<a class="lk" href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join("")}</section>
+ <section class="do"><h3>${esc(f.sec.head)}</h3>${f.sec.head==="Do"&&s.do.length>1?`<ol class="act">${s.do.map(a=>`<li>${esc(a)}</li>`).join("")}</ol>`:`<ul class="tip">${s.do.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`}${s.table?tbl(s.table):""}${s.reads.map(rd).join("")}${s.cmd.length?`<pre class="cmd">${esc(s.cmd.join("\n"))}</pre><button class="btn" id="bCmd" style="margin-top:8px">Copy</button> `:""}${s.links.map(l=>`<a class="lk" href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join("")}</section>
  ${s.checks.length?`<section class="note"><h3>Check</h3>${s.checks.map(chk).join("")}</section>`:""}
  ${s.tip.length?`<section class="tip"><h3>Tip</h3><ul class="tip">${s.tip.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></section>`:""}</div></div>`}
 function startHTML(){return `<h2>HA panel build</h2><section class="start">${data.use.map(l=>`<p>${esc(l)}</p>`).join("")}</section>`}
@@ -137,10 +142,13 @@ function render(){
  $("#m").innerHTML=at<0?startHTML():stepHTML(flat[at]);
  $("#bPrev").disabled=at<0;$("#bNext").disabled=at>=flat.length-1;
  $("#bNext").textContent=at<0?"Start ›":"Next step ›";
- history.replaceState(null,"",at<0?"#start":"#"+flat[at].st.id);store.set("at",at);
+ history.replaceState(null,"",at<0?"#start":"#"+flat[at].st.id);
+ if(at>=0){last[flat[at].sec.id]=last["."]=flat[at].st.id;if(at>far){far=at;last["*"]=flat[at].st.id}}else last["."]="";store.set("last",last);
  document.querySelectorAll(".figs").forEach(fg=>fg.addEventListener("scroll",()=>{const k=Math.round(fg.scrollLeft/fg.clientWidth),ds=fg.nextElementSibling;if(ds&&ds.classList.contains("dots"))ds.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-current",k===j))}));
  document.querySelectorAll(".dots button").forEach(b=>b.onclick=()=>{const f=$("#f"+b.dataset.f);f.parentElement.scrollTo({left:f.offsetLeft-f.parentElement.offsetLeft,behavior:"smooth"})});
- document.querySelectorAll(".pic[data-i]").forEach(p=>p.onclick=()=>{$("#pbig").innerHTML=p.innerHTML;$("#pcap").textContent=pics[+p.dataset.i].caption||"";$("#dPic").showModal()});
+ document.querySelectorAll(".pic[data-i]").forEach(p=>p.onclick=()=>openPic(p));
+ seen.disconnect();$("#bPic").hidden=true;const fg0=$(".figs");if(fg0)seen.observe(fg0);
+ $("#bCmd")?.addEventListener("click",async e=>{try{await navigator.clipboard.writeText(flat[at].st.cmd.join("\n"));e.target.textContent="Copied"}catch(x){e.target.textContent="Select it and copy by hand"}});
  document.querySelectorAll("[data-t]").forEach(c=>c.oninput=()=>{reads[c.dataset.t]=c.value;store.set("reads",reads)});
  document.querySelectorAll("[data-n]").forEach(bindNote);
  document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const id=b.dataset.a,c=flat[at].st.checks.find(x=>x.id===id),box=$("#c-"+CSS.escape(id));
@@ -150,20 +158,21 @@ function render(){
   if(ans[id]==="no"){box.insertAdjacentHTML("beforeend",noHTML(c));bindNote(box.querySelector("[data-n]"))}});
  window.scrollTo(0,0);
 }
-function resultsText(){const L=["HA panel, PLA trial"],no=[],open=[];
+function resultsText(){const L=["HA panel"],no=[],open=[];
  flat.forEach((f,i)=>{f.st.reads.forEach(r=>r.fields.forEach(x=>{const v=(reads[r.id+"."+x[0]]||"").trim();if(v)L.push(`${x[1]}: ${v} ${x[2]}`)}));
   f.st.checks.forEach(c=>{if(ans[c.id]==="no")no.push(`- ${f.st.title}: ${c.t}. ${notes[c.id]?"Seen: "+notes[c.id]:"Nothing written."}`);
-   else if(ans[c.id]!=="yes"&&i<=at)open.push(`- ${f.st.title}: ${c.t}`)})});
+   else if(ans[c.id]!=="yes"&&i<=far)open.push(`- ${f.st.title}: ${c.t}`)})});
  L.push("",no.length?"No:":"No: none",...no);if(open.length)L.push("","Not answered yet:",...open);return L.join("\n")}
 $("#bPrev").onclick=()=>{at=Math.max(-1,at-1);render()};
 $("#bNext").onclick=()=>{if(at<flat.length-1){at++;render()}};
+$("#bPic").onclick=()=>{const fg=$(".figs");openPic(fg.querySelectorAll(".pic")[Math.round(fg.scrollLeft/fg.clientWidth)])};
 $("#bRead").onclick=()=>{$("#out").textContent=resultsText();$("#cmsg").textContent="";$("#dRead").showModal()};
 $("#bCopy").onclick=async()=>{try{await navigator.clipboard.writeText(resultsText());$("#cmsg").textContent="Copied."}catch(e){$("#cmsg").textContent="Copy refused: select the text and copy by hand."}};
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 document.addEventListener("keydown",e=>{if(document.querySelector("dialog[open]")||e.target.tagName==="INPUT")return;if(e.key==="ArrowRight")$("#bNext").click();if(e.key==="ArrowLeft")$("#bPrev").click()});
 function fromHash(){const h=location.hash.slice(1);if(h==="start"){at=-1;return true}const i=flat.findIndex(f=>f.st.id===h);if(i>=0){at=i;return true}return false}
 window.addEventListener("hashchange",()=>{if(fromHash())render()});
-Promise.all([fetch("page.json").then(r=>r.json()),fetch("marks.json").then(r=>r.json())]).then(([d,m])=>{data=d;marks=m;build();if(!fromHash()&&(at<-1||at>=flat.length))at=-1;render()})
+Promise.all([fetch("page.json").then(r=>r.json()),fetch("marks.json").then(r=>r.json())]).then(([d,m])=>{data=d;marks=m;build();const idx=id=>flat.findIndex(f=>f.st.id===id);far=idx(last["*"]);if(!fromHash())at=idx(last["."]);render()})
  .catch(e=>{$("#m").textContent="The page's data did not load: "+e.message});
 }
 </script>

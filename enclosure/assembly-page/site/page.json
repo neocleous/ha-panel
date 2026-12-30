@@ -4,7 +4,9 @@
   "This is the PLA trial: print the inside parts, fit them, then print the outside parts and build the unit.",
   "Left and right are as seen from the screen side. Lengths are in mm.",
   "In the pictures orange is this step, grey is already there, blue is the way in or a lead, red is a screw. Numbers are screws, letters are places.",
-  "Answer each check with Yes or No. No shows what to do. Results, at the top, copies the measurements and every No, to paste in the project chat."
+  "Answer each check with Yes or No. No shows what to do. Results, at the top, copies the measurements and every No, to paste in the project chat.",
+  "Your answers stay on this device: use the same phone or computer all the way.",
+  "The last section, Set up, is for the finished ABS panel."
  ],
  "sections": [
   {
@@ -31,6 +33,7 @@
      "checks": [],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -50,6 +53,7 @@
      "checks": [],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -77,6 +81,7 @@
      "checks": [],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": {
@@ -135,6 +140,7 @@
      "checks": [],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -163,6 +169,7 @@
      "tip": [
       "This is the only file to print before the new ones are made."
      ],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -180,6 +187,7 @@
      "checks": [],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [
       {
        "id": "cal-frame",
@@ -256,6 +264,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -302,6 +311,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -321,6 +331,7 @@
       "Print nothing else from the old files: the speaker boxes and the shell have changed since."
      ],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -360,6 +371,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -401,6 +413,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -424,6 +437,7 @@
      "checks": [],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -448,6 +462,7 @@
      "checks": [],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -465,7 +480,8 @@
      "facts": "",
      "ready": "",
      "do": [
-      "Electronics page: assemble the boards, make the leads, then First power, on the bench.",
+      "Electronics page: assemble the boards and make the leads.",
+      "First power, on the bench. It starts with the microSD card: the Raspberry Pi needs its software before the display lights.",
       "Clear the ReSpeaker's microphone pads now, while the board is loose.",
       "Leave the two microphone leads and the speaker leads' housings for later: the steps here say when."
      ],
@@ -475,6 +491,7 @@
      "tip": [
       "A board that isn't built yet can go in bare: the fit is what this trial checks. Skip its leads."
      ],
+     "cmd": [],
      "reads": [],
      "links": [
       {
@@ -531,6 +548,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -565,6 +583,7 @@
       "Leave the small holes in the carrier, the cap and the door as printed."
      ],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -600,6 +619,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -638,6 +658,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -673,6 +694,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -714,6 +736,7 @@
       "Fold the cable once only. The left speaker box covers the plug later."
      ],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -748,6 +771,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -800,6 +824,7 @@
      "tip": [
       "Feelers: 1.00 + 0.10, and 1.00 + 0.30 + 0.10."
      ],
+     "cmd": [],
      "reads": [],
      "links": [
       {
@@ -846,6 +871,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -879,6 +905,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -896,6 +923,7 @@
      "checks": [],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -929,6 +957,7 @@
      "checks": [],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -954,6 +983,7 @@
      "checks": [],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -968,10 +998,17 @@
       "Before you start it, compare the preview: support under the ledge for the glass and under the lower edge.",
       "Take the support off the ledge: the glass lies on it."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s09_respeaker",
+       "legend": {},
+       "caption": "The display frame is the outer ring. Seen from behind, with the display in it"
+      }
+     ],
      "checks": [],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -985,10 +1022,17 @@
       "Print file 08, the one whose name ends in _cal.",
       "Before you start it, compare the preview: no support, ears at the corners."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s07_cap",
+       "legend": {},
+       "caption": "The cap, in grey, from below. The orange parts come later"
+      }
+     ],
      "checks": [],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -1002,10 +1046,17 @@
       "Print file 09, the one whose name ends in _cal.",
       "Before you start it, compare the preview: support under the grommet."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s06_grommet",
+       "legend": {},
+       "caption": "The grommet, in orange, in its place in the door"
+      }
+     ],
      "checks": [],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -1032,6 +1083,7 @@
      "checks": [],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -1071,6 +1123,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -1117,6 +1170,7 @@
       "Never leave an insert standing above a post: the screen plate would rock."
      ],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -1150,6 +1204,7 @@
       "Deeper goes toward the outside of the shell."
      ],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -1188,6 +1243,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -1218,6 +1274,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -1250,6 +1307,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -1294,6 +1352,7 @@
       "Don't sink the heads: the screw would come through the cap's top."
      ],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [
       {
@@ -1330,6 +1389,7 @@
      "tip": [
       "The frame stays loose until the display's four screws hold it."
      ],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -1349,6 +1409,7 @@
       "From here the cap and the display hang together."
      ],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [
       {
@@ -1359,24 +1420,16 @@
      "table": null
     },
     {
-     "id": "out-ribbon",
-     "title": "Fold the display ribbon",
+     "id": "out-ribbon-mark",
+     "title": "Mark the display ribbon",
      "facts": "",
      "ready": "display ribbon",
      "do": [
       "Push the wide end into the display, its bare contacts facing away from the display's board. Push the other end into the Pi's display connector nearest the Ethernet jack, contacts toward the jack.",
       "The contacts must be on the same face at both ends. If not, stop: it is the wrong ribbon.",
-      "Mark the ribbon at the mouth of the display's connector, and where the stiff end stops. Take it out of both.",
-      "Crease it on the ruler at the three distances below, measured from the mouth mark. Between two rows, take the longer one.",
-      "Every fold goes the same way: the free part comes over toward the middle of the unit. The 1st turns it down along the display, the 2nd back toward the door, 8 lower, the 3rd straight down.",
-      "Push it into the display again and close the latch with the tweezers."
+      "Mark the ribbon at the mouth of the display's connector, and where the stiff end stops. Take it out of both."
      ],
      "pics": [
-      {
-       "img": "s10_leads",
-       "legend": {},
-       "caption": "Blue: the ribbon. Orange: the power lead"
-      },
       {
        "img": "w_lead_12",
        "legend": {
@@ -1398,10 +1451,44 @@
        "no": "Go on, and write it down: the display software needs one setting changed."
       }
      ],
+     "warn": [],
+     "tip": [],
+     "cmd": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-ribbon",
+     "title": "Fold the display ribbon",
+     "facts": "",
+     "ready": "display ribbon",
+     "do": [
+      "Crease it on the ruler at the three distances below, measured from the mouth mark. Between two rows, take the longer one.",
+      "Every fold goes the same way: the free part comes over toward the middle of the unit. The 1st turns it down along the display, the 2nd back toward the door, 8 lower, the 3rd straight down.",
+      "Push it into the display again and close the latch with the tweezers."
+     ],
+     "pics": [
+      {
+       "img": "s10_ribbon",
+       "legend": {},
+       "caption": "Orange: the ribbon. Blue: the power lead, which comes next"
+      },
+      {
+       "img": "w_lead_12",
+       "legend": {
+        "A": "into the Pi",
+        "B": "into the display"
+       },
+       "caption": "Its way in the finished unit, from behind"
+      }
+     ],
+     "checks": [],
      "warn": [
       "Fold once only. Your spare ribbon is the second try."
      ],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": {
@@ -1453,7 +1540,7 @@
       {
        "img": "s10_leads",
        "legend": {},
-       "caption": "Orange: the power lead"
+       "caption": "Orange: the power lead. Blue: the ribbon"
       },
       {
        "img": "w_lead_11",
@@ -1467,6 +1554,7 @@
      "checks": [],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -1503,6 +1591,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -1536,6 +1625,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -1581,6 +1671,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -1630,6 +1721,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -1662,6 +1754,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -1702,6 +1795,7 @@
      "tip": [
       "Use the key's short arm in the screw, in short strokes. The screws cut their own thread: stop when the head touches."
      ],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -1733,6 +1827,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -1779,6 +1874,33 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-display-leads",
+     "title": "USB cable and leads, ready for the display",
+     "facts": "",
+     "ready": "display with cap leads, ribbon and Pi wires",
+     "do": [
+      "Fold the USB cable once, 15 behind the USB-C plug's sleeve, at 39°, so that it turns straight down, its free part on the side toward the middle. Tape the fold.",
+      "Bring this end out through the screen opening and plug it into the ReSpeaker.",
+      "Lay the ribbon in on the left-speaker side, on edge beside the board.",
+      "Lay the leads in the notches of the opening. Bottom, right-speaker side: the 3 and the 6 Pi wires and the display power lead. Bottom, left-speaker side: the 4 Pi wires. Top: the microphone leads."
+     ],
+     "pics": [
+      {
+       "img": "ap_p3b_screen_plate",
+       "legend": {},
+       "caption": "The notches in the opening, from behind: the left-speaker side is on the right"
+      }
+     ],
+     "checks": [],
+     "warn": [],
+     "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -1787,12 +1909,8 @@
      "id": "out-display",
      "title": "Display into the shell",
      "facts": "",
-     "ready": "screen plate, display with cap leads, ribbon and Pi wires, 4 × M3 × 5",
+     "ready": "screen plate, 2.5 key, 4 × M3 × 5",
      "do": [
-      "Fold the USB cable once, 15 behind the USB-C plug's sleeve, at 39°, so that it turns straight down, its free part on the side toward the middle. Tape the fold.",
-      "Bring this end out through the screen opening and plug it into the ReSpeaker.",
-      "Lay the ribbon in on the left-speaker side, on edge beside the board.",
-      "Lay the leads in the notches of the opening. Bottom, right-speaker side: the 3 and the 6 Pi wires and the display power lead. Bottom, left-speaker side: the 4 Pi wires. Top: the microphone leads.",
       "Push the display straight in, drawing the USB cable back through the door opening. Stop about 15 before home.",
       "Look in from behind: Pi wires and power lead hang down, microphone leads run up, the ribbon hangs beside the left box and not under the board. Then push home.",
       "Four M3 × 5 screws from behind, through the door opening, with the 2.5 key."
@@ -1830,6 +1948,7 @@
       "Hold the unit by the shell or the base, never by the display frame."
      ],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -1860,6 +1979,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -1900,6 +2020,7 @@
       "Every one of these plugs also fits turned round. Check the colours before you press."
      ],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [
       {
@@ -1933,6 +2054,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -2018,6 +2140,7 @@
      "tip": [
       "Left speaker: hold the plug with the long-nose pliers, top and bottom; press it home with closed tweezers."
      ],
+     "cmd": [],
      "reads": [],
      "links": [
       {
@@ -2059,6 +2182,7 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -2092,6 +2216,7 @@
      "tip": [
       "With a bare board in the unit, skip this step."
      ],
+     "cmd": [],
      "reads": [],
      "links": [
       {
@@ -2147,6 +2272,56 @@
      "tip": [
       "A strip of tape on the key holds the screw."
      ],
+     "cmd": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-sense",
+     "title": "Try it through the cloth",
+     "facts": "",
+     "ready": "spare cloth, tape",
+     "do": [
+      "Pull the spare cloth flat over the top and over the front below the screen. Hold it with tape at the back.",
+      "Charger in. Wait a minute, then log in to the Pi from your computer.",
+      "Run the command below. It asks for each thing in turn: a hand over the top, five taps on each key, you at 1 m, an empty room, one sentence.",
+      "Paste its last five lines in the project chat.",
+      "Charger out, cloth off."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "out-clo-keys",
+       "t": "Each key shows 5 of 5, with one key number",
+       "no": "Pull the cloth flatter and run it again. Write the counts of both runs."
+      },
+      {
+       "id": "out-clo-radar",
+       "t": "The radar sees you at 1 m, and sees nobody in the empty room",
+       "no": "Write both numbers: its settings can be changed."
+      },
+      {
+       "id": "out-clo-light",
+       "t": "The light value drops under a hand",
+       "no": "Write both values."
+      },
+      {
+       "id": "out-clo-mic",
+       "t": "You understand every word of the recording",
+       "no": "Write what you hear. Look at the gaskets when you take the unit apart."
+      }
+     ],
+     "warn": [
+      "Short tests only: PLA softens in the heat of a running panel."
+     ],
+     "tip": [
+      "Do this before you print in ABS: it is the only test of the keys, radar and microphones behind plastic and cloth."
+     ],
+     "cmd": [
+      "curl -fsSLO https://raw.githubusercontent.com/neocleous/ha-panel/main/system/bringup/cloth.py",
+      "sudo python3 cloth.py"
+     ],
      "reads": [],
      "links": [],
      "table": null
@@ -2164,6 +2339,7 @@
      "checks": [],
      "warn": [],
      "tip": [],
+     "cmd": [],
      "reads": [],
      "links": [],
      "table": null
@@ -2196,6 +2372,176 @@
      ],
      "warn": [],
      "tip": [],
+     "cmd": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    }
+   ]
+  },
+  {
+   "id": "setup",
+   "name": "Set up",
+   "head": "Do",
+   "steps": [
+    {
+     "id": "set-card",
+     "title": "Panel software on the card",
+     "facts": "",
+     "ready": "finished ABS panel, microSD card",
+     "do": [
+      "For the finished ABS panel.",
+      "Unplug the old wall panel first: two panels with the same name push each other off the network.",
+      "Software page: write the card with Panel Setup, with the old panel's name.",
+      "Card in, door on, charger in. It takes up to 25 minutes: it restarts twice, then shows Home Assistant."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "set-card-ha",
+       "t": "The screen shows Home Assistant's login page",
+       "no": "Read what the screen says. Write it down."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "cmd": [],
+     "reads": [],
+     "links": [
+      {
+       "t": "Software page",
+       "u": "https://github.com/neocleous/ha-panel#deploying-a-panel"
+      }
+     ],
+     "table": null
+    },
+    {
+     "id": "set-login",
+     "title": "Home Assistant on the panel",
+     "facts": "",
+     "ready": "",
+     "do": [
+      "Log in on the panel's screen with the panel's own user. Tick Keep me logged in.",
+      "On your computer: the panel's device in Home Assistant shows its sensors and four buttons.",
+      "Software page, Bringing up new hardware: run its three checks."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "set-log-stay",
+       "t": "Restarted, the panel shows its dashboard without a login",
+       "no": "Log in again with the box ticked."
+      },
+      {
+       "id": "set-log-checks",
+       "t": "All three checks pass",
+       "no": "Write the lines that say FAIL."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "cmd": [],
+     "reads": [],
+     "links": [
+      {
+       "t": "Software page",
+       "u": "https://github.com/neocleous/ha-panel#deploying-a-panel"
+      }
+     ],
+     "table": null
+    },
+    {
+     "id": "set-voice",
+     "title": "Voice",
+     "facts": "",
+     "ready": "",
+     "do": [
+      "In Home Assistant, add the panel's voice device. It shows up by itself under Devices, as ESPHome.",
+      "It asks for a key: run the command below on the panel, and paste what it prints.",
+      "Put it in the panel's area. Set its assistant to Full local assistant or Home Assistant Link, not Preferred: that one can't hear.",
+      "Say the wake word at 2 m, then ask for the time."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "set-voi-answer",
+       "t": "It answers",
+       "no": "Look in the voice device's assistant setting first."
+      },
+      {
+       "id": "set-voi-music",
+       "t": "It still hears the wake word while it plays music",
+       "no": "Write how loud the music was."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "cmd": [
+      "sudo cat /opt/ha-panel/voice/encryption.key"
+     ],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "set-keys",
+     "title": "Keys and labels",
+     "facts": "",
+     "ready": "",
+     "do": [
+      "Software page, home-assistant folder: put in the two automations and the dashboard with the key labels, or ask for it in the project chat.",
+      "Touch each key once and look at its label."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "set-key-tick",
+       "t": "Each label shows a tick when its key is touched",
+       "no": "Write which key and which label."
+      },
+      {
+       "id": "set-key-mute",
+       "t": "The leftmost key mutes the microphones, and its label says so",
+       "no": "Write what the label shows."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "cmd": [],
+     "reads": [],
+     "links": [
+      {
+       "t": "Software page",
+       "u": "https://github.com/neocleous/ha-panel#deploying-a-panel"
+      }
+     ],
+     "table": null
+    },
+    {
+     "id": "set-tune",
+     "title": "Tune it after a day",
+     "facts": "",
+     "ready": "",
+     "do": [
+      "Temperature: compare with another thermometer in the room, and change TEMPERATURE_OFFSET by the difference.",
+      "Screen brightness: note the light value in the evening with the lamps on and at noon. Put them in LUX_DARK and LUX_BRIGHT.",
+      "Screen wake: walk past, then walk up. Change RADAR_WAKE_DISTANCE_CM until only walking up wakes it.",
+      "All four are in the panel's settings file. Open it with the first command; the second restarts the panel."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "set-tun-day",
+       "t": "Screen easy to read at noon and not glaring at night",
+       "no": "Write the light value and what is wrong."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "cmd": [
+      "sudo nano /opt/ha-panel/sensor-config.py",
+      "sudo reboot"
+     ],
      "reads": [],
      "links": [],
      "table": null
