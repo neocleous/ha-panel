@@ -79,3 +79,13 @@ def test_features_gate_entities():
     m = msgs({"health"})
     assert not any("presence" in t for t in m)
     assert any("cpu_temperature" in t for t in m)
+
+
+def test_restart_and_shut_down_buttons():
+    for suffix, command in (("restart", "restart"), ("shut_down", "shutdown")):
+        cfg = json.loads(msgs(set())[f"homeassistant/button/panel-01/panel-01_{suffix}/config"])
+        assert cfg["command_topic"] == "home/panel-01/system/set"
+        assert cfg["payload_press"] == command
+        assert cfg["entity_category"] == "config"
+        assert "state_topic" not in cfg
+    assert topics("restart", "button") == ["home/panel-01/status"]

@@ -25,11 +25,15 @@ Every message is remembered and sent again on every connect: a key released
 or a person leaving while the broker was away would otherwise stay "pressed"
 or "on" in Home Assistant.
 
+The Restart and Shut down buttons in Home Assistant arrive on
+<root>/system/set. They do nothing while a nightly update is running.
+
 The backlight is not touched here: system/screen-sleep.py owns the screen and
 answers the Backlight switch.
 """
 
 import os
+import subprocess
 import sys
 import threading
 import time
@@ -57,6 +61,16 @@ POLL_INTERVAL_ENV = getattr(cfg, "POLL_INTERVAL_ENV", 30)
 POLL_INTERVAL_HEALTH = getattr(cfg, "POLL_INTERVAL_HEALTH", 60)
 
 FEATURES = set(getattr(cfg, "FEATURES", ("environment", "light", "touch", "radar", "health")))
+
+
+# The Restart and Shut down buttons; the daemon runs as root.
+SYSTEM_TOPIC = f"{ROOT}/{discovery.SYSTEM_SUFFIX}"
+SYSTEM_COMMANDS = {
+    discovery.RESTART: ["systemctl", "reboot"],
+    discovery.SHUT_DOWN: ["systemctl", "poweroff"],
+}
+UPDATE_MARKER = "/run/ha-panel-updating"    # exists while update.sh works
+UPDATE_MAX_AGE = 2 * 3600                   # older than this, the update hangs
 
 
 def log(msg):
@@ -107,7 +121,31 @@ def on_connect(client, userdata, flags, rc):
         for topic, payload in _states.items():
             client.publish(f"{ROOT}/{topic}", payload, retain=True)
         client.publish(STATUS_TOPIC, discovery.ONLINE, qos=1, retain=True)
+    client.subscribe(SYSTEM_TOPIC)
     log("MQTT connected: discovery, states and online status published")
+
+
+def execute(argv):
+    subprocess.Popen(argv)
+
+
+def updating():
+    try:
+        return time.time() - os.path.getmtime(UPDATE_MARKER) < UPDATE_MAX_AGE
+    except OSError:
+        return False
+
+
+def on_message(client, userdata, msg):
+    command = msg.payload.decode(errors="replace").strip()
+    # A retained command would restart the panel again at every start.
+    if msg.topic != SYSTEM_TOPIC or msg.retain or command not in SYSTEM_COMMANDS:
+        return
+    if updating():
+        log(f"{command}: refused, an update is running")
+        return
+    log(f"{command}: asked for in Home Assistant")
+    execute(SYSTEM_COMMANDS[command])
 
 
 def open_touch(bus):
@@ -174,6 +212,7 @@ def start(target, *args):
 
 def main():
     mqtt_client.on_connect = on_connect
+    mqtt_client.on_message = on_message
     # connect_async + loop_start: start-up never blocks on the broker and the
     # client reconnects in the background (discovery is re-sent on connect).
     mqtt_client.connect_async(cfg.MQTT_BROKER, getattr(cfg, "MQTT_PORT", 1883), 60)
