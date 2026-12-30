@@ -6,7 +6,7 @@ sha256 `26ff743470ad6834af4412218b2413478ce8ec22a962c775d0f4b1875617acdd`
 - Bare board. No SMT assembly, so no BOM or placement file goes to JLC.
 - **Ordered 2026-11-21:** line `main-board-rev3.3-jlc-2026-11-21_Y21`, **€31.19**, build 3–4 days: the €30.24 of rev 3.2's line plus €0.96 for "Confirm Production file". Rev 3.2's line was deleted. (€30.08 on 2026-11-16: 7.25 + ENIG 15.58 + colour 7.25.)
 - **What changed from rev 3.2 (2026-11-16):** PS1's row of 13 pins moved 3.0 toward the top edge to match Mean Well's side view (its body and box did not move); J6 pin 1 takes +3V3 ahead of F4 through one inner-layer track; the via in one of U100's paste windows is taken out; every silk line is 0.15 wide; the back reads `REV 3.3 2026-11-21`. Outline, holes other than PS1's, parts and options are unchanged.
-- **The rev 3.2 zip was replaced by this one before the order.** It is kept in `superseded/` and must not be ordered.
+- **The rev 3.2 zip was replaced by this one before the order.** It is kept in `superseded/` at commit `bf751c3` and must not be ordered.
 - JLC's capability figures below were read on jlcpcb.com on **2026-11-16**; the soldermask figure for black on **2026-11-17**.
 - The option names are the order page's own, read on 2026-11-16.
 
@@ -109,5 +109,5 @@ KiCad's own checks on the board: electrical rules 0 errors, 0 warnings; design r
 How the set is made: `../tools/fab_export.sh ../main-board.kicad_pcb main-board-rev3.3 . 2026-11-21 F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts` (kicad-cli 9.0.9; settings in `../../notes/jlc-fab.md`).
 
 ## Earlier sets
-- **Rev 3.2, fab issue 2026-11-16:** `superseded/main-board-rev3.2-jlc-2026-11-16.zip` (sha256 `fc458853…49bd`), with its check and render. Must not be ordered: its PS1 pin row does not match Mean Well's side view.
+- **Rev 3.2, fab issue 2026-11-16:** `superseded/main-board-rev3.2-jlc-2026-11-16.zip` at commit `bf751c3` (sha256 `fc458853…49bd`), with its check and render. Must not be ordered: its PS1 pin row does not match Mean Well's side view.
 - The rev 2.1 set of 2026-11-08 (the 90 × 55 board) is superseded and must not be ordered. It is no longer in this folder; the history keeps it ([`rev2.1/fab/` at commit 45a38e4](https://github.com/neocleous/ha-panel/tree/45a38e49d72cf125aab3f4aa91dd065b3bc4f7ee/hardware/main-board/rev2.1/fab)).

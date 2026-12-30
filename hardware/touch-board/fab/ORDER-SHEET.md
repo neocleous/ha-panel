@@ -5,7 +5,7 @@ sha256 `12641c710499f8dab67cd457623986f8389a1c9a527aa9ff06c9db64083fa4ec`
 
 - Bare board; no assembly files go to JLC.
 - **What changed from rev D (set of 2026-11-09):** every silk line 0.15 wide; the back reads `HA panel touch board rev E 2026-11-21`; the board file carries a title block with rev E. Copper, mask, paste, outline and options are unchanged.
-- **The 2026-11-09 zip's cart line was replaced by this one before the order.** That zip is kept in `superseded/` and must not be ordered.
+- **The 2026-11-09 zip's cart line was replaced by this one before the order.** That zip is kept in `superseded/` at commit `bf751c3` and must not be ordered.
 - **Ordered 2026-11-21:** line `touch-board-revE-jlc-2026-11-21_Y23`, **€19.12**, build 3 days, the same as the 2026-11-09 line, which was deleted. (€19.03 on 2026-11-16: 3.62 + ENIG 15.40.) "Confirm Production file" is No on this line.
 - JLC's capability figures were read on jlcpcb.com on **2026-11-16**; the soldermask figure for black on **2026-11-17**.
 - The option names are the order page's own, read on 2026-11-16.
@@ -57,4 +57,4 @@ KiCad's checks on the board: electrical rules 0; design rules at all severities 
 How the set is made: `sh ../../main-board/tools/fab_export.sh ../touch-board.kicad_pcb touch-board-revE . 2026-11-21 F.Cu,B.Cu,F.Mask,B.Mask,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,Edge.Cuts`.
 
 ## Earlier sets
-- **Rev D, set of 2026-11-09:** `superseded/touch-board-jlc-2026-11-09.zip` (sha256 `2d62d7ec…6a34`), with its check of 2026-11-16. Electrically the same board; replaced for the silk widths and the revision text. Not to be ordered once rev E is uploaded.
+- **Rev D, set of 2026-11-09:** `superseded/touch-board-jlc-2026-11-09.zip` at commit `bf751c3` (sha256 `2d62d7ec…6a34`), with its check of 2026-11-16. Electrically the same board; replaced for the silk widths and the revision text. Not to be ordered once rev E is uploaded.

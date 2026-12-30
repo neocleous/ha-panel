@@ -7,7 +7,7 @@ It replaces rev C ([`../rev-c/`](../rev-c/), the touch board of the first panel)
 R2 corners, no holes except tented vias and a flat front.
 
 **State (2026-11-21):** rev E, fab set issued on 2026-11-21: rev D with every silk line 0.15 wide and the back's text
-reading `rev E 2026-11-21`; copper, mask and paste are rev D's. The set of 2026-11-09 (rev D) is in `fab/superseded/`.
+reading `rev E 2026-11-21`; copper, mask and paste are rev D's. The set of 2026-11-09 (rev D) is in `fab/superseded/` at commit `bf751c3`.
 Not built or tested yet.
 
 **Checks (KiCad 9.0.9, 2026-11-21):** schematic 0 errors, 0 warnings (`erc-report.txt`); board (all severities, with
@@ -22,7 +22,7 @@ schematic parity) 0 violations, 0 unconnected, 0 footprint errors (`drc-report.t
 | `touch-board-assembly.pdf` | the assembly drawing (the back, as seen from the back) |
 | `touch-board-front.png`, `touch-board-back.png` | renders of both faces, rev D: on rev E the back's text reads `rev E 2026-11-21` |
 | `erc-report.txt`, `drc-report.txt` | KiCad's checks |
-| [`fab/`](fab/) | **what goes to JLC:** `touch-board-revE-jlc-2026-11-21.zip`, the files unzipped in `gerbers/`, the hole list, the check of the set, and the order sheet; `superseded/` holds rev D's set |
+| [`fab/`](fab/) | **what goes to JLC:** `touch-board-revE-jlc-2026-11-21.zip`, the files unzipped in `gerbers/`, the hole list, the check of the set, and the order sheet; `superseded/` at commit `bf751c3` holds rev D's set |
 
 ## How to order
 - **Upload** `fab/touch-board-revE-jlc-2026-11-21.zip` to JLC as a bare board. sha256
@@ -79,7 +79,7 @@ One surface-mount face, the back. Drawing: `touch-board-assembly.pdf`.
 VCC–GND not shorted; then, on the Pi, `sudo i2cdetect -y 1` shows **1b**.
 
 ## Earlier revisions
-Rev D (set of 2026-11-09) is rev E without the wider silk and the new text; its set is in `fab/superseded/`. Rev C, the touch board of the first panel, is in [`../rev-c/`](../rev-c/). The scripts that generated rev D's
+Rev D (set of 2026-11-09) is rev E without the wider silk and the new text; its set is in `fab/superseded/` at commit `bf751c3`. Rev C, the touch board of the first panel, is in [`../rev-c/`](../rev-c/). The scripts that generated rev D's
 schematic and layout are in the history
 ([`hardware/main-board/gen/` at commit 45a38e4](https://github.com/neocleous/ha-panel/tree/45a38e49d72cf125aab3f4aa91dd065b3bc4f7ee/hardware/main-board/gen));
 the KiCad files are the source.

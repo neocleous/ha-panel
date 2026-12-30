@@ -26,7 +26,7 @@ with every option and its reason.
 
 - The three boards are black with white silkscreen and ENIG, "Remove Mark", 5 pieces each.
 - These sets of 2026-11-21 replace those of 2026-11-16 and 2026-11-09 (after the pre-order review); each folder keeps
-  the old ones in `fab/superseded/`, not to be ordered.
+  the old ones in `fab/superseded/` at commit `bf751c3`, not to be ordered.
 - JLC's capability figures and the export settings: [`notes/jlc-fab.md`](notes/jlc-fab.md).
 - **Parts:** the DigiKey lines are in [`notes/digikey-bom.md`](notes/digikey-bom.md), with a quick-add list in
   `notes/digikey-bom.csv`. Every part on the boards, board by board: [`notes/bom-2026-11-17.md`](notes/bom-2026-11-17.md).
@@ -39,7 +39,8 @@ with every option and its reason.
   [`main-board/README.md`](main-board/README.md); each board's README has its own steps and checks.
 - **Bring-up:** [`main-board/README.md`](main-board/README.md), "Bring-up", with the Pi's settings in
   [`notes/pi-config.md`](notes/pi-config.md).
-- **Into the enclosure:** the panel's assembly instructions hold those steps; they are not in this repo yet.
+- **Step by step, with drawings:** [`guide/`](guide/), the electronics guide.
+- **Into the enclosure:** the assembly page is being written; it is not in this repo yet.
 
 ## Tools
 [`main-board/tools/`](main-board/tools/) exports and checks the fab sets and the stencil, and draws the main board's
