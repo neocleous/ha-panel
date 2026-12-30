@@ -337,7 +337,7 @@ MQTT_TOPIC_ROOT = f"home/{PANEL_ID}"
 I2C_BUS = 1
 
 # Polling intervals in seconds
-POLL_INTERVAL_TOUCH = 0.1       # AT42QT1070 - 100ms
+POLL_INTERVAL_TOUCH = 0.025     # AT42QT1070 - 25ms, so that a quick tap is not missed
 POLL_INTERVAL_LIGHT = 10        # VEML6030 - 10s
 POLL_INTERVAL_ENV = 30          # BME680 - 30s
 POLL_INTERVAL_HEALTH = 60       # the Pi's own health - 60s
@@ -352,6 +352,12 @@ RADAR_DEVICE = "/dev/ttyAMA0"
 
 # Screen wakes when the radar sees someone this close (cm)
 RADAR_WAKE_DISTANCE_CM = 150
+
+# Screen brightness follows the room's light between these two readings (lux).
+# Estimates for the light sensor in the top cap: set them from a day of the
+# panel's Light sensor in Home Assistant (evening reading, bright-day reading).
+LUX_DARK = 2.0
+LUX_BRIGHT = 300.0
 
 # Backlight
 BACKLIGHT_PATH = "$(py_esc "${BACKLIGHT_PATH}")"

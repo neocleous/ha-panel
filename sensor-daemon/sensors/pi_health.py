@@ -40,6 +40,7 @@ MEMINFO = "/proc/meminfo"
 UPTIME = "/proc/uptime"
 WIRELESS = "/proc/net/wireless"
 USB_CYCLES = "/var/lib/ha-panel/usb-power-cycles"
+VOICE_PROBLEM = "/var/lib/ha-panel/voice-problem"
 UPDATE_RESULT = "/var/lib/ha-panel/update-result"
 
 THROTTLE_BITS = {
@@ -165,6 +166,13 @@ def parse_wifi_signal(text, interface="wlan0"):
     return None
 
 
+def parse_problem(text):
+    """The voice watchdog's note: no file -> None, empty -> False, a reason -> True."""
+    if text is None:
+        return None
+    return bool(text.strip())
+
+
 class PiHealth:
     """Collects one snapshot of the Pi's health per call to read()."""
 
@@ -218,6 +226,7 @@ class PiHealth:
             "wifi_signal": parse_wifi_signal(_read(WIRELESS)),
             "software_version": self.software_version(),
             "usb_power_cycles": parse_count(_read(USB_CYCLES)),
+            "voice_problem": parse_problem(_read(VOICE_PROBLEM)),
         }
         data["last_update"], data["update_problem"] = parse_update(_read(UPDATE_RESULT))
         flags = parse_throttled(_run(["vcgencmd", "get_throttled"]))
