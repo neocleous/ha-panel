@@ -15,4 +15,4 @@ jobs:
         with:
           python-version: "3.13"
       - name: Check the source, and that the page in the repo matches it
-        run: python enclosure/assembly-page/build.py --check --allow-missing-pictures
+        run: python enclosure/assembly-page/build.py --check

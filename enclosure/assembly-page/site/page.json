@@ -3,7 +3,7 @@
  "use": [
   "This is the PLA trial: print the inside parts, fit them, then print the outside parts and build the unit.",
   "Left and right are as seen from the screen side. Lengths are in mm.",
-  "In the pictures orange is this step, grey is already there, blue is the way in. Numbers are screws, letters are places.",
+  "In the pictures orange is this step, grey is already there, blue is the way in or a lead, red is a screw. Numbers are screws, letters are places.",
   "Answer each check with Yes or No. No shows what to do. Results, at the top, copies the measurements and every No, to paste in the project chat."
  ],
  "sections": [
@@ -342,7 +342,15 @@
       "Before you start it, compare the preview: support only round the rim and in the 8 screw recesses.",
       "Take the disc of support out of each screw recess."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "ap_p1a_base_plate",
+       "legend": {
+        "c": "screw recesses"
+       },
+       "caption": "The base plate from below"
+      }
+     ],
      "checks": [
       {
        "id": "pr-base-flat",
@@ -368,7 +376,17 @@
       "Left box: take the support out of the USB plug's pocket sideways, and pare its marks flush.",
       "Push the 4.0 drill's shank through each rear hole."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "ap_p1b_boxes",
+       "legend": {
+        "W": "rear hole, for the speaker lead",
+        "U": "USB plug's pocket",
+        "B": "screw hole beside the pocket"
+       },
+       "caption": "The boxes from behind"
+      }
+     ],
      "checks": [
       {
        "id": "pr-box-shake",
@@ -396,7 +414,13 @@
       "Print file 03, the one whose name ends in _cal.",
       "Before you start it, compare the preview: no support at all."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "ap_p2_carrier_cradle",
+       "legend": {},
+       "caption": "Carrier, cradle and hood"
+      }
+     ],
      "checks": [],
      "warn": [],
      "tip": [],
@@ -414,7 +438,13 @@
       "Before you start it, compare the preview: support under the radar holder and a little under each clamp.",
       "Lift the radar holder's support out to the rear in one piece."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "ap_p7_holder_clamps",
+       "legend": {},
+       "caption": "Radar holder and clamps"
+      }
+     ],
      "checks": [],
      "warn": [],
      "tip": [],
@@ -482,11 +512,9 @@
        "caption": ""
       },
       {
-       "img": "s01_b_inserts",
-       "legend": {
-        "C": "carrier: 4"
-       },
-       "caption": "The carrier. The door and the cap come later"
+       "img": "ap_p2_carrier_cradle",
+       "legend": {},
+       "caption": "The large part is the carrier: one insert in each of its four posts"
       }
      ],
      "checks": [
@@ -551,7 +579,18 @@
       "Lay the carrier on it with its arrow pointing to the top.",
       "Drive the four screws."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s08_carrier",
+       "legend": {
+        "1": "",
+        "2": "",
+        "3": "",
+        "4": ""
+       },
+       "caption": "Seen from the back"
+      }
+     ],
      "checks": [
       {
        "id": "in-car-flat",
@@ -575,7 +614,16 @@
       "Look at both screw holes first: no component may lie under a head.",
       "Drive both screws until the heads touch the board, and stop."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s09_respeaker",
+       "legend": {
+        "1": "",
+        "2": ""
+       },
+       "caption": ""
+      }
+     ],
      "checks": [
       {
        "id": "in-resp-head",
@@ -604,7 +652,18 @@
       "Start all four screws by hand, then drive them until the heads touch.",
       "Take the board off again: the microphone leads go behind it later."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s11_main_board",
+       "legend": {
+        "1": "",
+        "2": "",
+        "3": "",
+        "4": ""
+       },
+       "caption": ""
+      }
+     ],
      "checks": [
       {
        "id": "in-main-start",
@@ -632,7 +691,18 @@
       "Fold the cable once, 6.6 behind the plug's sleeve, at 45°, so that it turns straight up, its free part on the side away from the Ethernet jack. Tape the fold.",
       "Push the plug fully home in the same port."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s12_pi",
+       "legend": {
+        "1": "",
+        "2": "",
+        "3": "",
+        "4": ""
+       },
+       "caption": ""
+      }
+     ],
      "checks": [
       {
        "id": "in-pi-adapter",
@@ -658,7 +728,17 @@
       "Inlet board into the cradle. Look at its two screw holes first: no component may lie under a head.",
       "Two M2 × 6, the screwdriver straight down through the slots in the roof. Stop when the heads touch the board."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s13_cradle_inlet",
+       "legend": {
+        "C": "cradle, M3 × 8",
+        "1": "inlet board",
+        "2": "inlet board"
+       },
+       "caption": ""
+      }
+     ],
      "checks": [
       {
        "id": "in-inlet-sq",
@@ -684,7 +764,24 @@
       "Seal the rear hole round the lead with hot-melt, from outside.",
       "Push the contacts into the housing, the red-marked wire over the socket's square pad: Electronics page, Speaker leads through the boxes."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s14_a_driver_in",
+       "legend": {},
+       "caption": ""
+      },
+      {
+       "img": "s14_b_driver_screws",
+       "legend": {
+        "1": "",
+        "2": "",
+        "3": "",
+        "4": "",
+        "F": "feeler here, between two screws"
+       },
+       "caption": ""
+      }
+     ],
      "checks": [
       {
        "id": "in-drv-gap",
@@ -723,7 +820,18 @@
       "Look at the USB plug and cable: nothing may press on them.",
       "Two screws into each box, from below through the base plate."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s15_boxes",
+       "legend": {
+        "1": "from below",
+        "2": "from below",
+        "3": "from below",
+        "4": "from below"
+       },
+       "caption": ""
+      }
+     ],
      "checks": [
       {
        "id": "in-box-usb",
@@ -752,7 +860,16 @@
       "Drive the two screws until the heads touch the board, and stop.",
       "Tie the lead through the slot in the holder's top, with 10 of slack behind the radar."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s16_a_radar_holder",
+       "legend": {
+        "1": "",
+        "2": ""
+       },
+       "caption": ""
+      }
+     ],
      "checks": [
       {
        "id": "in-rad-flat",
@@ -800,7 +917,15 @@
       "Before you start it, compare the preview: support only under the two raised strips at the ends.",
       "Take the support off the two strips."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "ap_p3b_screen_plate",
+       "legend": {
+        "W": "raised strips"
+       },
+       "caption": "The screen plate from the back"
+      }
+     ],
      "checks": [],
      "warn": [],
      "tip": [],
@@ -819,7 +944,13 @@
       "Take all support out, from the four post holes too.",
       "Trim the brim off the bottom front edge."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "ap_p3a_shell",
+       "legend": {},
+       "caption": "The shell"
+      }
+     ],
      "checks": [],
      "warn": [],
      "tip": [],
@@ -889,7 +1020,15 @@
       "Before you start it, compare the preview: support under the top of the cable opening and under the inner wall.",
       "Trim the brim flush."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "ap_p6_door",
+       "legend": {
+        "F": "trim the brim here"
+       },
+       "caption": "The door from below"
+      }
+     ],
      "checks": [],
      "warn": [],
      "tip": [],
@@ -1026,7 +1165,15 @@
       "Shell: drop Ø8 × 1 into the ten pockets from inside. Each turns itself to its partner. Tape over them.",
       "Lay the spare cloth over the door."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s04_magnets",
+       "legend": {
+        "M": "shell pockets"
+       },
+       "caption": ""
+      }
+     ],
      "checks": [
       {
        "id": "out-mag-hold",
@@ -1055,7 +1202,13 @@
       "Set the screen plate on and start its four screws.",
       "Take the plate and the cloth off again."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s18_screen_plate",
+       "legend": {},
+       "caption": ""
+      }
+     ],
      "checks": [
       {
        "id": "out-cloth-pegs",
@@ -1078,7 +1231,16 @@
       "Push the grommet in from outside, its two pegs into the door's holes.",
       "Drive the two screws from inside, through the lugs. Stop when the heads touch."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s06_grommet",
+       "legend": {
+        "1": "",
+        "2": ""
+       },
+       "caption": "The door from inside"
+      }
+     ],
      "checks": [
       {
        "id": "out-gro-sq",
@@ -1105,7 +1267,17 @@
       "A clamp onto each strip: its lug round the peg, its spring finger under the edge of the light sensor.",
       "One screw in each clamp. Stop when the head touches: it stays 0.7 above the clamp."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s07_cap",
+       "legend": {
+        "1": "",
+        "2": "",
+        "V": "light sensor"
+       },
+       "caption": "The cap from below"
+      }
+     ],
      "checks": [
       {
        "id": "out-cap-mark",
@@ -1140,7 +1312,13 @@
       "Lower the display into the frame from the front, until the glass lies flat on the ledge.",
       "The frame's wider border goes on the right-speaker side."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s09_respeaker",
+       "legend": {},
+       "caption": "From the back: the frame round the glass"
+      }
+     ],
      "checks": [
       {
        "id": "out-frame-flat",
@@ -1194,6 +1372,11 @@
       "Push it into the display again and close the latch with the tweezers."
      ],
      "pics": [
+      {
+       "img": "s10_leads",
+       "legend": {},
+       "caption": "Blue: the ribbon. Orange: the power lead"
+      },
       {
        "img": "w_lead_12",
        "legend": {
@@ -1268,6 +1451,11 @@
      ],
      "pics": [
       {
+       "img": "s10_leads",
+       "legend": {},
+       "caption": "Orange: the power lead"
+      },
+      {
        "img": "w_lead_11",
        "legend": {
         "A": "Pi, pins 2, 4, 6",
@@ -1294,7 +1482,18 @@
       "Start all four screws by hand, then drive them until the heads touch.",
       "Tape the cap to the back of the main board."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s11_main_board",
+       "legend": {
+        "1": "",
+        "2": "",
+        "3": "",
+        "4": ""
+       },
+       "caption": ""
+      }
+     ],
      "checks": [
       {
        "id": "out-main-lead",
@@ -1319,7 +1518,15 @@
       "Bring the hood in through the door opening, across above its two pins, and down onto them.",
       "One screw through the hood's ear. Stop when the head touches."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s17_bme_hood",
+       "legend": {
+        "1": ""
+       },
+       "caption": "Inside the shell's right wall"
+      }
+     ],
      "checks": [
       {
        "id": "out-bme-pins",
@@ -1343,7 +1550,18 @@
       "Hold the plate by its middle and lower it straight down onto the two pegs.",
       "Start all four screws by hand, the bottom two first. Then tighten in turn."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s18_screen_plate",
+       "legend": {
+        "1": "bottom",
+        "2": "bottom",
+        "3": "top",
+        "4": "top"
+       },
+       "caption": ""
+      }
+     ],
      "checks": [
       {
        "id": "out-plate-start",
@@ -1378,7 +1596,21 @@
       "Lower it straight down in that position.",
       "Down on the base plate, slide it back until it stops."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s19_a_shell_down",
+       "legend": {
+        "A": "the frame rests on the left box here",
+        "B": "and on the right box here"
+       },
+       "caption": ""
+      },
+      {
+       "img": "s19_b_boxes_backs",
+       "legend": {},
+       "caption": "Home, seen from behind, the shell cut open"
+      }
+     ],
      "checks": [
       {
        "id": "out-shell-down",
@@ -1411,7 +1643,16 @@
       "Through the door opening: one screw through the tab on top of each box.",
       "Key leaning 10° toward the middle. Hold the BME680 lead and the USB cable aside."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s20_box_tops",
+       "legend": {
+        "1": "left box",
+        "2": "right box"
+       },
+       "caption": "From behind"
+      }
+     ],
      "checks": [
       {
        "id": "out-tabs-start",
@@ -1431,11 +1672,25 @@
      "facts": "",
      "ready": "touch clips, touch board with its lead, 2 × M3 × 8",
      "do": [
-      "Tilt the touch board in against the front wall, below the screen, its flat side forward, its parts and lead toward you.",
+      "Tilt the touch board in against the front wall, below the screen, its flat side forward, its parts and lead toward you, the lead at the top edge.",
       "Right clip: push it onto the board, its screw slot high. Drive its screw.",
       "Left clip: the same, its screw slot low."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s16_b_touch",
+       "legend": {},
+       "caption": "The touch board from behind"
+      },
+      {
+       "img": "s21_touch_clips",
+       "legend": {
+        "1": "right clip, slot high",
+        "2": "left clip, slot low"
+       },
+       "caption": "From behind, the shell cut away"
+      }
+     ],
      "checks": [
       {
        "id": "out-touch-firm",
@@ -1460,7 +1715,15 @@
       "Through the door opening, push the holder onto the back of the touch board.",
       "One screw into the block on the left box: snug, not hard."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s22_holder",
+       "legend": {
+        "1": ""
+       },
+       "caption": "From behind"
+      }
+     ],
      "checks": [
       {
        "id": "out-rad-feet",
@@ -1485,7 +1748,23 @@
       "Turn it level and lower it onto its seat. Let the light sensor's lead hang into the shell.",
       "Four screws from inside, through the door opening. Stop when the heads touch. The two at the sides take short part turns."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s23_a_cap_way_up",
+       "legend": {},
+       "caption": "The way up"
+      },
+      {
+       "img": "s23_b_cap_seated",
+       "legend": {
+        "1": "",
+        "2": "",
+        "3": "",
+        "4": ""
+       },
+       "caption": "Seated"
+      }
+     ],
      "checks": [
       {
        "id": "out-cap-leads",
@@ -1518,7 +1797,18 @@
       "Look in from behind: Pi wires and power lead hang down, microphone leads run up, the ribbon hangs beside the left box and not under the board. Then push home.",
       "Four M3 × 5 screws from behind, through the door opening, with the 2.5 key."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s24_display_module",
+       "legend": {
+        "1": "",
+        "2": "",
+        "3": "",
+        "4": ""
+       },
+       "caption": "The screws go in from behind"
+      }
+     ],
      "checks": [
       {
        "id": "out-dis-usb",
@@ -1592,6 +1882,11 @@
         "A": "pins 1, 3, 5"
        },
        "caption": "From behind: the main board's three plugs"
+      },
+      {
+       "img": "s25_pi_housings",
+       "legend": {},
+       "caption": ""
       }
      ],
      "checks": [
@@ -1657,12 +1952,26 @@
      ],
      "pics": [
       {
+       "img": "s26_plug_order",
+       "legend": {
+        "1": "20 V",
+        "2": "right speaker",
+        "3": "left speaker",
+        "4": "touch",
+        "5": "radar",
+        "6": "BME680",
+        "7": "light sensor",
+        "8": "Pi power"
+       },
+       "caption": "The main board from behind, numbered in the order the plugs go on"
+      },
+      {
        "img": "w_lead_01",
        "legend": {
         "A": "inlet board",
         "B": "20 V socket, the middle one"
        },
-       "caption": "20 V goes on first"
+       "caption": "The 20 V lead"
       },
       {
        "img": "w_lead_04",
@@ -1734,6 +2043,11 @@
        "img": "w_lead_16",
        "legend": {},
        "caption": "The roll, from behind"
+      },
+      {
+       "img": "s27_usb_spare",
+       "legend": {},
+       "caption": "Blue: the left speaker's lead"
       }
      ],
      "checks": [
@@ -1798,7 +2112,18 @@
       "Four screws from below, through the base plate.",
       "Four feet into the round recesses."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "s28_door_feet",
+       "legend": {
+        "1": "",
+        "2": "",
+        "3": "",
+        "4": ""
+       },
+       "caption": "From below"
+      }
+     ],
      "checks": [
       {
        "id": "out-door-lead",

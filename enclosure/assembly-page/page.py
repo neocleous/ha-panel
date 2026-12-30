@@ -17,7 +17,7 @@ FASTENERS = {"M3 × 8": 35, "M2 × 6": 11, "M2.5 × 6": 4, "M2.5 × 5": 4, "M3 �
 USE = [
     "This is the PLA trial: print the inside parts, fit them, then print the outside parts and build the unit.",
     "Left and right are as seen from the screen side. Lengths are in mm.",
-    "In the pictures orange is this step, grey is already there, blue is the way in. Numbers are screws, letters are places.",
+    "In the pictures orange is this step, grey is already there, blue is the way in or a lead, red is a screw. Numbers are screws, letters are places.",
     "Answer each check with Yes or No. No shows what to do. Results, at the top, copies the measurements and every No, to paste in the project chat.",
 ]
 
@@ -128,7 +128,7 @@ SECTIONS = [
               checks=[("pr-box-shake", "Shaken, nothing rattles in either box", "Get the last support out through the driver opening."),
                       ("pr-box-bore", "The screw hole beside the pocket is clear", "Clear the support out of it.")]),
         plate("pr-carrier", "Carrier, inlet cradle and BME680 hood", "03", "42 min", "17 g", ["carrier", "inlet cradle", "BME680 hood"],
-              "no support at all.", [], pics=[("ap_p2_carrier_cradle", {}, "Carrier and cradle")]),
+              "no support at all.", [], pics=[("ap_p2_carrier_cradle", {}, "Carrier, cradle and hood")]),
         plate("pr-clamps", "Microphone clamps and radar holder", "04", "29 min", "5 g", ["microphone clamps", "radar holder"],
               "support under the radar holder and a little under each clamp.",
               ["Lift the radar holder's support out to the rear in one piece."], pics=[("ap_p7_holder_clamps", {}, "Radar holder and clamps")]),
@@ -149,7 +149,7 @@ SECTIONS = [
             "On the boxes' fronts, stop when the insert is level with the raised pad round it.",
         ], prints=["base plate", "left speaker box", "right speaker box", "carrier"], screws={"M3 insert": 18, "M2.5 insert": 4},
           pics=[("s01_a_inserts", {"P": "Raspberry Pi posts: M2.5 inserts", "C": "cradle posts", "S": "raised pads, 4 on each box; 2 more in each box's floor"}, ""),
-                ("s01_b_inserts", {"C": "carrier: 4"}, "The carrier. The door and the cap come later")],
+                ("ap_p2_carrier_cradle", {}, "The large part is the carrier: one insert in each of its four posts")],
           checks=[("in-ins-run", "A screw runs into every insert by hand", "Heat the insert again and straighten it."),
                   ("in-ins-proud", "No insert stands above its pad", "Heat it and press it level: it would hold the driver off the box.")]),
         S("in-pilots", "Open the small screw holes", [
@@ -367,11 +367,11 @@ SECTIONS = [
         ], screws={"M3 × 8": 2}, pics=[("s20_box_tops", {"1": "left box", "2": "right box"}, "From behind")],
           checks=[("out-tabs-start", "Both screws start by hand", "The shell isn't home. Pull it 1 forward, slide it back, try again.")]),
         S("out-touch", "Touch board and its clips", [
-            "Tilt the touch board in against the front wall, below the screen, its flat side forward, its parts and lead toward you.",
+            "Tilt the touch board in against the front wall, below the screen, its flat side forward, its parts and lead toward you, the lead at the top edge.",
             "Right clip: push it onto the board, its screw slot high. Drive its screw.",
             "Left clip: the same, its screw slot low.",
         ], parts=["touch board with its lead"], prints=["touch clips"], screws={"M3 × 8": 2},
-          pics=[("s16_b_touch", {}, "The touch board"), ("s21_touch_clips", {"1": "right clip, slot high", "2": "left clip, slot low"}, "From behind, the shell cut away")],
+          pics=[("s16_b_touch", {}, "The touch board from behind"), ("s21_touch_clips", {"1": "right clip, slot high", "2": "left clip, slot low"}, "From behind, the shell cut away")],
           checks=[("out-touch-firm", "Pushed in the middle, the touch board doesn't move", "Put 0.5 foam on the clip's tongue. Write which clip.")],
           tip=["Use the key's short arm in the screw, in short strokes. The screws cut their own thread: stop when the head touches."]),
         S("out-radar", "Radar holder behind the touch board", [
@@ -396,7 +396,7 @@ SECTIONS = [
             "Look in from behind: Pi wires and power lead hang down, microphone leads run up, the ribbon hangs beside the left box and not under the board. Then push home.",
             "Four M3 × 5 screws from behind, through the door opening, with the 2.5 key.",
         ], parts=["display with cap leads, ribbon and Pi wires"], prints=["screen plate"], screws={"M3 × 5": 4},
-          pics=[("s24_display_module", {"1": "", "2": "", "3": "", "4": ""}, "")],
+          pics=[("s24_display_module", {"1": "", "2": "", "3": "", "4": ""}, "The screws go in from behind")],
           checks=[("out-dis-usb", "It goes in without the USB cable catching", "Draw it out and check the fold. If it still catches, write where."),
                   ("out-dis-pinch", "No lead is pinched behind the display frame", "Draw it out and lay the lead in its notch."),
                   ("out-dis-rattle", "Tapped, the display frame doesn't rattle", "Put 0.5 foam beside the glass at each side.")],
@@ -426,7 +426,8 @@ SECTIONS = [
             "Then touch, radar, BME680, light sensor.",
             "Ribbon into the Pi's display connector nearest the Ethernet jack, contacts toward the jack. Close the latch with the tweezers.",
             "Pi power cable last. Lay its spare in one upright loop behind its plug, and tie it.",
-        ], parts=["cable tie"], pics=[("w_lead_01", {"A": "inlet board", "B": "20 V socket, the middle one"}, "20 V goes on first"), ("s26_plugs", {}, "The main board from behind"),
+        ], parts=["cable tie"], pics=[("s26_plug_order", {"1": "20 V", "2": "right speaker", "3": "left speaker", "4": "touch", "5": "radar", "6": "BME680", "7": "light sensor", "8": "Pi power"}, "The main board from behind, numbered in the order the plugs go on"),
+                ("w_lead_01", {"A": "inlet board", "B": "20 V socket, the middle one"}, "The 20 V lead"),
                 ("w_lead_04", {"A": "radar", "B": "radar socket"}, "The radar's lead"), ("w_lead_12", {"A": "ribbon into the Pi"}, "The ribbon"), ("w_lead_15", {}, "Pi power cable: one upright loop")], links=[GUIDE],
           warn=["20 V on a speaker socket can destroy the board.", "The BME680 and light sensor plugs also fit turned round: the marked end goes to the mark on the board."],
           checks=[("out-plug-reach", "Every plug could be reached and is fully home", "Write which one."),
