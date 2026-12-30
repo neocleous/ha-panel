@@ -15,8 +15,10 @@ It covers the PLA trial of model version 92. Cloth, final tests and service come
 
 ```
 python3 enclosure/assembly-page/build.py           # check and write site/page.json
-python3 enclosure/assembly-page/build.py --check   # what the pull request runs
+python3 enclosure/assembly-page/build.py --check   # check only, and that site/page.json is up to date
 ```
+
+Add `--allow-missing-pictures` while pictures are missing in `site/img/`; those steps then show without one.
 
 The build stops if screws or inserts do not add up to the parts list, a printed part is used before it is printed,
 a check does not say what to do on a No, the 20 V plug is not first and Pi power last, a mark is missing on a picture,

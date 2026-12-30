@@ -20,8 +20,8 @@ Home Assistant runs on a separate server; the panel is its display, sensor and v
   ordered. None is built or tested yet.
 - **The enclosure:** the Fusion model is at version 92. The print files are version 91's; the shell and both speaker boxes
   must be sliced again. Nothing is printed yet.
-- **The instructions:** the electronics guide is done ([`hardware/guide/`](hardware/guide/)). The assembly page is being
-  written.
+- **The instructions:** the electronics guide is done ([`hardware/guide/`](hardware/guide/)). The assembly page covers the
+  PLA trial ([`enclosure/assembly-page/`](enclosure/assembly-page/)); cloth, final tests and service follow the trial.
 - **Next:** the PLA calibration plate, the PLA fit trial, the boards' assembly, the black ABS set, the build and bring-up.
 - **The first panel (v1)** is built and in use. `main` installs its software.
 
@@ -36,6 +36,7 @@ hardware/              the three boards and the paste stencil
   notes/               parts lists, DigiKey and JLC notes, Raspberry Pi settings
   rev-c/               the first panel's touch board
 enclosure/             the housing
+  assembly-page/       the step-by-step assembly page (generated)
   print-files/         the scripts that make the print files from the Fusion model
   HA Panel Final.step  the first panel's enclosure
 ```
