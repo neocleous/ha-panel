@@ -20,7 +20,7 @@ themselves stay on the Mac, in `~/Documents/HA_panel_renders/print_files_v91/`. 
 | `recheck/r91_26_blk.py` | the re-check's blocker rules (D477, D545), as `pf91_26_blk.py` ran them on version 91's holes |
 | `recheck/r91_lin.py`, `recheck/r91_tools.py` | the re-check's arc-straightener (index for the hole reading) and its `blk` and `cmpset` tools |
 | `data/r91_orient.json`, `data/pf91_orient.json` | the world-to-bed matrices: the re-check's and this step's (the 18 matrices equal) |
-| `data/r91_21_holes.json` | the round holes read on version 91's model (the re-check's), which the blockers and the hole reading use |
+| `r91_21_holes.json`, not kept here (32,000 lines) | the round holes read on version 91's model (the re-check's), which the blockers and the hole reading use. The scripts read it on the Mac, in `print_recheck_v91/out/`; a copy is in this repo's history at commit `d608cb1` |
 | `stl/door_enf.stl`, `stl/holder_enf.stl` | the two support enforcers: the door's baffle bottom (D418), the holder's window top (D468) |
 | `stl/cal_add_v91.stl` | the calibration plate's second block with D473's four additions |
 | `specs/<job>/` | every job's spec and slicer arguments as run: `T*` the PLA trial, `A*` the ABS projects; `T02b`, `T04b`, `A06b` are variants for the Architect, not print files |
