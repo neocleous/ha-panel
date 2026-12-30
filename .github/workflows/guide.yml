@@ -1,0 +1,21 @@
+name: Electronics guide
+on:
+  pull_request:
+    paths: ["hardware/**", ".github/workflows/guide.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install kiutils==1.4.8 shapely==2.2.0
+      - name: Build it; the nine checks stop the build
+        run: python hardware/guide/build.py
+      - name: The page in the repo is the page the sources make
+        run: git diff --exit-code --stat -- hardware/guide/ha-panel-electronics.html
