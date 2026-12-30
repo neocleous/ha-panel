@@ -8,7 +8,7 @@ pattern (Daniel, 20:39: he wants a stencil for the strip), `stencil-touch-revE-s
 €7.35 like the line it replaced, so the five lines still come to €84.91. **Ordered 2026-11-21.**
 
 **Rev 2026-11-21 (after the pre-order review):** new sets for all three boards (main board rev 3.3, mic strip rev 3, touch board rev E) and two stencils of 100 × 100 in place of the combined one; the paste did not change. Since the same evening the
-second stencil carries the mic strip's back paste beside the touch board's. The older sets are in each folder's `fab/superseded/` and are not to be ordered. The options are unchanged except the stencils' size and "Multiple PCBs" (No for the main board, Yes for the touch
+second stencil carries the mic strip's back paste beside the touch board's. The older sets are in each folder's `fab/superseded/` at commit `bf751c3` and are not to be ordered. The options are unchanged except the stencils' size and "Multiple PCBs" (No for the main board, Yes for the touch
 board and strip). The table of uploads below is current; the sections further down keep the figures as read on their dates.
 
 **Rev 2026-11-16 (fab issue of main board rev 3.2):** new main-board set and new stencil; the strip and touch-board sets of 2026-11-09 are confirmed current. Each upload has its own order sheet next to its zip. JLC's capability pages were read on 2026-11-16.

@@ -8,7 +8,7 @@ strip's back together.
 - **The mic strip has had a stencil since 2026-11-21 (Daniel, 20:39).** Before that its parts were to be pasted by
   syringe. Its pattern sits on the touch board's sheet, so there is still no third stencil.
 - Until 2026-11-21 the main and touch patterns were on one combined stencil of 190 × 190; that set is in
-  `fab/superseded/` and is still right for both boards, so it stays a fallback. So does the touch board's stencil of
+  `fab/superseded/` at commit `bf751c3` and is still right for both boards, so it stays a fallback. So does the touch board's stencil of
   2026-11-21 without the strip.
 
 | Stencil | Pattern | Apertures | Orientation |
@@ -32,7 +32,7 @@ strip's back together.
 | `fab/stencil-main-check-2026-11-21.txt`, `fab/stencil-touch-strip-check-2026-11-21.txt`, `fab/check-2026-11-21/` | the checks of each stencil against its boards, and the main board's own paste plot the first compares against |
 | `stencil-main.kicad_pcb`, `stencil-touch-strip.kicad_pcb` (with `.kicad_pro`) | the stencil-only KiCad files: the boards' footprints and outlines. They have no tracks, vias or zones, so **they are not PCBs**: export nothing but F.Paste and Edge.Cuts from them |
 | `stencil-main-preview.png`, `stencil-touch-strip-preview.png` | each upload's apertures on the 100 × 100 sheet; the second also shows the strip's pattern enlarged |
-| `fab/superseded/` | the combined stencil of 2026-11-16 (190 × 190) and the touch board's stencil of 2026-11-21 without the strip, each with its check and preview |
+| `fab/superseded/` at commit `bf751c3` | the combined stencil of 2026-11-16 (190 × 190) and the touch board's stencil of 2026-11-21 without the strip, each with its check and preview |
 
 ## How to order
 - **Upload** each zip as its own line ("SMT Stencil"), not through the stencil switch on a board's line. sha256: main

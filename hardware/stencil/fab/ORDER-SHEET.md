@@ -88,9 +88,9 @@ board's paste plot the check compares against is in `check-2026-11-21/`; it is n
 
 ## Earlier sets
 - **Touch board stencil of 2026-11-21 without the strip** (custom 100 × 100):
-  `superseded/stencil-touch-revE-jlc-2026-11-21.zip` (sha256 `49050423…2a708`), with its check and preview. Replaced
+  `superseded/stencil-touch-revE-jlc-2026-11-21.zip` at commit `bf751c3` (sha256 `49050423…2a708`), with its check and preview. Replaced
   the same evening by the stencil with the strip; its 26 apertures are the same.
 - **Combined stencil of 2026-11-16** (main rev 3.2 + touch rev D, custom 190 × 190):
-  `superseded/stencil-main-rev3.2-touch-revD-jlc-2026-11-16.zip` (sha256 `f83d86d1…9dc2`), with its check and preview.
+  `superseded/stencil-main-rev3.2-touch-revD-jlc-2026-11-16.zip` at commit `bf751c3` (sha256 `f83d86d1…9dc2`), with its check and preview.
   Replaced by the two stencils of 2026-11-21; its apertures equal the main and touch boards' current paste.
 - The stencil set of 2026-11-09 held the rev 2.1 main board's pattern and must not be ordered; the history keeps it.

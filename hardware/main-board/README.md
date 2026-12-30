@@ -26,7 +26,7 @@ not, stop: rev 3.2 had the pin row 3.0 lower (commit `5db1985`).
 | `main-board.kicad_pro`, `main-board.kicad_pcb`, five `.kicad_sch` | the design, KiCad 9.0.9. Project libraries: `lib/ha_panel.kicad_sym`, `lib/ha_panel.pretty` |
 | `main-board-schematic.pdf` | the schematic, 5 pages |
 | `main-board-rev3.3-assembly.pdf` | **the assembly drawing**, A3, 4 pages: all 120 part names; all values; the placing list with the maker's part numbers; the test pads, connectors and the back face. Previews of pages 1 and 2: `main-board-rev3.3-assembly-names.png`, `-values.png` |
-| [`fab/`](fab/) | **what goes to JLC:** `main-board-rev3.3-jlc-2026-11-21.zip`, the same files unzipped in `gerbers/`, the hole list, the check of the set, and the order sheet; `superseded/` holds the rev 3.2 set, which must not be ordered |
+| [`fab/`](fab/) | **what goes to JLC:** `main-board-rev3.3-jlc-2026-11-21.zip`, the same files unzipped in `gerbers/`, the hole list, the check of the set, and the order sheet; `superseded/` at commit `bf751c3` holds the rev 3.2 set, which must not be ordered |
 | [`NOTES.md`](NOTES.md) | every value of the circuit with its source; the test pads; the layout |
 | [`gpio-leads.md`](gpio-leads.md) | the 13 Pi signal wires: pad, Pi pin, housing, colour |
 | `main-board-rev3.2.step`, `main-board-rev3.1-plug-envelopes.step`, [`MAIN_env.md`](MAIN_env.md) | for the enclosure model: the populated board, the plug envelopes, the outline, holes and heights. The STEP file is rev 3.2's: on rev 3.3 only PS1's 13 pin holes sit 3.0 further toward +v, and its pin ends behind the board are in `MAIN_env.md` §5. It was not exported again because this session had no KiCad 3D-model library |
@@ -220,7 +220,7 @@ charger is asked for too little current (1A). Use the 5 A cable. Check 19 to 21 
 - Then the audio and voice tests on the bench.
 
 ## Earlier revisions
-- **Rev 3.2 (fab issue of 2026-11-16):** its set is in `fab/superseded/` and must not be ordered: PS1's pin row did not
+- **Rev 3.2 (fab issue of 2026-11-16):** its set is in `fab/superseded/` at commit `bf751c3` and must not be ordered: PS1's pin row did not
   match Mean Well's side view. Rev 3.3 also moved J6's supply ahead of F4, took out the via in U100's paste window and
   widened the silk; the paste did not change.
 - **Rev 3.2 of 2026-11-14:** rev 3.1 with the relief in the side edge. The fab issue of 2026-11-16 changed copper and
