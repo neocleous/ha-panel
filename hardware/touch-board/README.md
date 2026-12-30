@@ -49,7 +49,7 @@ Every part with its DigiKey line: [`../notes/bom-2026-11-17.md`](../notes/bom-20
 |---|---|---|
 | Controller | AT42QT1070 SOIC-14, comms (I²C) mode, address 0x1B; MODE (pin 2) to GND; RESET, CHANGE, KEY4–6 open | Atmel 9596C–AT42–05/2013 table 1-1 |
 | Electrodes | 4 × 16 × 16 mm, r 2, front copper under the mask; centres front-view X 9/33/57/81, Y 13 | QTAN0062 §2.3: electrode ≥ 4 × panel thickness; panel ≈ 2.5 wall + 0.7 cloth = 3.2 mm (from the model, not measured) → ≥ 12.8 mm. Rev C: Ø12 |
-| Key order | seen from the front, left to right **KEY0, KEY1, KEY2, KEY3**, the same order as rev C, so the key map in the sensor daemon's `at42qt1070.py` applies unchanged | |
+| Key order | seen from the front, left to right **KEY0, KEY1, KEY2, KEY3**, the reverse of rev C (KEY3, KEY2, KEY1, KEY0). The version 5 software's `TOUCH_KEY_MAP = (3, 2, 1, 0)` keeps each key position on its action; `system/bringup/keys.py` checks it | |
 | Series resistors | R1–R4 4.7 kΩ 0603, next to U1 | datasheet §3.1 |
 | Decoupling | C1 100 nF + C2 10 µF 0603 | |
 | HOST pads | J1, SMD wire pads 2 × 3 mm at 3.5 pitch on the back, front-view (33, 39.8): VCC, GND, SDA, SCL (labelled); lead from main board J6 | |

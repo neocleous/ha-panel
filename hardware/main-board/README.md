@@ -8,18 +8,17 @@ The panel's power and audio board. It sits behind the display on a printed carri
 - It carries the sockets for the touch board, the radar and the two sensor leads, and the wire pads for the Pi's signals.
 
 **State (2026-11-21):** rev 3.3, fab files issued on 2026-11-21 after the pre-order review. From rev 3.2: PS1's row of
-13 pins moved 3.0 toward +v to match Mean Well's side view (its body and box did not move; it is to be checked on the
-module when it arrives, see "PS1" below); the touch socket J6 takes +3V3 ahead of F4; the via in one of U100's paste
+13 pins moved 3.0 toward +v to match Mean Well's side view (its body and box did not move; see the test fit of PS1
+below); the touch socket J6 takes +3V3 ahead of F4; the via in one of U100's paste
 windows is taken out; every silk line is 0.15 wide. The board has not been built or tested yet.
 
 **Checks (KiCad 9.0.9, 2026-11-21):** schematic 0 errors, 0 warnings (`erc-report.txt`); board 0 errors, 0 open
 connections, 0 differences to the schematic, 3 warnings: the footprints of J6, J2 and C6 differ from KiCad's library
 copies, on purpose (`drc-report.txt`; C6's + mark is 0.1 smaller to clear L1's outline with the wider silk).
 
-**PS1, to check on arrival:** measure on the module, from the pin row, how far its component side stands (Mean Well's
-side view: 5.0, the module board's component face 9 from the case's component side and the pins 4 from that face).
-About 5.0: rev 3.3 stands. About 8.3: the pin row belongs where rev 3.2 had it; revert commit `5db1985` and issue the
-set again. Anything else: stop and look again before soldering.
+**PS1, a test fit before anything is soldered:** push the module into its 13 holes on the bare board, pin 1 at "+Vo", and
+look straight down. Its body must lie inside its printed rectangle, clear of the outlines of C5, C6 and L1. If it does
+not, stop: rev 3.2 had the pin row 3.0 lower (commit `5db1985`).
 
 ## Files
 | File | What |
@@ -136,8 +135,12 @@ One pass on the hotplate for every surface-mount part, then the through-hole par
 - The flux is no-clean: nothing is washed.
 
 **In the unit** (the panel's assembly instructions hold the steps): the display's power lead is plugged onto the
-display before the board is screwed on. Plugging order on the board: speakers and 20 V, then touch and radar, then the
-BME680 and the VEML6030, the Pi's power last.
+display before the board is screwed on. Plugging order on the board: **20 V first, on the middle 2-way socket (J1)**, then
+the speakers, touch and radar, the BME680 and the VEML6030, the Pi's power last.
+
+**The three 2-way plugs are alike. 20 V on a speaker socket would feed the board backwards through the amplifier, past F1
+and U1** (read from the schematic, not tested). So: charger unplugged before any plug is moved; the 20 V plug comes off
+last and goes on first.
 
 ## Test pads
 19 bare round pads, 1.5 across, **on the door side**. No paste, no part. Distances in mm to the pad's centre, from the
@@ -176,6 +179,8 @@ board's left edge and from its bottom edge (the edge with the sockets), seen fro
 On the bench, with the board out of the enclosure. A meter is enough. Ground: TP7, TP15, TP17 or TP20.
 
 **Stage 1: 20 V only.** The USB-C inlet board and its charger on J1; no Pi, no leads, no sensors.
+The inlet board ships set to 5 V and 1 A: cut its 5V and 1A jumpers and leave the others open, or U1 stays off (5V) or the
+charger is asked for too little current (1A). Use the 5 A cable. Check 19 to 21 V at the inlet board before it meets J1.
 
 | Probe | Expect | Why |
 |---|---|---|

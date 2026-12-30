@@ -13,7 +13,7 @@ made and tested there.
 | 4 | `dtparam=uart0=on` | `config.txt` | LD2410C on GPIO14/15 (J5 → plug A pins 8/10) at 256000 8N1, device **`/dev/ttyAMA0`**. On the Pi 5, `serial0` points to the debug header's UART (`/dev/ttyAMA10`), so the radar must use `/dev/ttyAMA0`. **Do not** add `dtparam=uart0_console`, which moves the console onto these pins. `enable_uart=1` concerns the debug UART on the Pi 5 and isn't needed. | Raspberry Pi documentation issue #3239; documentation PR #3294 (Pi 5 UARTs); pinout.xyz GPIO15 |
 | 5 | `dtoverlay=vc4-kms-dsi-waveshare-panel,8_0_inch` | `config.txt` | **Unchanged.** Same panel, same DSI connector as V1 (default DSI1; `dsi0` only if the ribbon goes to the other connector). The ribbon is a Waveshare 200 mm, 22-way to 15-way, from stock, not the Raspberry Pi SC1132 cable. | `install.sh` on `main` |
 | 6 | Landscape | `cmdline.txt`, `startup.sh` | The V2 panel is landscape: the 8" DSI LCD's native 1280 × 800, so there is no rotation. Remove V1's portrait console rotation (`fbcon=rotate:3`) and the wlr-randr portrait transform in `startup.sh`. If the rev F mounting shows the image upside down, use 180: `fbcon=rotate:2`, `wlr-randr --transform 180`, and invert the touch in x and y (`dtoverlay -h vc4-kms-dsi-waveshare-panel` on the Pi lists the overlay's touch parameters). Check this at first boot. | Waveshare 8inch DSI LCD (C): 1280 × 800 hardware resolution |
-| 7 | I²C1 on (`raspi-config nonint do_i2c 0`) | `install.sh` | **Unchanged.** One bus for the amp and every sensor: AT42QT1070 0x1B (touch rev D), VEML6030 0x48, TAS5756M 0x4C, BME680 0x77 (V1 addresses). Pull-ups are the Pi's 1.8 kΩ. | `gpio-leads.md`; runbook 2026-11-08 |
+| 7 | I²C1 on (`raspi-config nonint do_i2c 0`) | `install.sh` | **Unchanged.** One bus for the amp and every sensor: AT42QT1070 0x1B (touch rev E), VEML6030 0x48, TAS5756M 0x4C, BME680 0x77 (V1 addresses). Pull-ups are the Pi's 1.8 kΩ. | `gpio-leads.md`; runbook 2026-11-08 |
 | 8 | `dtoverlay=disable-bt` | `config.txt` | **Unchanged.** Bluetooth isn't used. | `install.sh` on `main` |
 
 ## Diff against `system/install.sh` (main @ 62ea4d8), Step 3 "Boot configuration"
@@ -83,7 +83,7 @@ cat /boot/firmware/cmdline.txt                    # no fbcon=rotate:3
 ```
 No low-power warning should appear on the desktop or in `dmesg`. Items for the software, unchanged:
 - the LD2410C in `sensor-daemon` on `/dev/ttyAMA0`;
-- the at42qt1070 key map: rev D keeps KEY0…KEY3 left to right as rev C;
+- the at42qt1070 key map: rev E runs KEY0…KEY3 left to right, the reverse of rev C (done on branch `v5`, `TOUCH_KEY_MAP`);
 - the amp ceiling −4.0 dBFS;
 - landscape layout of the dashboard.
 

@@ -211,13 +211,6 @@ OPEN = [
 ]
 OPEN.append(("Microphone strip jig", "The mic strip README: the strip lies front-down in a jig flush with the surface round it for pasting; no jig is drawn yet.",
              "A pocket of the strip's size (28 × 6, as deep as the strip and the Kapton), or spare strips laid round it."))
-OPEN.append(("Harness list against the board", "The harness list (2026-11-27, §2) gives J6 pin 1 as 3V3_SENS; rev 3.3 moved J6 onto +3V3, ahead of F4 (main board README). The page follows the board file.",
-             "For the Architect: correct the harness list at its next issue."))
-OPEN.append(("Touch board revision in the harness list", "The harness list names the touch board rev D; the repo's board is rev E (rev D's copper, wider silk).",
-             "For the Architect: rev E at the harness list's next issue."))
-OPEN.append(("Plugging order in the records", "The harness list and the main board README put the speakers before the 20 V plug; your ruling puts the 20 V plug first, on the middle socket. The page follows the ruling.",
-             "For the Architect: bring the harness list and README in line."))
-
 # ============================================================================================ revision of 2026-11-28
 # D572, D573 and Daniel's rulings of 2026-11-28 13:12 on the colour table:
 #  - the strip's ten colours are black, brown, red, orange, yellow, green, blue, purple, grey, white (1a);
@@ -320,13 +313,15 @@ def _xh(ways, socket, first, mark):
 
 
 LEAD_STEPS = {
-    # The inlet board ships set to 5 V (its 5V jumper closed). Adafruit's pinout page: cut it and leave the other voltage
-    # jumpers open for 20 V; its overview speaks of a 20V jumper to close. The step covers both; First power, step 1, proves it.
-    1: {"do": ["Cut the inlet board's 5V jumper; leave 9V to 18V open; bridge a pad marked 20V if there is one.",
+    # The inlet board ships with its 5V and 1A jumpers closed (Adafruit's learn guide, product 5807, Pinouts, read 2026-12-30):
+    # 20 V = every voltage jumper open; full current = 1A and 2A both open. There is no 20V or 3A pad. All open asks for 3.25 A
+    # (HUSB238 data sheet rev 2.0, table 6), which the power budget needs. First power, step 1, proves the voltage only; a 1A
+    # jumper left closed still reads 20 V there, so this step checks both cuts.
+    1: {"do": ["Cut two jumpers on the inlet board: 5V and 1A.", "Beep across each cut jumper, then across 2A, 9V, 12V, 15V and 18V: all silent.",
                "Cut one black jumper in half.", "Mark one half red at both ends: it is +.",
                "Solder the cut ends to the inlet board's + and − pads, 90 mm from the contacts.",
                *_xh(2, "20 V socket", "+", "with a red dot"), BEEP],
-        "note": BEEP_NOTE, "tip": ""},
+        "note": BEEP_NOTE + " A jumper that beeps: cut it again.", "tip": ""},
     2: {"do": ["Cut one black jumper in half.", MARK, PLUS_TAB,
                "Solder to the driver's + and − tabs, tabs pointing up toward the box's roof, about 135 mm from the contacts.",
                "Leave the housing off: the lead goes through the box's wall first (Fit in the unit)."],

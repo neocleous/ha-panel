@@ -151,7 +151,7 @@ def build():
         {"title": "The 20 V lead alone",
          "do": ["Check the 20 V lead's plug is on nothing.", "Put its inlet board on the charger; switch the charger on.",
                 "Read DC volts across the inlet board's + and − pads.", "Switch the charger off."],
-         "note": "Pass: 19 to 21 V with the + pad positive; about 5 V: the 5V jumper is still closed.",
+         "note": "Use the 5 A cable. Pass: 19 to 21 V with the + pad positive; about 5 V: a 3 A cable, or the 5V jumper is still closed.",
          "fields": [{"id": "inlet", "label": "inlet board, + pad to − pad", "expect": "19–21 V"}]},
         {"title": "20 V only",
          "do": ["Check the charger is off; lay the main board on the bench.",
