@@ -54,6 +54,7 @@ shell's first 8 mm).
 - **The print files** (Bambu Studio projects, `.3mf`) are kept on the Mac in
   `~/Documents/HA_panel_renders/print_files_v91/`. The scripts that made them are in
   [`print-files/v91/`](print-files/v91/).
+- **The assembly steps:** [`assembly-page/`](assembly-page/).
 - **The boards' assembly, the wiring and first power:** [`../hardware/guide/`](../hardware/guide/).
 
 ## Folders and files
