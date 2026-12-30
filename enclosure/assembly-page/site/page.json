@@ -24,7 +24,7 @@
       "Drills 1.6 (in the pin vise), 2.0 and 4.0, turned by hand.",
       "Long-nose pliers, tweezers, flush cutters, knife, scissors.",
       "Calipers, steel ruler, fine marker.",
-      "Feeler gauges: 1.00, 0.30 and 0.10.",
+      "Feeler gauges: 1.00, 0.30 and 0.10; a small flat file; a sheet of glass or another truly flat surface.",
       "A block about 8 high and a folded soft cloth."
      ],
      "pics": [],
@@ -346,7 +346,7 @@
      "checks": [
       {
        "id": "pr-base-flat",
-       "t": "It lies flat on a sheet of glass",
+       "t": "It lies flat on the sheet of glass",
        "no": "Print it again; clean the plate first."
       }
      ],
@@ -436,7 +436,8 @@
      "ready": "",
      "do": [
       "Electronics page: assemble the boards, make the leads, then First power, on the bench.",
-      "Leave the microphone leads and the speaker leads' housings for later: the steps here say when."
+      "Clear the ReSpeaker's microphone pads now, while the board is loose.",
+      "Leave the two microphone leads and the speaker leads' housings for later: the steps here say when."
      ],
      "pics": [],
      "checks": [],
@@ -533,7 +534,7 @@
       }
      ],
      "warn": [
-      "Leave the carrier's holes as printed."
+      "Leave the small holes in the carrier, the cap and the door as printed."
      ],
      "tip": [],
      "reads": [],
@@ -546,7 +547,7 @@
      "facts": "",
      "ready": "carrier, display, 4 × M2.5 × 5",
      "do": [
-      "Lay the display face down on the cloth, its ribbon connector on the left-speaker side.",
+      "Lay the display face down on the cloth, its ribbon connector on your right. Its top is now the edge away from you.",
       "Lay the carrier on it with its arrow pointing to the top.",
       "Drive the four screws."
      ],
@@ -559,9 +560,7 @@
       }
      ],
      "warn": [],
-     "tip": [
-      "From the back, the left-speaker side is on your right."
-     ],
+     "tip": [],
      "reads": [],
      "links": [],
      "table": null
@@ -572,15 +571,16 @@
      "facts": "",
      "ready": "carrier, ReSpeaker, 2 × M2 × 6",
      "do": [
-      "Lay the ReSpeaker on its two posts.",
+      "Lay the ReSpeaker on its two posts, its USB-C socket toward the left-speaker side.",
+      "Look at both screw holes first: no component may lie under a head.",
       "Drive both screws until the heads touch the board, and stop."
      ],
      "pics": [],
      "checks": [
       {
        "id": "in-resp-head",
-       "t": "Neither head sits on a component",
-       "no": "Take the screw out. Write which head and what is under it."
+       "t": "No component lies under either head",
+       "no": "Leave that screw out. Write which head and what is under it."
       },
       {
        "id": "in-resp-flat",
@@ -622,21 +622,18 @@
      "id": "in-pi",
      "title": "Raspberry Pi onto the base plate",
      "facts": "",
-     "ready": "base plate, Raspberry Pi with cooler and card, 90° adapter, ReSpeaker USB cable, 4 × M2.5 × 6",
+     "ready": "base plate, Raspberry Pi with cooler and card, 90° adapter, Pi power cable, ReSpeaker USB cable, 4 × M2.5 × 6",
      "do": [
       "Pi with its cooler onto the four posts; drive the four screws. Beside the cooler, lean the key away from it.",
       "Push the 90° adapter into the Pi's power socket, its open end toward the left speaker.",
+      "Push the Pi power cable into the adapter. Its other end stays free.",
+      "Try the USB-A plug in the lower blue USB port, beside the Ethernet jack: the cable must leave toward the back. If it doesn't, use the other cable (S3J-T2G). Take the plug out again.",
       "Cover the bare back of the USB-A plug with Kapton tape.",
-      "Fold the USB cable once, 6.6 behind the USB-A plug's sleeve, at 45°, so that it turns straight up. Tape the fold.",
-      "Push it into the lower blue USB port, beside the Ethernet jack."
+      "Fold the cable once, 6.6 behind the plug's sleeve, at 45°, so that it turns straight up, its free part on the side away from the Ethernet jack. Tape the fold.",
+      "Push the plug fully home in the same port."
      ],
      "pics": [],
      "checks": [
-      {
-       "id": "in-pi-usb",
-       "t": "The USB cable leaves toward the back",
-       "no": "Use the other cable (S3J-T2G)."
-      },
       {
        "id": "in-pi-adapter",
        "t": "The adapter's open end points to the left speaker",
@@ -644,7 +641,7 @@
       }
      ],
      "warn": [
-      "Fold the cable once only. The left speaker box covers the plug later: push it fully home now."
+      "Fold the cable once only. The left speaker box covers the plug later."
      ],
      "tip": [],
      "reads": [],
@@ -658,7 +655,8 @@
      "ready": "base plate, inlet cradle, inlet board with its 20 V lead, 2 × M3 × 8, 2 × M2 × 6",
      "do": [
       "Cradle onto its two posts: two M3 × 8.",
-      "Inlet board into the cradle: two M2 × 6, the screwdriver straight down through the slots in the roof. Stop when the heads touch the board."
+      "Inlet board into the cradle. Look at its two screw holes first: no component may lie under a head.",
+      "Two M2 × 6, the screwdriver straight down through the slots in the roof. Stop when the heads touch the board."
      ],
      "pics": [],
      "checks": [
@@ -680,11 +678,11 @@
      "facts": "",
      "ready": "left speaker box, right speaker box, two speaker drivers, both speaker leads, 8 × M3 × 8",
      "do": [
-      "Solder each lead to its driver first.",
-      "Driver in from the front on its own foam, its tabs up toward the box's roof. Lead out through the rear hole.",
+      "If not done yet, solder each lead to its driver.",
+      "Driver in from the front on its own foam, its tabs up toward the box's roof. Lead out through the rear hole, about 35 of it left inside the box.",
       "Drive the four screws a little at a time, in turn, until each goes firm.",
       "Seal the rear hole round the lead with hot-melt, from outside.",
-      "Push the lead's contacts into its housing."
+      "Push the contacts into the housing, the red-marked wire over the socket's square pad: Electronics page, Speaker leads through the boxes."
      ],
      "pics": [],
      "checks": [
@@ -722,6 +720,7 @@
      "do": [
       "Right box: straight down into place.",
       "Left box: set it down about 50 in front of its place and slide it back over the USB plug. Hold its speaker lead clear of the USB cable.",
+      "Look at the USB plug and cable: nothing may press on them.",
       "Two screws into each box, from below through the base plate."
      ],
      "pics": [],
@@ -941,12 +940,12 @@
      "id": "out-ins-shell",
      "title": "Set the inserts in the shell and the screen plate",
      "facts": "",
-     "ready": "shell, screen plate, 6 M3 inserts",
+     "ready": "shell, screen plate, display frame, 6 M3 inserts",
      "do": [
       "Shell on its back, the block under the top of the door opening.",
       "Turn the 4.0 drill 1 deep into the mouth of each post, by hand.",
       "Set the four inserts square to the screen, level with the ends of the posts. Pare off plastic that wells up.",
-      "Screen plate: its two holes lean. Set both inserts from the back, the iron along the hole, until level with the front face."
+      "Screen plate: its two holes lean. Lay it face down on the flat surface. Set both inserts from the back, the iron along the hole, until they reach the surface. They stay about 1.7 out of the back."
      ],
      "pics": [
       {
@@ -968,6 +967,11 @@
        "id": "out-ins-lean",
        "t": "A screw runs into both leaning inserts by hand, from the back",
        "no": "Heat the insert and line it up with the hole."
+      },
+      {
+       "id": "out-ins-frame",
+       "t": "The empty display frame goes over the screen plate by hand",
+       "no": "Pare the frame's lower rim. Write it down."
       }
      ],
      "warn": [
@@ -1092,11 +1096,12 @@
      "id": "out-cap",
      "title": "Microphones and light sensor into the cap",
      "facts": "",
-     "ready": "cap, microphone clamps, two microphone strips with their leads, light sensor with its lead, 1 mm foam tape, 2 × M2 × 6",
+     "ready": "cap, microphone clamps, two microphone strips, their two cables, light sensor with its lead, 1 mm foam tape, 2 × M2 × 6",
      "do": [
+      "Solder a lead to each strip, strip end only: Electronics page, Left and Right microphone lead. Beep each wire before you cover the pads.",
       "Cut two gaskets from the 1 mm foam, 28 × 6: notch the corners clear of the solder pads, and cut a hole over the microphone's opening. Stick one on each strip.",
       "Cap upside down. Light sensor onto its two pins.",
-      "Each strip into its pocket, gasket down.",
+      "Left strip into the left pocket, right strip into the right one, gasket down.",
       "A clamp onto each strip: its lug round the peg, its spring finger under the edge of the light sensor.",
       "One screw in each clamp. Stop when the head touches: it stays 0.7 above the clamp."
      ],
@@ -1157,8 +1162,8 @@
      "facts": "",
      "ready": "",
      "do": [
-      "Solder both microphone leads to the ReSpeaker.",
-      "Tape the cap to the back of the display."
+      "Lay the cap beside the display's top edge.",
+      "Solder the left strip's lead to the footprint marked L, the right one's to R: Electronics page, the rest of both microphone lead steps."
      ],
      "pics": [],
      "checks": [],
@@ -1181,10 +1186,11 @@
      "facts": "",
      "ready": "display ribbon",
      "do": [
-      "Push the wide end into the display, its bare contacts facing away from the display's board. Push the other end into the Pi, contacts toward the Ethernet jack.",
+      "Push the wide end into the display, its bare contacts facing away from the display's board. Push the other end into the Pi's display connector nearest the Ethernet jack, contacts toward the jack.",
       "The contacts must be on the same face at both ends. If not, stop: it is the wrong ribbon.",
       "Mark the ribbon at the mouth of the display's connector, and where the stiff end stops. Take it out of both.",
-      "Crease it on the ruler at the three distances below, measured from the mouth mark. Every fold goes the same way: the free part comes over toward the middle of the unit.",
+      "Crease it on the ruler at the three distances below, measured from the mouth mark. Between two rows, take the longer one.",
+      "Every fold goes the same way: the free part comes over toward the middle of the unit. The 1st turns it down along the display, the 2nd back toward the door, 8 lower, the 3rd straight down.",
       "Push it into the display again and close the latch with the tweezers."
      ],
      "pics": [
@@ -1202,6 +1208,11 @@
        "id": "out-rib-stiff",
        "t": "The stiff end stops no more than 3.8 past the mark",
        "no": "Stop. Write how far it goes."
+      },
+      {
+       "id": "out-rib-port",
+       "t": "The Pi's connector is the one printed DISP 1",
+       "no": "Go on, and write it down: the display software needs one setting changed."
       }
      ],
      "warn": [
@@ -1278,14 +1289,16 @@
      "facts": "",
      "ready": "main board with its Pi wires, 4 × M3 × 8",
      "do": [
-      "Set the board on the four posts. Look under it from below: the power lead lies flat, between the power module's two rows of pins.",
-      "Start all four screws by hand, then drive them until the heads touch."
+      "Set the board on the four posts. Microphone leads out over its top edge, ribbon out at the left-speaker side.",
+      "Look under it from below: the power lead lies flat, in the wide gap in the power module's row of pins.",
+      "Start all four screws by hand, then drive them until the heads touch.",
+      "Tape the cap to the back of the main board."
      ],
      "pics": [],
      "checks": [
       {
        "id": "out-main-lead",
-       "t": "The power lead isn't pinched",
+       "t": "No lead is pinched under the board",
        "no": "Take the board off and lay the lead again."
       }
      ],
@@ -1341,6 +1354,11 @@
        "id": "out-plate-rock",
        "t": "The plate doesn't rock, and 0.40 doesn't slide behind it at the top or the bottom",
        "no": "Take it off: pare the insert or the plastic that stands above a post."
+      },
+      {
+       "id": "out-plate-even",
+       "t": "The plate stands out the same at both sides of the shell",
+       "no": "Loosen the four screws, push the plate across, tighten."
       }
      ],
      "warn": [],
@@ -1413,7 +1431,7 @@
      "facts": "",
      "ready": "touch clips, touch board with its lead, 2 × M3 × 8",
      "do": [
-      "Tilt the touch board in against the front wall, below the screen.",
+      "Tilt the touch board in against the front wall, below the screen, its flat side forward, its parts and lead toward you.",
       "Right clip: push it onto the board, its screw slot high. Drive its screw.",
       "Left clip: the same, its screw slot low."
      ],
@@ -1448,11 +1466,6 @@
        "id": "out-rad-feet",
        "t": "All three feet touch the touch board",
        "no": "Loosen the screw, push the holder in, tighten. If one stands off, write which."
-      },
-      {
-       "id": "out-rad-day",
-       "t": "A day later the screw is still snug",
-       "no": "Write it down."
       }
      ],
      "warn": [],
@@ -1468,8 +1481,8 @@
      "ready": "cap, 4 × M3 × 8",
      "do": [
       "Take the tape off the cap. Bring it on its leads through the screen opening into the shell. The display stays in front.",
-      "Stand the cap on end, leaning 20° toward the door, and push it up through the middle of the top opening.",
-      "Turn it level and lower it onto its seat.",
+      "Stand the cap on end, its lower end 20° toward the door and above the Pi. Push it up through the middle of the top opening.",
+      "Turn it level and lower it onto its seat. Let the light sensor's lead hang into the shell.",
       "Four screws from inside, through the door opening. Stop when the heads touch. The two at the sides take short part turns."
      ],
      "pics": [],
@@ -1497,10 +1510,12 @@
      "facts": "",
      "ready": "screen plate, display with cap leads, ribbon and Pi wires, 4 × M3 × 5",
      "do": [
-      "Fold the USB cable once, 15 behind the USB-C plug's sleeve, at 39°, so that it turns straight down. Tape the fold. Bring this end out through the screen opening and plug it into the ReSpeaker.",
+      "Fold the USB cable once, 15 behind the USB-C plug's sleeve, at 39°, so that it turns straight down, its free part on the side toward the middle. Tape the fold.",
+      "Bring this end out through the screen opening and plug it into the ReSpeaker.",
       "Lay the ribbon in on the left-speaker side, on edge beside the board.",
       "Lay the leads in the notches of the opening. Bottom, right-speaker side: the 3 and the 6 Pi wires and the display power lead. Bottom, left-speaker side: the 4 Pi wires. Top: the microphone leads.",
-      "Push the display straight in. Draw the USB cable back through the door opening as it goes.",
+      "Push the display straight in, drawing the USB cable back through the door opening. Stop about 15 before home.",
+      "Look in from behind: Pi wires and power lead hang down, microphone leads run up, the ribbon hangs beside the left box and not under the board. Then push home.",
       "Four M3 × 5 screws from behind, through the door opening, with the 2.5 key."
      ],
      "pics": [],
@@ -1514,11 +1529,6 @@
        "id": "out-dis-pinch",
        "t": "No lead is pinched behind the display frame",
        "no": "Draw it out and lay the lead in its notch."
-      },
-      {
-       "id": "out-dis-fit",
-       "t": "The frame goes over the screen plate by hand",
-       "no": "Pare the frame's lower rim. Write it down."
       },
       {
        "id": "out-dis-rattle",
@@ -1570,10 +1580,10 @@
      "facts": "",
      "ready": "",
      "do": [
-      "The main board's 1 × 3 plug on pins 1, 3, 5.",
-      "The 2 × 5 plug on pins 7 to 16.",
-      "The 2 × 3 plug on pins 35 to 40.",
-      "The display's 1 × 3 plug on pins 2, 4, 6."
+      "The main board's 1 × 3 plug on pins 1, 3, 5, red at pin 1.",
+      "The 2 × 5 plug on pins 7 to 16, green at pin 8.",
+      "The 2 × 3 plug on pins 35 to 40, white at pin 35.",
+      "The display's 1 × 3 plug on pins 2, 4, 6, red at pin 2, black at pin 6."
      ],
      "pics": [
       {
@@ -1591,7 +1601,9 @@
        "no": "Swap them: pins 2 and 4 carry 5 V."
       }
      ],
-     "warn": [],
+     "warn": [
+      "Every one of these plugs also fits turned round. Check the colours before you press."
+     ],
      "tip": [],
      "reads": [],
      "links": [
@@ -1603,6 +1615,34 @@
      "table": null
     },
     {
+     "id": "out-service",
+     "title": "Try the hidden plug and the hood",
+     "facts": "",
+     "ready": "",
+     "do": [
+      "Through the door opening, grip the ReSpeaker's USB-C plug on its two narrow edges with the long-nose pliers. Draw it toward the left-speaker side, then push it back.",
+      "Take the BME680 hood out and put it back: one screw, lift it off its pins, move it to the middle, draw it back."
+     ],
+     "pics": [],
+     "checks": [
+      {
+       "id": "out-ser-usb",
+       "t": "The USB-C plug comes out and goes back",
+       "no": "Write what is in the way."
+      },
+      {
+       "id": "out-ser-hood",
+       "t": "The hood comes out and goes back",
+       "no": "Write what is in the way."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
      "id": "out-main-plugs",
      "title": "Plugs onto the main board",
      "facts": "",
@@ -1610,8 +1650,9 @@
      "do": [
       "Charger unplugged. Match each plug's mark to the mark beside its socket.",
       "20 V first, on the middle of the three 2-way sockets.",
-      "Right speaker, left speaker, touch, radar, BME680, light sensor.",
-      "Ribbon into the Pi, contacts toward the Ethernet jack. Close the latch with the tweezers.",
+      "Then, seen from the back: right speaker on the 2-way socket at the left end, left speaker on the one at the right end.",
+      "Then touch, radar, BME680, light sensor.",
+      "Ribbon into the Pi's display connector nearest the Ethernet jack, contacts toward the jack. Close the latch with the tweezers.",
       "Pi power cable last. Lay its spare in one upright loop behind its plug, and tie it."
      ],
      "pics": [
@@ -1662,7 +1703,8 @@
       }
      ],
      "warn": [
-      "20 V on a speaker socket can destroy the board."
+      "20 V on a speaker socket can destroy the board.",
+      "The BME680 and light sensor plugs also fit turned round: the marked end goes to the mark on the board."
      ],
      "tip": [
       "Left speaker: hold the plug with the long-nose pliers, top and bottom; press it home with closed tweezers."
@@ -1683,8 +1725,8 @@
      "ready": "cable tie",
      "do": [
       "Thread a cable tie through the slot in the base plate behind the left box.",
-      "Double the spare cable and roll it up flat, about 17 wide and 25 high. Stand the roll on edge behind the left box.",
-      "Lead the left speaker's wires through the middle of the roll.",
+      "Double the spare cable and roll it up flat round the left speaker's lead, so that the lead passes through the middle. About 17 wide and 25 high.",
+      "Stand the roll on edge behind the left box.",
       "Close the tie loosely round the lowest strand."
      ],
      "pics": [
@@ -1708,31 +1750,41 @@
      "table": null
     },
     {
-     "id": "out-service",
-     "title": "Try the hidden plug and the hood",
+     "id": "out-power",
+     "title": "Try it with power",
      "facts": "",
      "ready": "",
      "do": [
-      "Pull the ReSpeaker's USB-C plug with the long-nose pliers, through the door opening, and push it back.",
-      "Take the BME680 hood out and put it back: one screw, lift it off its pins, move it to the middle, draw it back."
+      "Charger in.",
+      "Electronics page, Fit in the unit: Speakers, then Check again.",
+      "Charger out."
      ],
      "pics": [],
      "checks": [
       {
-       "id": "out-ser-usb",
-       "t": "The USB-C plug comes out and goes back",
-       "no": "Write what is in the way."
+       "id": "out-pow-speakers",
+       "t": "Each speaker plays on its own side",
+       "no": "Charger out. Write which side is wrong or silent."
       },
       {
-       "id": "out-ser-hood",
-       "t": "The hood comes out and goes back",
-       "no": "Write what is in the way."
+       "id": "out-pow-list",
+       "t": "All sensors and the ReSpeaker are listed",
+       "no": "Charger out. Write what is missing."
       }
      ],
-     "warn": [],
-     "tip": [],
+     "warn": [
+      "Short tests only: PLA softens in the heat of a running panel."
+     ],
+     "tip": [
+      "With a bare board in the unit, skip this step."
+     ],
      "reads": [],
-     "links": [],
+     "links": [
+      {
+       "t": "Electronics page",
+       "u": "https://claude.ai/artifact/8RJGBsVPPSDXNigAoCBctf"
+      }
+     ],
      "table": null
     },
     {
@@ -1756,7 +1808,7 @@
       {
        "id": "out-door-gap",
        "t": "The gap round the screen is even",
-       "no": "Loosen the four screen plate screws, push the plate across, tighten. Write which side was wider."
+       "no": "Write which side is wider."
       },
       {
        "id": "out-door-off",
@@ -1797,12 +1849,20 @@
      "facts": "",
      "ready": "",
      "do": [
-      "Go back through the steps. Charger unplugged, door off, Pi power plug first, 20 V plug last.",
-      "Before you lift the shell: radar holder out, ribbon out of the Pi, USB-C out of the ReSpeaker, the USB roll's tie cut, the two screws on top of the boxes out.",
-      "Look at the foam gaskets on the microphones."
+      "Go back through the steps. Charger unplugged, door off.",
+      "Before you lift the shell: every plug off the main board, Pi power first, 20 V last; the four plugs and the ribbon off the Pi; USB-C out of the ReSpeaker.",
+      "Then radar holder out, the USB roll's tie cut, the two screws on top of the boxes out. Tape the touch board to the shell.",
+      "Speaker drivers: take the contacts out of the housing and peel off the hot-melt before you draw the lead back through the box.",
+      "Look at the foam gaskets on the microphones.",
+      "Copy the results again and paste them in the project chat."
      ],
      "pics": [],
      "checks": [
+      {
+       "id": "out-rad-day",
+       "t": "Before you loosen it: the radar holder's screw is still snug",
+       "no": "Write it down."
+      },
       {
        "id": "out-apart-gasket",
        "t": "Each gasket shows an unbroken ring round the microphone's hole",
