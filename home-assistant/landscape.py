@@ -9,7 +9,7 @@ screen:
   - every section spans 1 column (they each spanned the full width, stacked);
   - cards wider than a 1-column section (12 grid columns) become full width;
   - a footer that stays at the bottom of the screen names the four touch keys,
-    each label above its key. A press shows a tick on the label for a second;
+    each label above its key. A press shows a tick on the label for two seconds;
     tapping a label does what its key does. The first label shows the mute.
 
 It works on the dashboard as it is on the day it is applied, so edits made
@@ -33,7 +33,7 @@ SECTION_GRID_COLUMNS = 12  # grid columns of a 1-column section
 # four labels in 712 px stand above them.
 KEY_FOOTER_WIDTH = 712
 MUTE_SWITCH = "switch.panel_01_voice_mute"      # the voice device's own switch
-KEY_PRESSED = "binary_sensor.panel_01_button_{}_pressed"  # on for a second after a press
+KEY_PRESSED = "binary_sensor.panel_01_button_{}_pressed"  # on for two seconds after a press
 
 
 def _tap(action, entity):

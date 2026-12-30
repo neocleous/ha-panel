@@ -98,6 +98,14 @@ def entities(root, features):
             _binary(f"Button {n}", f"button{n}", f"{root}/touch/button{n}",
                     on="pressed", off="released")
             for n in range(4)
+        ] + [
+            # On for two seconds after each press, however short: the tick on the
+            # key's label. "released" is neither of its payloads and is ignored.
+            ("binary_sensor", f"button{n}_pressed", {
+                "name": f"Button {n} pressed", "state_topic": f"{root}/touch/button{n}",
+                "payload_on": "pressed", "off_delay": 2, "icon": "mdi:gesture-tap",
+                "entity_category": "diagnostic"})
+            for n in range(4)
         ]
     if "radar" in features:
         out["radar"] = [
@@ -141,6 +149,8 @@ def entities(root, features):
             _sensor("Last update", "last_update", f"{h}/last_update",
                     state_class=None, diagnostic=True, icon="mdi:update"),
             _binary("Update problem", "update_problem", f"{h}/update_problem", "problem",
+                    diagnostic=True),
+            _binary("Voice problem", "voice_problem", f"{h}/voice_problem", "problem",
                     diagnostic=True),
             _binary("Under-voltage", "under_voltage", f"{h}/under_voltage", "problem",
                     diagnostic=True),

@@ -9,11 +9,11 @@ The hardware design files — circuit boards, enclosure and print files — are 
 ## What it does
 
 - **Kiosk dashboard** — Chromium in app mode under labwc (Wayland), landscape, no window chrome, with a working on-screen keyboard (squeekboard)
-- **Screen sleep** — backlight off after touch inactivity; wakes when the radar sees someone at the panel, or on a touch, which is then swallowed via an evdev grab so it never presses anything in the UI
+- **Screen sleep** — backlight off two minutes after the last touch; wakes when the radar sees someone walk up, on a touch key, or on a touch, which is then swallowed via an evdev grab so it never presses anything in the UI
 - **Auto-brightness** — backlight follows ambient light from the VEML6030, delivered over MQTT
 - **Dark mode** — follows sunset/sunrise via a retained MQTT topic published by an HA automation; Chromium restarts with `--force-dark-mode`
 - **Environmental sensors** — temperature, humidity, pressure, VOC (BME680) and ambient light, auto-registered in HA via MQTT discovery
-- **Physical buttons** — four capacitive touch buttons (AT42QT1070 on a custom PCB) that work even with the screen asleep
+- **Physical buttons** — four capacitive touch buttons (AT42QT1070 on a custom PCB) that work even with the screen asleep; the dashboard names each key above it and shows a tick after a press, and the leftmost mutes the microphones
 - **Presence** — LD2410C radar on the Pi's UART: presence and distance in HA, and screen wake on approach
 - **Voice** — [linux-voice-assistant](https://github.com/OHF-Voice/linux-voice-assistant) (pinned) as a Home Assistant voice satellite; the ReSpeaker Lite cancels the panel's own sound using an echo-reference copy of everything the panel plays; its own mute switch, kept across restarts
 - **Pi health in HA** — SoC temperature, throttling and under-voltage, 5 V input, fan, load, memory, disk, Wi-Fi, software version; the device shows unavailable if the panel stops
@@ -63,7 +63,7 @@ ha-panel/
 │   ├── audio/            # PipeWire/WirePlumber graph, amplifier level, graph check
 │   ├── voice/            # linux-voice-assistant pin + installer, USB watchdog
 │   └── bringup/          # read-only checks for the first boot of new hardware
-├── home-assistant/       # dashboard layout transform (portrait -> landscape)
+├── home-assistant/       # dashboard transform (landscape, key labels), touch-key automations
 ├── provisioning-ui/      # On-device touchscreen setup wizard
 └── tools/panel-setup/    # Cross-platform SD-card preparation app (Go)
 ```
@@ -78,7 +78,9 @@ After the first boot of a panel on the v5 hardware (all read-only except the ton
 2. `python3 /opt/ha-panel/repo/system/audio/check-graph.py` (as the panel user) — a tone reaches the speakers and the echo reference at the same level
 3. `sudo /opt/ha-panel/venv/bin/python /opt/ha-panel/repo/system/bringup/keys.py` — touch the keys left to right; it says whether `TOUCH_KEY_MAP` is right
 4. In Home Assistant, add the voice satellite (ESPHome; it asks for the key in `/opt/ha-panel/voice/encryption.key` on the panel) and put it in the panel's Area
-5. Tune in `/opt/ha-panel/sensor-config.py`: `RADAR_WAKE_DISTANCE_CM`, `TEMPERATURE_OFFSET`, `LUX_DARK` / `LUX_BRIGHT`
+5. Put the key automation (`home-assistant/touch-keys.yaml`) and the dashboard with the key labels (`home-assistant/landscape.py`) into Home Assistant
+6. `sudo python3 /opt/ha-panel/repo/system/bringup/cloth.py`: keys, radar, light sensor and microphones through the closed shell and the cloth
+7. Tune in `/opt/ha-panel/sensor-config.py`: `RADAR_WAKE_DISTANCE_CM`, `TEMPERATURE_OFFSET`, `LUX_DARK` / `LUX_BRIGHT`
 
 Python packages and linux-voice-assistant are pinned (`sensor-daemon/requirements.txt`, `system/voice/lva.pin`): the nightly update installs exactly what the `release` branch names, and re-applies the installer, so new packages, services and boot settings arrive without a re-flash.
 

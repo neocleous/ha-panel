@@ -79,3 +79,12 @@ def test_features_gate_entities():
     m = msgs({"health"})
     assert not any("presence" in t for t in m)
     assert any("cpu_temperature" in t for t in m)
+
+
+def test_a_short_press_shows_for_two_seconds():
+    m = msgs()
+    press = json.loads(m["homeassistant/binary_sensor/panel-01/panel-01_button2_pressed/config"])
+    assert press["state_topic"] == "home/panel-01/touch/button2"
+    assert (press["payload_on"], press["off_delay"]) == ("pressed", 2)
+    voice = json.loads(m["homeassistant/binary_sensor/panel-01/panel-01_voice_problem/config"])
+    assert voice["state_topic"] == "home/panel-01/health/voice_problem"
