@@ -123,7 +123,7 @@ write_labwc_config() {
   local bl_path
   bl_path="$(backlight_path)"
   # Screen sleep timeout in seconds — override with SCREEN_SLEEP_SECS in config
-  local sleep_secs="${SCREEN_SLEEP_SECS:-10}"
+  local sleep_secs="${SCREEN_SLEEP_SECS:-120}"
   mkdir -p "${LABWC_CONFIG_DIR}"
 
   # rc.xml: suppress window decorations + bind touch input to the panel output.
