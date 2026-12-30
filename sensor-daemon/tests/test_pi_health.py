@@ -60,3 +60,9 @@ def test_count():
     assert ph.parse_count(None) == 0
     assert ph.parse_count("3\n") == 3
     assert ph.parse_count("x") is None
+
+
+def test_update_result():
+    assert ph.parse_update("OK (1a2b3c4, panel)\n") == ("OK (1a2b3c4, panel)", False)
+    assert ph.parse_update("Rolled back to 1a2b3c4: voice active\n")[1] is True
+    assert ph.parse_update(None) == (None, None)

@@ -223,8 +223,12 @@ APT_PACKAGES=(
   rpi-eeprom
 )
 
+# Reconcile installs what is missing and upgrades nothing: upgrades belong to
+# update.sh's weekly system night.
+APT_FLAGS=(-y -q)
+[[ ${RECONCILE} -eq 0 ]] || APT_FLAGS+=(--no-upgrade)
 apt-get update -qq
-DEBIAN_FRONTEND=noninteractive apt-get install -y -q "${APT_PACKAGES[@]}"
+DEBIAN_FRONTEND=noninteractive apt-get install "${APT_FLAGS[@]}" "${APT_PACKAGES[@]}"
 success "Packages installed"
 
 # ── Step 3: Boot configuration ────────────────────────────────────────────────
@@ -267,6 +271,13 @@ step "Setting up repository"
 
 mkdir -p "${PANEL_BASE}"
 
+# Panels follow `release`; `main` until that branch exists (as update.sh)
+checkout_release() {
+  local branch="release" g=(git -c safe.directory="${REPO_DIR}" -C "${REPO_DIR}")
+  "${g[@]}" rev-parse --quiet --verify "origin/${branch}" >/dev/null || branch="main"
+  "${g[@]}" reset --hard "origin/${branch}"
+}
+
 if [[ ${RECONCILE} -eq 1 ]]; then
   info "Reconcile: the repo is left as update.sh reset it"
 elif [[ -d "${REPO_DIR}/.git" ]]; then
@@ -274,11 +285,12 @@ elif [[ -d "${REPO_DIR}/.git" ]]; then
   # safe.directory: after a first run the repo belongs to ${PANEL_USER}, and
   # root's git refuses a repo it does not own (the same trap update.sh hit)
   git -c safe.directory="${REPO_DIR}" -C "${REPO_DIR}" fetch --quiet origin
-  git -c safe.directory="${REPO_DIR}" -C "${REPO_DIR}" reset --hard origin/main
+  checkout_release
   success "Repo updated"
 else
   info "Cloning repo…"
   git clone --quiet "${REPO_URL}" "${REPO_DIR}"
+  checkout_release
   success "Repo cloned to ${REPO_DIR}"
 fi
 
@@ -367,10 +379,12 @@ SERVICES_SRC="${REPO_DIR}/system"
 cp "${SERVICES_SRC}/sensor-daemon.service"  /etc/systemd/system/
 cp "${SERVICES_SRC}/panel-update.service"   /etc/systemd/system/
 cp "${SERVICES_SRC}/panel-update.timer"     /etc/systemd/system/
+cp "${SERVICES_SRC}/ha-panel-verify.service" /etc/systemd/system/
 
 systemctl daemon-reload
 systemctl enable sensor-daemon
 systemctl enable panel-update.timer
+systemctl enable ha-panel-verify.service
 systemctl start  panel-update.timer
 
 success "Services installed and enabled"

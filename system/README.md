@@ -45,6 +45,7 @@ ha-panel/
     ├── startup.sh           # Kiosk startup: writes labwc config, launches labwc
     ├── update.sh            # Nightly update script
     ├── panel-update.timer   # systemd timer (2am)
+    ├── ha-panel-verify.service  # the check after an update's reboot
     ├── panel-update.service
     └── sensor-daemon.service
 ```
@@ -159,14 +160,22 @@ MQTT topics follow the pattern: `home/{panel-id}/sensor/*`
 
 ### Nightly updates
 
-A systemd timer fires at 2:00–2:05am (random stagger between panels). The update script:
+A systemd timer fires at 2:00–2:05am (random stagger between panels). There are two kinds of night:
 
-1. Turns the screen off
-2. Runs `apt upgrade`
-3. Updates `rpi-eeprom`
-4. Upgrades Python packages in the venv
-5. Pulls the latest repo via `git reset --hard origin/main`
-6. Reboots if the kernel, eeprom, or repo changed
+- **Panel night** (Monday to Saturday): moves the repo to the tip of the `release` branch, re-runs the installer's steps, restarts, and checks the panel.
+- **System night** (Sunday, or when the last one is over 8 days old): upgrades the operating system and the firmware, and checks the panel. The panel software stays as it is.
+
+`system/bringup/check.sh` runs before and after. If a check that passed before fails after a new release, the panel goes back to the release it came from and skips the bad one until a newer one appears. A system upgrade can't be rolled back; it is only reported.
+
+Home Assistant shows the outcome as **Last update** and **Update problem** on the panel's device. The log is `/var/log/ha-panel-update.log`. To force one: `sudo bash /opt/ha-panel/repo/system/update.sh --panel` (or `--system`).
+
+### Releasing
+
+Panels follow the branch `release`, and `main` until `release` exists. Merging to `main` does not reach a panel. To release what `main` holds:
+
+```bash
+git push origin main:release
+```
 
 ### Wi-Fi provisioning
 

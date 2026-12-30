@@ -1,4 +1,4 @@
-# Pinned: the nightly update runs `pip install --upgrade -r` on this file, so
+# Pinned: the nightly update installs exactly what this file names, so
 # an unpinned line could change a panel overnight. Change a version here, on a
 # branch, after testing it. Versions current on 2026-11-28; to be confirmed at
 # the v5 bring-up.

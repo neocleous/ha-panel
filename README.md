@@ -17,7 +17,7 @@ The hardware design files — circuit boards, enclosure and print files — are 
 - **Presence** — LD2410C radar on the Pi's UART: presence and distance in HA, and screen wake on approach
 - **Voice** — [linux-voice-assistant](https://github.com/OHF-Voice/linux-voice-assistant) (pinned) as a Home Assistant voice satellite; the ReSpeaker Lite cancels the panel's own sound using an echo-reference copy of everything the panel plays; its own mute switch, kept across restarts
 - **Pi health in HA** — SoC temperature, throttling and under-voltage, 5 V input, fan, load, memory, disk, Wi-Fi, software version; the device shows unavailable if the panel stops
-- **Self-updating** — nightly systemd timer runs a full unattended OS + firmware + repo update, showing a progress splash if anyone touches the screen mid-update
+- **Self-updating** — a nightly systemd timer updates the panel software, and once a week the OS and firmware; it checks the panel afterwards and rolls a bad release back, showing a progress splash if anyone touches the screen mid-update
 - **Zero-touch provisioning** — the [Panel Setup](tools/panel-setup/) app writes first-boot files to a freshly flashed SD card; the panel installs itself and boots into the dashboard in 10–15 minutes (two reboots)
 
 ## Hardware
@@ -80,7 +80,7 @@ After the first boot of a panel on the v5 hardware (all read-only except the ton
 4. In Home Assistant, add the voice satellite (ESPHome; it asks for the key in `/opt/ha-panel/voice/encryption.key` on the panel) and put it in the panel's Area
 5. Tune in `/opt/ha-panel/sensor-config.py`: `RADAR_WAKE_DISTANCE_CM`, `TEMPERATURE_OFFSET`, `LUX_DARK` / `LUX_BRIGHT`
 
-Python packages and linux-voice-assistant are pinned (`sensor-daemon/requirements.txt`, `system/voice/lva.pin`): the nightly update installs exactly what `main` names, and re-applies the installer, so new packages, services and boot settings arrive without a re-flash.
+Python packages and linux-voice-assistant are pinned (`sensor-daemon/requirements.txt`, `system/voice/lva.pin`): the nightly update installs exactly what the `release` branch names, and re-applies the installer, so new packages, services and boot settings arrive without a re-flash.
 
 ## How the kiosk works
 

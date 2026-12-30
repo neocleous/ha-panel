@@ -18,6 +18,8 @@ Readings:
   software_version  short commit of the panel repo  git rev-parse --short HEAD
   usb_power_cycles  ReSpeaker USB power cycles      /var/lib/ha-panel/usb-power-cycles
                     by the watchdog, since install  (system/voice/usb-watchdog.sh)
+  last_update       outcome of the last update      /var/lib/ha-panel/update-result
+  update_problem    True unless that says OK        (system/update.sh)
 
 Throttled bits (Raspberry Pi documentation, vcgencmd get_throttled):
   0 under-voltage now, 1 ARM frequency capped now, 2 throttled now,
@@ -38,6 +40,7 @@ MEMINFO = "/proc/meminfo"
 UPTIME = "/proc/uptime"
 WIRELESS = "/proc/net/wireless"
 USB_CYCLES = "/var/lib/ha-panel/usb-power-cycles"
+UPDATE_RESULT = "/var/lib/ha-panel/update-result"
 
 THROTTLE_BITS = {
     "under_voltage": 0,
@@ -139,6 +142,14 @@ def parse_count(text):
         return None
 
 
+def parse_update(text):
+    """'OK (1a2b3c4, panel)\\n' -> (that line, False); anything else is a problem."""
+    line = (text or "").strip()
+    if not line:
+        return None, None
+    return line, not line.startswith("OK")
+
+
 def parse_wifi_signal(text, interface="wlan0"):
     """/proc/net/wireless -> signal level of the interface in dBm."""
     if not text:
@@ -208,6 +219,7 @@ class PiHealth:
             "software_version": self.software_version(),
             "usb_power_cycles": parse_count(_read(USB_CYCLES)),
         }
+        data["last_update"], data["update_problem"] = parse_update(_read(UPDATE_RESULT))
         flags = parse_throttled(_run(["vcgencmd", "get_throttled"]))
         for name in THROTTLE_BITS:
             data[name] = None if flags is None else flags[name]

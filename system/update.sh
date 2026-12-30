@@ -3,17 +3,32 @@
 #  HA Panel — Nightly update script
 #  Triggered by panel-update.timer at 2:00–2:05am.
 #
-#  Order of operations:
-#    1. Screen off + switch kiosk to the update splash
-#    2. apt full-upgrade (fully unattended, conffile prompts suppressed)
-#    3. rpi-eeprom update
-#    4. pip upgrade (venv)
-#    5. Protect sensor-config.py  ← before git
-#    6. git reset --hard origin/main  (as the repo owner, not root)
-#    7. Restore ownership + sensor-config.py symlink
-#   7a. install.sh --reconcile: new packages, services, boot settings
-#    8. Reboot if kernel/eeprom/boot settings changed
-#    9. Return kiosk to the dashboard; screen stays off until touched
+#  Two kinds of night, never mixed, so a fault has one possible cause:
+#
+#    Panel night (six nights a week)
+#      1. Health check, kept as the baseline
+#      2. Screen off + switch kiosk to the update splash
+#      3. git reset --hard to the release branch (as the repo owner, not root)
+#      4. Sensor-config symlink, install.sh --reconcile (packages, venv,
+#         services, boot settings), restart the sensor daemon
+#      5. After a new release: reboot, then the health check again. A check that passed before and fails now rolls
+#         the panel back to the commit it came from; that release is skipped
+#         until a newer one appears.
+#
+#    System night (Sunday, or when the last one is over 8 days ago)
+#      The same frame round apt dist-upgrade and rpi-eeprom. Packages cannot be
+#      rolled back, so a failed check is only reported.
+#
+#  A check after a reboot is run by ha-panel-verify.service.
+#  The outcome goes to /var/lib/ha-panel/update-result; the sensor daemon
+#  shows it in Home Assistant as "Last update" and "Update problem".
+#
+#    update.sh            tonight's kind
+#    update.sh --system   force a system night
+#    update.sh --panel    force a panel night
+#    update.sh --verify   finish a check left open by a reboot (at boot)
+#
+#  Release branch: panels follow `release`; `main` until that branch exists.
 #
 #  Splash: /run/ha-panel-updating marks an update in progress — the chromium
 #  loop in labwc autostart shows system/update-splash.html while it exists.
@@ -25,16 +40,38 @@
 
 set -euo pipefail
 
-PANEL_BASE="/opt/ha-panel"
+MODE="auto"
+case "${1:-}" in
+  "")        ;;
+  --system)  MODE="system" ;;
+  --panel)   MODE="panel" ;;
+  --verify)  MODE="verify" ;;
+  *)         echo "Usage: update.sh [--system | --panel | --verify]" >&2; exit 2 ;;
+esac
+
+# The HA_PANEL_* overrides exist for the tests (system/tests/test_update.py).
+PANEL_BASE="${HA_PANEL_BASE:-/opt/ha-panel}"
+STATE_DIR="${HA_PANEL_STATE:-/var/lib/ha-panel}"
+RUN_DIR="${HA_PANEL_RUN:-/run}"
+MODULES_DIR="${HA_PANEL_MODULES:-/lib/modules}"
+CHECK_WAIT="${HA_PANEL_CHECK_WAIT:-180}"   # seconds the panel gets to come back
+CHECK_STEP="${HA_PANEL_CHECK_STEP:-15}"
 CONFIG_FILE="${PANEL_BASE}/config"
 SENSOR_CONFIG_CANON="${PANEL_BASE}/sensor-config.py"
 REPO_DIR="${PANEL_BASE}/repo"
 SENSOR_CONFIG_LINK="${REPO_DIR}/sensor-daemon/config.py"
-VENV="${PANEL_BASE}/venv"
 
-LOG_FILE="/var/log/ha-panel-update.log"
-UPDATE_MARKER="/run/ha-panel-updating"
-STATUS_JS="/run/ha-panel-update-status.js"
+LOG_FILE="${HA_PANEL_LOG:-/var/log/ha-panel-update.log}"
+UPDATE_MARKER="${RUN_DIR}/ha-panel-updating"
+STATUS_JS="${RUN_DIR}/ha-panel-update-status.js"
+
+RESULT_FILE="${STATE_DIR}/update-result"        # one line, read by the sensor daemon
+BASELINE_FILE="${STATE_DIR}/update-baseline"    # checks that failed before the update
+BASELINE_CHECK="${STATE_DIR}/update-check.sh"   # the check script the baseline used
+VERIFY_FILE="${STATE_DIR}/update-verify"        # present: a check is due after a reboot
+SKIP_FILE="${STATE_DIR}/update-skip"            # the release that was rolled back
+SYSTEM_STAMP="${STATE_DIR}/last-system-upgrade"
+mkdir -p "${STATE_DIR}"
 
 log()  { echo "$(date '+%Y-%m-%d %H:%M:%S') $*" | tee -a "${LOG_FILE}"; }
 err()  { echo "$(date '+%Y-%m-%d %H:%M:%S') ERROR: $*" | tee -a "${LOG_FILE}" >&2; }
@@ -73,6 +110,7 @@ splash_status() {  # $1 = percent (0–100), $2 = one-line message
 }
 
 splash_begin() {
+  SPLASH=1
   touch "${UPDATE_MARKER}"
   chmod 644 "${UPDATE_MARKER}" 2>/dev/null || true
   splash_status 3 "Preparing…"
@@ -86,9 +124,10 @@ splash_end() {
   pkill -x chromium 2>/dev/null || true
 }
 
-# Always clear the splash on any exit (success, error, or reboot path —
-# /run is tmpfs so a reboot clears the files regardless).
-trap splash_end EXIT
+# Always clear the splash on any exit once it is up (success, error, or reboot
+# path — /run is tmpfs so a reboot clears the files regardless).
+SPLASH=0
+trap '[[ ${SPLASH} -eq 0 ]] || splash_end' EXIT
 
 # ── Backlight helpers ─────────────────────────────────────────────────────────
 
@@ -191,104 +230,206 @@ kernel_fingerprint() {
     | sort | md5sum | cut -d' ' -f1
 }
 
+# ── Health check and rollback ─────────────────────────────────────────────────
+
+result() {  # $1 = the line Home Assistant shows; "OK" first means no problem
+  printf '%s\n' "${1:0:250}" > "${RESULT_FILE}"
+  log "Result: $1"
+}
+
+failing_checks() {  # names of the failing checks, sorted; quoted values blanked
+  { bash "${BASELINE_CHECK}" 2>/dev/null || true; } \
+    | sed -n "s/^FAIL  //p" | sed "s/'[^']*'/…/g" | LC_ALL=C sort -u
+}
+
+take_baseline() {
+  # The same copy of the script judges before and after, so a release that
+  # changes the checks is not mistaken for a fault.
+  cp "${REPO_DIR}/system/bringup/check.sh" "${BASELINE_CHECK}"
+  failing_checks > "${BASELINE_FILE}"
+  log "Baseline: $(wc -l < "${BASELINE_FILE}") check(s) already failing."
+}
+
+NEW_FAILS=""
+healthy() {  # waits for the panel to come back; sets NEW_FAILS
+  local waited=0
+  while :; do
+    NEW_FAILS="$(failing_checks | LC_ALL=C comm -13 "${BASELINE_FILE}" - | paste -sd ';' | sed 's/;/; /g')"
+    [[ -n "${NEW_FAILS}" ]] || return 0
+    [[ ${waited} -lt ${CHECK_WAIT} ]] || return 1
+    sleep "${CHECK_STEP}"
+    waited=$((waited + CHECK_STEP))
+  done
+}
+
+REBOOT_FLAG="${RUN_DIR}/reboot-required"
+
+apply_commit() {  # $1 = commit: put the panel on it and re-run the installer
+  repo_git reset --hard "$1" >> "${LOG_FILE}" 2>&1 || return 1
+  restore_repo_ownership
+  restore_sensor_config_link
+  local user
+  user="$(stat -c '%U' "${PANEL_BASE}" 2>/dev/null || echo root)"
+  log "Reconciling install (as ${user})…"
+  local rc=0
+  bash "${REPO_DIR}/system/install.sh" --unattended --user "${user}" --reconcile \
+    >> "${LOG_FILE}" 2>&1 || { err "install.sh --reconcile failed"; rc=1; }
+  systemctl restart sensor-daemon >> "${LOG_FILE}" 2>&1 || err "sensor-daemon restart failed"
+  return "${rc}"
+}
+
+reboot_for_check() {  # $1 = kind, $2 = commit to go back to ("" = none), $3 = why it rolled back
+  printf '%s\n%s\n%s\n' "$1" "$2" "${3:-}" > "${VERIFY_FILE}"
+  splash_status 100 "Restarting…"
+  log "Rebooting in 10 seconds; the check runs after it."
+  sleep "${HA_PANEL_REBOOT_WAIT:-10}"
+  reboot
+  exit 0
+}
+
+roll_back() {  # $1 = commit to go back to, $2 = what failed
+  local bad
+  bad="$(repo_git rev-parse HEAD)"
+  err "New failures: $2. Rolling back to ${1:0:7}."
+  echo "${bad}" > "${SKIP_FILE}"
+  apply_commit "$1" || true
+  reboot_for_check "rollback" "" "$2"
+}
+
+finish_rollback() {  # $1 = what had failed
+  if healthy; then
+    result "Rolled back to $(repo_git rev-parse --short HEAD): $1"
+  else
+    result "Rolled back to $(repo_git rev-parse --short HEAD), still failing: ${NEW_FAILS}"
+  fi
+}
+
+verify_pending() {
+  [[ -f "${VERIFY_FILE}" ]] || return 0
+  local kind prev why
+  { read -r kind; read -r prev || true; read -r why || true; } < "${VERIFY_FILE}"
+  rm -f "${VERIFY_FILE}"
+  log "─── Check after the reboot (${kind}) ───"
+  if [[ "${kind}" == "rollback" ]]; then
+    finish_rollback "${why}"
+  elif healthy; then
+    result "OK ($(repo_git rev-parse --short HEAD), ${kind})"
+  elif [[ -n "${prev}" ]]; then
+    roll_back "${prev}" "${NEW_FAILS}"
+  else
+    result "Failing after the restart: ${NEW_FAILS}"
+  fi
+}
+
+# ── The two kinds of night ────────────────────────────────────────────────────
+
+system_night() {
+  local kernel_before failed=""
+  log "Running apt full-upgrade…"
+  splash_status 8 "Refreshing package lists…"
+  # dist-upgrade so packages needing new/removed dependencies (kernel-related
+  # on Pi OS) are never held back.
+  kernel_before="$(kernel_fingerprint)"
+  apt-get update -qq >> "${LOG_FILE}" 2>&1 || { err "apt-get update failed"; failed="apt-get update"; }
+  splash_status 15 "Upgrading system packages — this is the long part…"
+  DEBIAN_FRONTEND=noninteractive apt-get dist-upgrade "${APT_OPTS[@]}" >> "${LOG_FILE}" 2>&1 \
+    || { err "apt-get dist-upgrade failed"; failed="apt-get dist-upgrade"; }
+  splash_status 70 "Removing obsolete packages…"
+  DEBIAN_FRONTEND=noninteractive apt-get autoremove --purge "${APT_OPTS[@]}" >> "${LOG_FILE}" 2>&1 \
+    || err "apt-get autoremove failed"
+
+  splash_status 80 "Checking firmware…"
+  rpi-eeprom-update -a >> "${LOG_FILE}" 2>&1 || true
+
+  if [[ -n "${failed}" ]]; then
+    result "System upgrade failed: ${failed}"
+    return 0   # no stamp: tried again tomorrow night
+  fi
+  touch "${SYSTEM_STAMP}"
+
+  if [[ "${kernel_before}" != "$(kernel_fingerprint)" ]] \
+    || [[ ! -d "${MODULES_DIR}/$(uname -r)" ]] \
+    || [[ -f "${REBOOT_FLAG}" ]] \
+    || grep -qi 'update available' <<<"$(rpi-eeprom-update 2>/dev/null || true)"; then
+    reboot_for_check "system" ""
+  fi
+  splash_status 92 "Checking the panel…"
+  if healthy; then
+    result "OK ($(repo_git rev-parse --short HEAD), system)"
+  else
+    result "Failing since the system upgrade: ${NEW_FAILS}"
+  fi
+}
+
+panel_night() {
+  local prev target branch="release"
+  splash_status 20 "Syncing panel software…"
+  protect_sensor_config
+  prev="$(repo_git rev-parse HEAD)"
+  repo_git fetch --quiet origin >> "${LOG_FILE}" 2>&1 \
+    || { err "git fetch failed"; result "Update failed: could not reach GitHub"; exit 1; }
+  if ! repo_git rev-parse --quiet --verify "origin/${branch}" >/dev/null; then
+    branch="main"
+  fi
+  target="$(repo_git rev-parse "origin/${branch}")"
+  if [[ -f "${SKIP_FILE}" && "$(cat "${SKIP_FILE}")" == "${target}" ]]; then
+    result "Staying on ${prev:0:7}: release ${target:0:7} was rolled back"
+    return 0
+  fi
+  rm -f "${SKIP_FILE}"
+  log "Going from ${prev:0:7} to ${target:0:7} (${branch})."
+
+  splash_status 40 "Applying panel settings…"
+  local applied=0
+  apply_commit "${target}" || applied=1
+  if [[ "${prev}" != "${target}" ]]; then
+    [[ ${applied} -eq 0 ]] || roll_back "${prev}" "the installer"
+    # Always through a reboot: the kiosk only reads its own files at login.
+    reboot_for_check "panel" "${prev}"
+  fi
+  if [[ -f "${REBOOT_FLAG}" ]]; then
+    reboot_for_check "panel" ""
+  fi
+
+  splash_status 85 "Checking the panel…"
+  if ! healthy; then
+    result "Failing, no new release: ${NEW_FAILS}"
+  elif [[ ${applied} -ne 0 ]]; then
+    result "Installer failed, no new release; see ${LOG_FILE}"
+  else
+    result "OK ($(repo_git rev-parse --short HEAD), panel)"
+  fi
+}
+
+system_due() {
+  [[ "$(date +%u)" == "7" ]] && return 0
+  [[ -z "$(find "${SYSTEM_STAMP}" -mtime -9 2>/dev/null)" ]]
+}
+
 # ── Main ──────────────────────────────────────────────────────────────────────
 
+# One at a time: the check at boot and a timer that fires at boot can meet.
+exec 9> "${STATE_DIR}/update.lock"
+flock -w 3600 9 || { err "another update is still running"; exit 1; }
+
+verify_pending
+[[ "${MODE}" != "verify" ]] || exit 0
+
 log "─── Update started ───────────────────────────────────────"
+take_baseline
+if [[ "${MODE}" == "auto" ]]; then
+  if system_due; then MODE="system"; else MODE="panel"; fi
+fi
 
-NEEDS_REBOOT=0
-
-# 1. Screen off + splash. The screen stays dark; a touch wakes it onto the
-#    update splash instead of a stale dashboard.
+# Screen off + splash. The screen stays dark; a touch wakes it onto the
+# update splash instead of a stale dashboard.
 screen_off
 splash_begin
 
-# 2. apt full-upgrade — dist-upgrade so packages needing new/removed
-#    dependencies (kernel-related on Pi OS) are never held back.
-splash_status 8 "Refreshing package lists…"
-log "Running apt full-upgrade…"
-KERNEL_BEFORE="$(kernel_fingerprint)"
-apt-get update -qq >> "${LOG_FILE}" 2>&1 || err "apt-get update failed"
-splash_status 15 "Upgrading system packages — this is the long part…"
-DEBIAN_FRONTEND=noninteractive apt-get dist-upgrade "${APT_OPTS[@]}" >> "${LOG_FILE}" 2>&1 || err "apt-get dist-upgrade failed"
-splash_status 55 "Removing obsolete packages…"
-DEBIAN_FRONTEND=noninteractive apt-get autoremove --purge "${APT_OPTS[@]}" >> "${LOG_FILE}" 2>&1 || err "apt-get autoremove failed"
-KERNEL_AFTER="$(kernel_fingerprint)"
-log "apt full-upgrade complete."
-
-# 3. rpi-eeprom
-splash_status 62 "Checking firmware…"
-log "Checking rpi-eeprom…"
-EEPROM_BEFORE="$(rpi-eeprom-update 2>/dev/null | grep 'CURRENT:' || true)"
-rpi-eeprom-update -a >> "${LOG_FILE}" 2>&1 || true
-EEPROM_AFTER="$(rpi-eeprom-update 2>/dev/null | grep 'CURRENT:' || true)"
-if [[ "${EEPROM_BEFORE}" != "${EEPROM_AFTER}" ]]; then
-  log "EEPROM updated — reboot required."
-  NEEDS_REBOOT=1
-fi
-
-# 4. Python venv packages
-if [[ -d "${VENV}" && -f "${REPO_DIR}/sensor-daemon/requirements.txt" ]]; then
-  splash_status 72 "Updating Python components…"
-  log "Upgrading Python packages…"
-  "${VENV}/bin/pip" install --upgrade --quiet \
-    -r "${REPO_DIR}/sensor-daemon/requirements.txt" >> "${LOG_FILE}" 2>&1 \
-    || err "pip upgrade failed"
-  log "Python packages up to date."
-fi
-
-# 5. Protect sensor config BEFORE git operations
-protect_sensor_config
-
-# 6. Pull latest repo — as the repo owner (see repo_git above)
-splash_status 82 "Syncing panel software…"
-log "Pulling latest repo…"
-repo_git fetch --quiet origin >> "${LOG_FILE}" 2>&1 || { err "git fetch failed"; exit 1; }
-repo_git reset --hard origin/main >> "${LOG_FILE}" 2>&1 || { err "git reset failed"; exit 1; }
-log "Repo updated to $(repo_git rev-parse --short HEAD)."
-
-# 7. Verify ownership + sensor config symlink after git reset
-restore_repo_ownership
-restore_sensor_config_link
-
-# 7a. Reconcile: re-run the installer's steps (without its repo step) so
-#     packages, services and boot settings added to the repo reach this panel.
-#     A changed boot setting sets /run/reboot-required, checked below.
-splash_status 88 "Applying panel settings…"
-PANEL_USER_NAME="$(stat -c '%U' "${PANEL_BASE}" 2>/dev/null || echo root)"
-log "Reconciling install (as ${PANEL_USER_NAME})…"
-bash "${REPO_DIR}/system/install.sh" --unattended --user "${PANEL_USER_NAME}" --reconcile \
-  >> "${LOG_FILE}" 2>&1 || err "install.sh --reconcile failed"
-
-# Restart sensor daemon to pick up any code changes
-splash_status 92 "Restarting services…"
-log "Restarting sensor-daemon…"
-systemctl restart sensor-daemon >> "${LOG_FILE}" 2>&1 || err "sensor-daemon restart failed"
-
-# 8. Reboot if a kernel was installed, the running kernel's modules are gone,
-#    the system requests it, or the eeprom changed (flag set above).
-if [[ "${KERNEL_BEFORE}" != "${KERNEL_AFTER}" ]]; then
-  log "Kernel package changed during upgrade — reboot required."
-  NEEDS_REBOOT=1
-fi
-if [[ ! -d "/lib/modules/$(uname -r)" ]]; then
-  log "Running kernel's modules directory removed by upgrade — reboot required."
-  NEEDS_REBOOT=1
-fi
-if [[ -f /run/reboot-required ]]; then
-  log "/run/reboot-required present — reboot required."
-  NEEDS_REBOOT=1
-fi
+"${MODE}_night"
 
 splash_status 100 "Finishing…"
-log "─── Update complete ──────────────────────────────────────"
-
-if [[ "${NEEDS_REBOOT}" -eq 1 ]]; then
-  log "Rebooting in 10 seconds…"
-  sleep 10
-  reboot
-else
-  # Backlight deliberately left off — screen-sleep owns it and wakes the
-  # screen on the next touch. (Writing it on here would leave the panel lit
-  # all night while screen-sleep still holds its input grab.)
-  log "Update finished — kiosk returned to dashboard, screen off until touched."
-fi
+log "─── Update complete (${MODE}) ─────────────────────────────"
+# Backlight deliberately left off — screen-sleep owns it and wakes the
+# screen on the next touch. (Writing it on here would leave the panel lit
+# all night while screen-sleep still holds its input grab.)

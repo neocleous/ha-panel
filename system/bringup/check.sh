@@ -5,7 +5,7 @@
 #    sudo bash /opt/ha-panel/repo/system/bringup/check.sh
 #
 #  One line per check, PASS / FAIL / INFO. Covers the checks after the first
-#  boot in hardware/notes/pi-config.md, the software's own services and names,
+#  boot in hardware/notes/pi-config.md (the nightly update runs it too), the software's own services and names,
 #  and the readings the bench tests start from (5 V margin, GPIO20, USB hubs).
 #  Then, separately:
 #    python3 system/audio/check-graph.py      (as the panel user; plays a tone)
@@ -57,6 +57,9 @@ check "ha-panel-amp-level ran" systemctl is-active --quiet ha-panel-amp-level
 info "amplifier level: $(amixer -c "$(sed -n 's/^ *\([0-9]\+\) \[[^]]*\]: .*DigiAMP.*/\1/p' /proc/asound/cards | head -1)" sget Digital 2>/dev/null | grep -o '\[-\?[0-9.]*dB\]' | head -1) (want -4.00dB)"
 check "radar connected (sensor daemon journal)" bash -c 'journalctl -u sensor-daemon -b --no-pager | grep -q "LD2410C: connected"'
 info "radar firmware: $(journalctl -u sensor-daemon -b --no-pager | grep -o 'firmware [^ ]*' | tail -1)"
+
+check "kiosk compositor (labwc) running" pgrep -u "${PANEL_USER}" -x labwc
+check "browser (chromium) running" pgrep -u "${PANEL_USER}" -x chromium
 
 echo "── Audio graph"
 NODES="$(as_user pw-cli ls Node 2>/dev/null | grep -o 'node.name = "[^"]*"')"
