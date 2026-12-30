@@ -81,3 +81,41 @@ def test_features_without_hardware_are_offline_until_found(daemon):
 def test_the_backlight_belongs_to_the_screen_program(daemon):
     connect(daemon)
     assert not any("backlight" in topic for topic in daemon.mqtt_client.subscribed)
+
+
+@pytest.fixture
+def commands(daemon, monkeypatch, tmp_path):
+    ran = []
+    monkeypatch.setattr(daemon, "execute", ran.append)
+    monkeypatch.setattr(daemon, "UPDATE_MARKER", str(tmp_path / "updating"))
+    return ran
+
+
+def press(daemon, payload, retain=False):
+    daemon.on_message(daemon.mqtt_client, None, types.SimpleNamespace(
+        topic="home/panel-09/system/set", payload=payload.encode(), retain=retain))
+
+
+def test_the_buttons_restart_and_shut_down(daemon, commands):
+    connect(daemon)
+    assert "home/panel-09/system/set" in daemon.mqtt_client.subscribed
+    press(daemon, "restart")
+    press(daemon, "shutdown")
+    assert commands == [["systemctl", "reboot"], ["systemctl", "poweroff"]]
+
+
+def test_an_old_or_unknown_command_does_nothing(daemon, commands):
+    press(daemon, "restart", retain=True)   # kept by the broker: it would restart for ever
+    press(daemon, "format")
+    assert commands == []
+
+
+def test_no_restart_in_the_middle_of_an_update(daemon, commands):
+    marker = open(daemon.UPDATE_MARKER, "w")
+    marker.close()
+    press(daemon, "restart")
+    assert commands == []
+    old = daemon.time.time() - 3 * 3600     # an update that hangs does not lock the panel
+    daemon.os.utime(daemon.UPDATE_MARKER, (old, old))
+    press(daemon, "restart")
+    assert commands == [["systemctl", "reboot"]]

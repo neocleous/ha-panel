@@ -13,6 +13,8 @@ STUBS = {
     "systemctl": 'echo "systemctl $*" >> "$T/calls"',
     "pkill": "exit 0",
     "apt-get": 'echo "apt-get $*" >> "$T/calls"; [ ! -f "$T/apt-breaks" ]',
+    "dpkg": 'echo "dpkg $*" >> "$T/calls"',
+    "date": '[ "$1" = +%H ] && [ -f "$T/hour" ] && exec cat "$T/hour"; exec /usr/bin/date "$@"',
     "dpkg-query": 'cat "$T/kernel" 2>/dev/null',
     "rpi-eeprom-update": 'cat "$T/eeprom" 2>/dev/null',
     # run the rest of the command as we are (sudo -u USER -H git …)
@@ -21,7 +23,8 @@ STUBS = {
 # The release under test says which checks fail, and whether its installer works.
 CHECK = 'cat "$HA_PANEL_BASE/repo/fails" "$T/fails" 2>/dev/null | sed "s/^/FAIL  /"; echo "PASS  other"\n'
 INSTALL = ('echo "install $(cat "$HA_PANEL_BASE/repo/version")" >> "$T/calls"\n'
-           'if [ -f "$HA_PANEL_BASE/repo/install-breaks" ]; then exit 1; fi\n')
+           'if [ -f "$HA_PANEL_BASE/repo/install-breaks" ]; then exit 1; fi\n'
+           'if [ -f "$T/hiccup" ]; then rm "$T/hiccup"; exit 1; fi\n')
 
 
 def git(cwd, *args):
@@ -111,14 +114,16 @@ def test_good_release_is_installed_and_checked_after_a_reboot(panel):
     assert panel.result == f"OK ({new[:7]}, panel)"
 
 
-def test_bad_release_is_rolled_back_and_not_tried_again(panel):
+def test_bad_release_is_rolled_back_and_not_tried_a_third_time(panel):
     bad = panel.release("2", fails="voice active\n")
-    panel.run("--panel")
-    assert panel.reboot()          # the check fails: back to the first release
-    assert panel.head == panel.first
-    assert panel.reboot()          # and is checked there
-    assert panel.result == f"Rolled back to {panel.first[:7]}: voice active"
-    assert panel.calls.split("\n").count("install 1") == 1
+    for night in (1, 2):
+        panel.run("--panel")
+        assert panel.reboot()          # the check fails: back to the first release
+        assert panel.head == panel.first
+        assert panel.reboot()          # and is checked there
+        assert panel.result.startswith(f"Rolled back to {panel.first[:7]}: voice active")
+        assert ("tried again tomorrow" in panel.result) is (night == 1)
+    assert panel.calls.split("\n").count("install 1") == 2
 
     panel.run("--panel")
     assert not panel.reboot()
@@ -137,7 +142,67 @@ def test_failed_installer_rolls_back(panel):
     panel.run("--panel")
     assert panel.head == panel.first
     assert panel.reboot()
-    assert panel.result == f"Rolled back to {panel.first[:7]}: the installer"
+    assert panel.result == (f"Rolled back to {panel.first[:7]}: the installer "
+                            "(tried again tomorrow night)")
+
+
+def test_a_hiccup_does_not_cost_a_good_release(panel):
+    new = panel.release("2")
+    (panel.t / "hiccup").write_text("")     # say, GitHub or the package server away
+    panel.run("--panel")
+    assert panel.reboot()
+    assert panel.head == panel.first
+    panel.run("--panel")
+    assert panel.reboot()
+    assert panel.head == new
+    assert panel.result == f"OK ({new[:7]}, panel)"
+
+
+def test_two_releases_with_one_failure_each_are_both_tried_twice(panel):
+    panel.release("2", install_breaks="x")
+    panel.run("--panel")
+    panel.reboot()
+    panel.release("3", install_breaks="x")
+    panel.run("--panel")
+    panel.reboot()
+    assert "tried again tomorrow" in panel.result
+
+
+@pytest.mark.parametrize("night", ["--panel", "--system"])
+def test_an_interrupted_package_upgrade_is_repaired_first(panel, night):
+    panel.run(night)
+    calls = panel.calls.splitlines()
+    repair = calls.index("dpkg --force-confdef --force-confold --configure -a")
+    assert any("--fix-broken install" in c for c in calls[repair:])
+    later = [i for i, c in enumerate(calls) if c.startswith("install ") or "dist-upgrade" in c]
+    assert repair < min(later)
+
+
+def test_the_timer_updates_only_at_night(panel):
+    new = panel.release("2")
+    (panel.state / "last-system-upgrade").write_text("")
+    (panel.t / "hour").write_text("14")
+    panel.run("--timer")
+    assert panel.calls == ""
+    assert not panel.reboot()
+    (panel.t / "hour").write_text("02")
+    panel.run("--timer")
+    assert panel.calls != ""
+    assert panel.head in (new, panel.first)
+
+
+def test_the_update_leaves_the_backlight_to_the_screen_program():
+    # Written from here, the screen went dark while screen-sleep.py still
+    # thought it was lit, and touches went through to the dashboard unseen.
+    text = UPDATE.read_text()
+    assert "/sys/class/backlight" not in text
+
+
+def test_the_timer_does_not_catch_up_in_the_daytime():
+    system = UPDATE.parent
+    timer = (system / "panel-update.timer").read_text()
+    assert "Persistent=true" not in timer
+    assert "update.sh --timer" in (system / "panel-update.service").read_text()
 
 
 def test_a_check_that_failed_before_is_not_held_against_a_release(panel):

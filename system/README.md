@@ -46,17 +46,25 @@ A systemd timer fires at 2:00–2:05am (random stagger between panels). There ar
 - **Panel night** (Monday to Saturday): moves the repo to the tip of the `release` branch, re-runs the installer's steps, restarts, and checks the panel.
 - **System night** (Sunday, or when the last one is over 8 days old): upgrades the operating system and the firmware, and checks the panel. The panel software stays as it is.
 
-`system/bringup/check.sh` runs before and after. If a check that passed before fails after a new release, the panel goes back to the release it came from and skips the bad one until a newer one appears. A system upgrade can't be rolled back; it is only reported.
+`system/bringup/check.sh` runs before and after. If a check that passed before fails after a new release, or its installer fails, the panel goes back to the release it came from. It tries the release once more the next night, and skips it after a second failure until a newer one appears. Updates run only between 01:00 and 05:00; a panel that was off waits for the next night. A system upgrade can't be rolled back; it is only reported.
 
 Home Assistant shows the outcome as **Last update** and **Update problem** on the panel's device. The log is `/var/log/ha-panel-update.log`. To force one: `sudo bash /opt/ha-panel/repo/system/update.sh --panel` (or `--system`).
 
 ### Releasing
 
-Panels follow the branch `release`, and `main` until `release` exists. Merging to `main` does not reach a panel. To release what `main` holds:
+Panels with this software follow `release`, and `main` until `release` exists. So without that branch, merging to `main` reaches every panel at the next 02:00. The first wall panel's old software always follows `main`. To release what `main` holds:
 
 ```bash
 git push origin main:release
 ```
+
+### Wi-Fi
+
+After 3 minutes without Wi-Fi or a cable, the panel shows the list of networks. Choose one and enter its password; only the Wi-Fi changes. The dashboard returns by itself once the panel is connected, also when the old network comes back.
+
+### Restart and shut down
+
+Use the Restart and Shut down buttons on the panel's device in Home Assistant, not the plug. They do nothing while a nightly update runs. After Shut down, unplug the panel and plug it in again to start it.
 
 ## Troubleshooting
 

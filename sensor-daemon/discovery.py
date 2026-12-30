@@ -19,6 +19,10 @@ import json
 
 STATUS_SUFFIX = "status"          # <topic_root>/status: online / offline (retained)
 SCREEN = "screen"                 # <topic_root>/status/screen: system/screen-sleep.py
+DAEMON = "daemon"                 # entities the daemon answers for itself
+SYSTEM_SUFFIX = "system/set"      # <topic_root>/system/set takes the two commands below
+RESTART = "restart"
+SHUT_DOWN = "shutdown"
 SOURCES = ("environment", "light", "touch", "radar")  # hardware that can be missing
 ONLINE = "online"
 OFFLINE = "offline"
@@ -69,6 +73,16 @@ def _binary(name, suffix, state, device_class=None, on="on", off="off", diagnost
     return ("binary_sensor", suffix, cfg)
 
 
+def _button(name, suffix, topic, payload, device_class=None, icon=None):
+    cfg = {"name": name, "command_topic": topic, "payload_press": payload,
+           "entity_category": "config"}
+    if device_class:
+        cfg["device_class"] = device_class
+    if icon:
+        cfg["icon"] = icon
+    return ("button", suffix, cfg)
+
+
 def entities(root, features):
     """{source: [(component, object id suffix, config without device/ids), ...]}.
 
@@ -81,6 +95,9 @@ def entities(root, features):
             "state_topic": f"{root}/backlight/state",
             "payload_on": "on", "payload_off": "off",
         }),
+    ], DAEMON: [
+        _button("Restart", "restart", f"{root}/{SYSTEM_SUFFIX}", RESTART, device_class="restart"),
+        _button("Shut down", "shut_down", f"{root}/{SYSTEM_SUFFIX}", SHUT_DOWN, icon="mdi:power"),
     ]}
     if "environment" in features:
         out["environment"] = [

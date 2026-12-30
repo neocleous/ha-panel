@@ -63,7 +63,9 @@ log "Panel output detected: ${PANEL_OUTPUT}"
 wait_for_network() {
   log "Waiting for network connectivity…"
   for i in $(seq 1 30); do
-    if nmcli -t -f STATE general 2>/dev/null | grep -q "connected"; then
+    # Per device: "disconnected" contains "connected", and so does the loopback.
+    if grep -qE '^(wifi|ethernet):connected$' \
+        <<<"$(LC_ALL=C nmcli -t -f TYPE,STATE device 2>/dev/null || true)"; then
       log "Network connected."
       return 0
     fi
@@ -123,7 +125,7 @@ write_labwc_config() {
   local bl_path
   bl_path="$(backlight_path)"
   # Screen sleep timeout in seconds — override with SCREEN_SLEEP_SECS in config
-  local sleep_secs="${SCREEN_SLEEP_SECS:-10}"
+  local sleep_secs="${SCREEN_SLEEP_SECS:-120}"
   mkdir -p "${LABWC_CONFIG_DIR}"
 
   # rc.xml: suppress window decorations + bind touch input to the panel output.
@@ -172,26 +174,41 @@ wlr-randr --output "${PANEL_OUTPUT}" --transform ${rot} || true
 # --system-site-packages); falls back to system python = fixed brightness.
 # Requires: python3-evdev + user in 'input' group + video-group write on the
 # brightness node (udev rule, see system/install.sh).
+# In a loop: without it the screen would stay dark, or lit, until a restart.
 SS_PY="${VENV_PY}"
 [ -x "\${SS_PY}" ] || SS_PY="python3"
-\${SS_PY} "${REPO_DIR}/system/screen-sleep.py" \\
-  --timeout ${sleep_secs} \\
-  --backlight "${bl_path}" \\
-  --on 200 \\
-  --config "${SENSOR_CONFIG}" >> "${LOG_FILE}" 2>&1 &
+while true; do
+  \${SS_PY} "${REPO_DIR}/system/screen-sleep.py" \\
+    --timeout ${sleep_secs} \\
+    --backlight "${bl_path}" \\
+    --on 200 \\
+    --config "${SENSOR_CONFIG}" >> "${LOG_FILE}" 2>&1
+  sleep 5
+done &
 
 # On-screen keyboard
 squeekboard &
 
+# The Wi-Fi list, when the panel has had no network for three minutes (not
+# during the first set-up, which shows it anyway)
+if [ -f "${CONFIG_FILE:-}" ]; then
+  while true; do
+    python3 "${REPO_DIR}/provisioning-ui/wifi_watch.py" >> "${LOG_FILE}" 2>&1
+    sleep 5
+  done &
+fi
+
 # Chromium kiosk loop — restarts on crash, when screen-sleep.py kills it to
 # flip the theme, and when update.sh kills it to enter/leave the update
-# splash. Markers, both re-evaluated on every relaunch:
+# splash. Markers, all re-evaluated on every relaunch:
 #   /tmp/panel-dark        → add --force-dark-mode (dark theme via MQTT)
+#   /tmp/panel-wifi-setup  → show the Wi-Fi list (wifi_watch.py put it there)
 #   /run/ha-panel-updating → show the local update splash instead of HA
 while true; do
   DARK_FLAG=""
   [ -f /tmp/panel-dark ] && DARK_FLAG="--force-dark-mode"
   KIOSK_URL="${url}"
+  [ -f /tmp/panel-wifi-setup ] && KIOSK_URL="http://127.0.0.1:8080"
   [ -f /run/ha-panel-updating ] && KIOSK_URL="file://${REPO_DIR}/system/update-splash.html"
   chromium \\
     --app="\${KIOSK_URL}" \\

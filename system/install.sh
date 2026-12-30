@@ -224,12 +224,20 @@ APT_PACKAGES=(
 )
 
 # Reconcile installs what is missing and upgrades nothing: upgrades belong to
-# update.sh's weekly system night.
-APT_FLAGS=(-y -q)
-[[ ${RECONCILE} -eq 0 ]] || APT_FLAGS+=(--no-upgrade)
-apt-get update -qq
-DEBIAN_FRONTEND=noninteractive apt-get install "${APT_FLAGS[@]}" "${APT_PACKAGES[@]}"
-success "Packages installed"
+# update.sh's weekly system night. It also gets by with the package lists it
+# has: an unreachable package server must not look like a bad release.
+install_packages() {
+  local flags=(-y -q -o "DPkg::Lock::Timeout=300")
+  if [[ ${RECONCILE} -eq 1 ]]; then
+    flags+=(--no-upgrade)
+    apt-get update -qq || warn "Package lists not refreshed — using the ones on the panel"
+  else
+    apt-get update -qq
+  fi
+  DEBIAN_FRONTEND=noninteractive apt-get install "${flags[@]}" "${APT_PACKAGES[@]}"
+  success "Packages installed"
+}
+install_packages
 
 # ── Step 3: Boot configuration ────────────────────────────────────────────────
 
@@ -318,7 +326,7 @@ fi
 # The Pi 5 takes 5 V from the main board without USB PD: tell the firmware it
 # is a 5 A supply (EEPROM, once per Pi; applied at the next reboot).
 if grep -qa "Raspberry Pi 5" /proc/device-tree/model 2>/dev/null; then
-  if rpi-eeprom-config 2>/dev/null | grep -qx "PSU_MAX_CURRENT=5000"; then
+  if grep -qx "PSU_MAX_CURRENT=5000" <<<"$(rpi-eeprom-config 2>/dev/null || true)"; then
     info "EEPROM: PSU_MAX_CURRENT=5000 already set"
   else
     EEPROM_TMP="$(mktemp)"
@@ -352,9 +360,16 @@ else
   info "Venv already exists"
 fi
 
-"${VENV_DIR}/bin/pip" install --upgrade --quiet pip
-"${VENV_DIR}/bin/pip" install --quiet -r "${REPO_DIR}/sensor-daemon/requirements.txt"
-success "Python dependencies installed"
+# The nightly run leaves pip itself alone: that needs the network every time,
+# while requirements that are already met need none.
+install_python_packages() {
+  if [[ ${RECONCILE} -eq 0 ]]; then
+    "${VENV_DIR}/bin/pip" install --upgrade --quiet pip
+  fi
+  "${VENV_DIR}/bin/pip" install --quiet -r "${REPO_DIR}/sensor-daemon/requirements.txt"
+  success "Python dependencies installed"
+}
+install_python_packages
 
 # ── Step 7: Sensor config symlink (if canonical config already exists) ────────
 
@@ -385,7 +400,7 @@ systemctl daemon-reload
 systemctl enable sensor-daemon
 systemctl enable panel-update.timer
 systemctl enable ha-panel-verify.service
-systemctl start  panel-update.timer
+systemctl restart panel-update.timer   # restart: takes over a changed schedule
 
 success "Services installed and enabled"
 
@@ -600,6 +615,8 @@ echo -e "    1. Reboot the panel."
 echo -e "    2. The touchscreen will show the setup wizard."
 echo -e "    3. Enter your HA URL, MQTT details, and panel name."
 echo -e "    4. The panel will reboot and connect to Home Assistant."
+echo -e "    5. Home Assistant finds the voice device and asks for its key. This prints it:"
+echo -e "         sudo cat ${PANEL_BASE}/voice/encryption.key"
 echo
 echo -e "  ${DIM}SSH alternative: after reboot, run${RESET}"
 echo -e "    sudo ${REPO_DIR}/system/setup.sh"

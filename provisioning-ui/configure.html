@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=800, initial-scale=1.0">
+  <meta name="viewport" content="width=1280, initial-scale=1.0">
   <title>Panel Setup</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -28,7 +28,7 @@
     }
 
     html, body {
-      width: 800px; height: 1280px; overflow: hidden;
+      width: 1280px; height: 800px; overflow: hidden;
       background: var(--bg);
       color: var(--text);
       font-family: 'DM Sans', system-ui, sans-serif;
@@ -40,12 +40,15 @@
     #app {
       display: flex;
       flex-direction: column;
-      height: 1280px;
-      transition: transform 0.35s cubic-bezier(.4,0,.2,1);
+      height: 800px;
     }
-    #app.osk-open {
-      transform: translateY(-220px);
-    }
+    /* The keyboard takes the lower 334 px: the fields stay visible above it. */
+    #app.osk-open { height: 466px; }
+    #app.osk-open #nav,
+    #app.osk-open .step-icon,
+    #app.osk-open .step-sub,
+    #app.osk-open .field-hint { display: none; }
+    #app.osk-open .step-title { margin-bottom: 20px; }
 
     /* ── Header ──────────────────────────────────── */
     #header {
@@ -118,7 +121,7 @@
     }
     p.step-sub {
       font-size: 16px; color: var(--dim);
-      margin-bottom: 36px; line-height: 1.55;
+      margin-bottom: 28px; line-height: 1.55;
     }
 
     /* Fields */
@@ -226,7 +229,7 @@
     #osk {
       position: fixed;
       bottom: 0; left: 0; right: 0;
-      height: 330px;
+      height: 334px;
       background: #0a1320;
       border-top: 1px solid var(--border);
       padding: 8px 14px 12px;
@@ -842,6 +845,7 @@ function drawOSK() {
     buildSymRow(osk, ['1','2','3','4','5','6','7','8','9','0','⌫']);
     buildSymRow(osk, ['.','/',':','@','-','_','(',')',',','?']);
     buildSymRow(osk, ['ABC','!','#','$','&','*','+','=','~','http://']);
+    buildSymRow(osk, ['%','^','[',']','{','}','<','>','\\','|',';','\'','"','`']);
     buildSymRow(osk, ['⌃',                    ' ',              '.com', '↵']);
   } else {
     buildAlphaRow(osk, ['q','w','e','r','t','y','u','i','o','p','⌫']);
