@@ -1,0 +1,33 @@
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main, v5]
+
+permissions:
+  contents: read
+
+jobs:
+  python-and-shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"      # Raspberry Pi OS Trixie's
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - name: Shell scripts
+        run: git ls-files '*.sh' | xargs shellcheck -S error
+
+  panel-setup:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/panel-setup
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: tools/panel-setup/go.mod
+      - run: go vet ./... && go test ./...

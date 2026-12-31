@@ -303,7 +303,7 @@ MQTT_PORT=$(sq "${NEW_MQTT_PORT}")
 MQTT_USER=$(sq "${NEW_MQTT_USER}")
 MQTT_PASS=$(sq "${NEW_MQTT_PASS}")
 BACKLIGHT_PATH=$(sq "${BACKLIGHT_PATH}")
-ROTATION=90
+ROTATION=normal
 EOF
 
 chmod 600 "${CONFIG_FILE}"
@@ -337,14 +337,27 @@ MQTT_TOPIC_ROOT = f"home/{PANEL_ID}"
 I2C_BUS = 1
 
 # Polling intervals in seconds
-POLL_INTERVAL_TOUCH = 0.1       # AT42QT1070 - 100ms
-POLL_INTERVAL_PROXIMITY = 0.2   # VL53L0X - 200ms
+POLL_INTERVAL_TOUCH = 0.025     # AT42QT1070 - 25ms, so that a quick tap is not missed
 POLL_INTERVAL_LIGHT = 10        # VEML6030 - 10s
 POLL_INTERVAL_ENV = 30          # BME680 - 30s
+POLL_INTERVAL_HEALTH = 60       # the Pi's own health - 60s
 
-# Screen wake
-PROXIMITY_WAKE_THRESHOLD_MM = 120   # 12cm
-SCREEN_TIMEOUT = 60                 # seconds until screen off
+# Touch keys: the button number published for the chip's KEY0..KEY3.
+# (3, 2, 1, 0) keeps each key position on the HA action it had with the
+# first touch board. Check at bring-up by touching each key.
+TOUCH_KEY_MAP = (3, 2, 1, 0)
+
+# LD2410C radar on UART0
+RADAR_DEVICE = "/dev/ttyAMA0"
+
+# Screen wakes when the radar sees someone this close (cm)
+RADAR_WAKE_DISTANCE_CM = 150
+
+# Screen brightness follows the room's light between these two readings (lux).
+# Estimates for the light sensor in the top cap: set them from a day of the
+# panel's Light sensor in Home Assistant (evening reading, bright-day reading).
+LUX_DARK = 2.0
+LUX_BRIGHT = 300.0
 
 # Backlight
 BACKLIGHT_PATH = "$(py_esc "${BACKLIGHT_PATH}")"

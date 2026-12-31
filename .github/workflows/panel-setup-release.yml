@@ -1,13 +1,4 @@
-# ⚠ MOVE THIS FILE — it must live at .github/workflows/panel-setup-release.yml
-#
-# The GitHub API token used to push this commit lacks the 'workflow' scope,
-# so it cannot create files under .github/workflows/ directly. To activate:
-#   1. Open this file on github.com and click the pencil (Edit)
-#   2. In the filename box, change the path to:
-#        .github/workflows/panel-setup-release.yml
-#      (type ../../.github/workflows/panel-setup-release.yml to move up)
-#   3. Commit. Then delete nothing else — the rename IS the move.
-# After that, push a tag like setup-v1.0.0 (or run it from the Actions tab).
+# Push a tag like setup-v1.0.0, or run it from the Actions tab.
 
 name: Build Panel Setup
 on:

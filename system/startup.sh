@@ -63,7 +63,9 @@ log "Panel output detected: ${PANEL_OUTPUT}"
 wait_for_network() {
   log "Waiting for network connectivity…"
   for i in $(seq 1 30); do
-    if nmcli -t -f STATE general 2>/dev/null | grep -q "connected"; then
+    # Per device: "disconnected" contains "connected", and so does the loopback.
+    if grep -qE '^(wifi|ethernet):connected$' \
+        <<<"$(LC_ALL=C nmcli -t -f TYPE,STATE device 2>/dev/null || true)"; then
       log "Network connected."
       return 0
     fi
@@ -75,13 +77,34 @@ wait_for_network() {
 
 # ── Backlight ─────────────────────────────────────────────────────────────────
 
+# The backlight node's name follows the DSI connector's I²C bus (11-0045 on
+# the first panel). Use BACKLIGHT_PATH from the config if it exists, else the
+# first backlight sysfs has, else the old default.
+backlight_path() {
+  if [[ -n "${BACKLIGHT_PATH:-}" && -e "${BACKLIGHT_PATH}" ]]; then
+    echo "${BACKLIGHT_PATH}"; return 0
+  fi
+  local entry
+  for entry in /sys/class/backlight/*/brightness; do
+    if [[ -e "${entry}" ]]; then echo "${entry}"; return 0; fi
+  done
+  echo "/sys/class/backlight/11-0045/brightness"
+}
+
+# ROTATION as wlr-randr wants it: 0 -> normal; 90/180/270 and flipped forms
+# pass through; anything else falls back to normal.
+wlr_transform() {
+  case "${1}" in
+    0|normal|"") echo "normal" ;;
+    90|180|270|flipped|flipped-90|flipped-180|flipped-270) echo "${1}" ;;
+    *) echo "normal" ;;
+  esac
+}
+
 set_backlight() {
   local brightness="${1:-200}"
-  # Source config to get the correct backlight path
-  local bl_path="/sys/class/backlight/11-0045/brightness"
-  if [[ -n "${BACKLIGHT_PATH:-}" ]]; then
-    bl_path="${BACKLIGHT_PATH}"
-  fi
+  local bl_path
+  bl_path="$(backlight_path)"
   if [[ -f "${bl_path}" ]]; then
     echo "${brightness}" > "${bl_path}" 2>/dev/null || true
     log "Backlight set to ${brightness} via ${bl_path}"
@@ -92,14 +115,17 @@ set_backlight() {
 
 write_labwc_config() {
   local url="$1"
-  # ROTATION comes from /opt/ha-panel/config; 90 = portrait (default).
-  # If the image is upside down, change ROTATION=90 to ROTATION=270 in the
-  # config file — no code changes needed.
-  local rot="${ROTATION:-90}"
-  # Backlight path for screen sleep — from config, with known default
-  local bl_path="${BACKLIGHT_PATH:-/sys/class/backlight/11-0045/brightness}"
+  # ROTATION comes from /opt/ha-panel/config. The v5 panel is landscape, the
+  # LCD's native 1280 x 800: "normal" (default). If the rev F mounting shows
+  # the image upside down, set ROTATION=180 (and invert the touch, see
+  # hardware/notes/pi-config.md). wlr-randr takes normal/90/180/270.
+  local rot
+  rot="$(wlr_transform "${ROTATION:-normal}")"
+  # Backlight path for screen sleep — from config, else found in sysfs
+  local bl_path
+  bl_path="$(backlight_path)"
   # Screen sleep timeout in seconds — override with SCREEN_SLEEP_SECS in config
-  local sleep_secs="${SCREEN_SLEEP_SECS:-10}"
+  local sleep_secs="${SCREEN_SLEEP_SECS:-120}"
   mkdir -p "${LABWC_CONFIG_DIR}"
 
   # rc.xml: suppress window decorations + bind touch input to the panel output.
@@ -133,13 +159,14 @@ XML
   # autostart: rotation + screen sleep + squeekboard (OSK) + chromium loop
   # NOTE: binary is 'chromium' on Pi OS Trixie (not 'chromium-browser')
   cat > "${LABWC_CONFIG_DIR}/autostart" <<SH
-# Rotate display to portrait — touch follows via rc.xml mapToOutput binding
+# Display orientation (landscape = normal) — touch follows via the rc.xml
+# mapToOutput binding
 wlr-randr --output "${PANEL_OUTPUT}" --transform ${rot} || true
 
 # Screen sleep + auto-brightness + theme switch: backlight off after
 # ${sleep_secs}s of touch inactivity, wake on the next touch (the wake gesture
 # is held under an evdev grab and swallowed, so it never presses anything in
-# the UI). While awake, brightness follows ambient lux from the sensor daemon
+# the UI), or earlier when the radar sees someone at the panel. While awake, brightness follows ambient lux from the sensor daemon
 # over MQTT — tunables in ${SENSOR_CONFIG} (see screen-sleep.py header).
 # The daemon also watches the retained MQTT theme topics and toggles the
 # /tmp/panel-dark marker + restarts chromium on day/night changes.
@@ -147,26 +174,41 @@ wlr-randr --output "${PANEL_OUTPUT}" --transform ${rot} || true
 # --system-site-packages); falls back to system python = fixed brightness.
 # Requires: python3-evdev + user in 'input' group + video-group write on the
 # brightness node (udev rule, see system/install.sh).
+# In a loop: without it the screen would stay dark, or lit, until a restart.
 SS_PY="${VENV_PY}"
 [ -x "\${SS_PY}" ] || SS_PY="python3"
-\${SS_PY} "${REPO_DIR}/system/screen-sleep.py" \\
-  --timeout ${sleep_secs} \\
-  --backlight "${bl_path}" \\
-  --on 200 \\
-  --config "${SENSOR_CONFIG}" >> "${LOG_FILE}" 2>&1 &
+while true; do
+  \${SS_PY} "${REPO_DIR}/system/screen-sleep.py" \\
+    --timeout ${sleep_secs} \\
+    --backlight "${bl_path}" \\
+    --on 200 \\
+    --config "${SENSOR_CONFIG}" >> "${LOG_FILE}" 2>&1
+  sleep 5
+done &
 
 # On-screen keyboard
 squeekboard &
 
+# The Wi-Fi list, when the panel has had no network for three minutes (not
+# during the first set-up, which shows it anyway)
+if [ -f "${CONFIG_FILE:-}" ]; then
+  while true; do
+    python3 "${REPO_DIR}/provisioning-ui/wifi_watch.py" >> "${LOG_FILE}" 2>&1
+    sleep 5
+  done &
+fi
+
 # Chromium kiosk loop — restarts on crash, when screen-sleep.py kills it to
 # flip the theme, and when update.sh kills it to enter/leave the update
-# splash. Markers, both re-evaluated on every relaunch:
+# splash. Markers, all re-evaluated on every relaunch:
 #   /tmp/panel-dark        → add --force-dark-mode (dark theme via MQTT)
+#   /tmp/panel-wifi-setup  → show the Wi-Fi list (wifi_watch.py put it there)
 #   /run/ha-panel-updating → show the local update splash instead of HA
 while true; do
   DARK_FLAG=""
   [ -f /tmp/panel-dark ] && DARK_FLAG="--force-dark-mode"
   KIOSK_URL="${url}"
+  [ -f /tmp/panel-wifi-setup ] && KIOSK_URL="http://127.0.0.1:8080"
   [ -f /run/ha-panel-updating ] && KIOSK_URL="file://${REPO_DIR}/system/update-splash.html"
   chromium \\
     --app="\${KIOSK_URL}" \\

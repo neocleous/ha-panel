@@ -1,0 +1,3 @@
+# Everything the tests need: pip install -r requirements-dev.txt; python -m pytest
+-r sensor-daemon/requirements.txt
+pytest==9.1.1

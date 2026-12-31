@@ -217,12 +217,13 @@ func TestPart1TurnsOnTheDisplayOnce(t *testing.T) {
 	if !strings.HasSuffix(string(cfg), "dtoverlay=dwc2,dr_mode=host\n[all]\ndtoverlay=vc4-kms-dsi-waveshare-panel,8_0_inch\n") {
 		t.Errorf("config.txt: %q", cfg)
 	}
-	if strings.Count(string(cmd), "fbcon=rotate:3") != 1 || strings.Count(string(cmd), "\n") != 1 {
+	// landscape panel: no console rotation, cmdline.txt stays one line
+	if strings.Contains(string(cmd), "fbcon=rotate:") || strings.Count(string(cmd), "\n") != 1 {
 		t.Errorf("cmdline.txt: %q", cmd)
 	}
-	// install.sh's checks (grep for the overlay name and for fbcon=rotate:) find them
-	if !strings.Contains(string(cfg), "vc4-kms-dsi-waveshare-panel") || !strings.Contains(string(cmd), "fbcon=rotate:") {
-		t.Error("install.sh would add them a second time")
+	// the overlay once (install.sh's bootconfig.py moves it into its managed block)
+	if strings.Count(string(cfg), "vc4-kms-dsi-waveshare-panel") != 1 {
+		t.Errorf("config.txt overlay count: %q", cfg)
 	}
 }
 

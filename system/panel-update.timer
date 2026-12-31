@@ -4,7 +4,9 @@ Description=HA Panel Nightly Update Timer
 [Timer]
 OnCalendar=*-*-* 02:00:00
 RandomizedDelaySec=300
-Persistent=true
+# Not Persistent: a panel that was off at 02:00 would catch up as soon as it is
+# switched on, in the middle of the day.
+Persistent=false
 
 [Install]
 WantedBy=timers.target

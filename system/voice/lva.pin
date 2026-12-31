@@ -1,0 +1,12 @@
+# linux-voice-assistant, pinned (Daniel's decision 2026-11-28: a commit on its
+# main from 2026-11-28 or later, moving to the next tagged release when one
+# appears). Change it here, on a branch, after testing: the nightly update's
+# reconcile installs whatever this file names.
+#
+# 71719fe (2026-11-28 19:21 +0100) "Send audio settings when starting a voice
+# pipeline so Home Assistant does not mute the audio (#656)". Since v1.1.18 it
+# carries: the mute saved across restarts (#622), --enable-remote-unmute,
+# Wi-Fi/address-change recovery (#604), ESPHome API encryption (#488),
+# peripheral API v2 (#614), and the wake-word folder layout change (#591).
+REPO=https://github.com/OHF-Voice/linux-voice-assistant.git
+COMMIT=71719fe5e6fc6a16d9a609ce3b6b4ea62b7abb11

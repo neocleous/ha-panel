@@ -1,0 +1,13 @@
+[Unit]
+Description=HA Panel amplifier at the output ceiling (TAS5756M Digital volume)
+After=sound.target alsa-restore.service
+Wants=sound.target
+
+[Service]
+Type=oneshot
+# Via bash: files committed through the GitHub API carry no exec bit.
+ExecStart=/usr/bin/bash /opt/ha-panel/repo/system/audio/amp-level.sh -4.0
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=HA Panel USB watchdog (power-cycles a stalled ReSpeaker)
+After=ha-panel-voice.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/bash /opt/ha-panel/repo/system/voice/usb-watchdog.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

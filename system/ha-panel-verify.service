@@ -1,0 +1,13 @@
+[Unit]
+Description=HA Panel check after an update reboot
+After=network-online.target sensor-daemon.service
+Wants=network-online.target
+ConditionPathExists=/var/lib/ha-panel/update-verify
+
+[Service]
+# exec, not oneshot: a slow check must not hold up the boot
+Type=exec
+ExecStart=/usr/bin/bash /opt/ha-panel/repo/system/update.sh --verify
+
+[Install]
+WantedBy=multi-user.target
