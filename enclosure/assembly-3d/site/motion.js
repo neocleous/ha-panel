@@ -1,6 +1,16 @@
 // What moves where in a step: used by viewer.js and by ../motion.mjs, which checks that nothing passes through anything.
 // box(name) gives the THREE.Box3 of a body at home. An offset is [x, y, z] or [x, y, z, rx, ry, rz]: turned, in degrees, about pv
 // or, without pv, about the middle of the group's solid bodies.
+// A step is a row of pictures. Those that share a scene are one movement cut into pieces: timeline(s, r) is that movement up to and
+// with picture r; from[i] is the number of picture i's first move in it. A picture with its own base starts a new scene.
+function timeline(s, r) {
+  let a = r; while (a > 0 && !s.pics[a].base) a--;
+  const g = s.pics[a].base ? s.pics[a] : s, o = {t: s.t, base: g.base || [], ghost: g.ghost || [], also: g.also || [], move: [], from: {}, a};
+  for (let i = a; i <= r; i++) { o.from[i] = o.move.length; if (!s.pics[i].fold || i === r) o.move.push(...(s.pics[i].move || [])); }
+  return o;
+}
+const scenes = s => s.pics.map((p, i) => i === s.pics.length - 1 || s.pics[i + 1].base ? timeline(s, i) : null).filter(Boolean);
+const bare = n => n.split("@")[0];
 function motion(T, s, box) {
   const V = a => new T.Vector3(...a), rot = r => { const v = V(r).multiplyScalar(Math.PI / 180), t = v.length(); return new T.Quaternion().setFromAxisAngle(t ? v.divideScalar(t) : new T.Vector3(1, 0, 0), t); };
   const pivot = names => { const b = new T.Box3(); for (const n of names) if (!isLead(n)) b.union(box(n)); return b.isEmpty() ? new T.Vector3() : b.getCenter(new T.Vector3()); };
@@ -33,6 +43,11 @@ function motion(T, s, box) {
         return {S: roundRoute(T, pts, 8, 70).S, A: {c: P[0], d: pts[0].clone().sub(P[0]), q: new T.Quaternion()}, B: {c: P[z], d, q: k.q}, K: new T.Vector3()};
       }});
     }
+    else if (m.thread) {                                       // a lead pushed through a hole while the part at its end waits where move m.on left it
+      const it = items.find(i => i.mi === m.on), k = it.keys[it.keys.length - 1], n = m.n[0], P = WIRES[n].path.map(V), z = P.length - 1, w = p => p.clone().applyQuaternion(k.q).add(k.p), e2 = w(P[z].clone().add(V([0, -9, 2])));
+      const D = w(P[z]).sub(P[z]).y, S = m.thread.map(q => q === "on" ? P.slice(0, z - 1).map((p, i) => p.clone().add(V([0, .4 * D * (z - 2 - i) / (z - 2), 0]))) : q.map(V));
+      add({n: m.n, segs: S.length - 1, lead: (f, e) => { const pts = [...S[f].map((p, i) => p.clone().lerp(S[f + 1][i], e)), e2, w(P[z])]; return {S: roundRoute(T, pts, 6, 70).S, A: {c: P[0], d: pts[0].clone().sub(P[0]), q: new T.Quaternion()}, B: {c: P[z], d: w(P[z]).sub(P[z]), q: k.q}, K: new T.Vector3()}; }});
+    }
     else if (m.st) {                                          // a lead that bends from place to place
       const n = m.n[0], Q = m.st.map(q => leadState(T, n, q)), even = Q.some(q => q.sec && q.sec.length !== Q[0].sec.length); if (even) for (const q of Q) q.sec = evenSections(q.sec, 130);
       add({n: m.n, lead: Q.length < 2 ? null : (f, e) => mixState(T, Q[f], Q[f + 1], e), segs: Q.length - 1});
@@ -44,9 +59,13 @@ function motion(T, s, box) {
     });
     slot += len;
   });
+  // until: when a body goes on in a later move, or is taken away by one (off)
+  const until = (n, t) => Math.min(Infinity, ...items.filter(i => i.slot >= t - .001 && (i.n.some(x => bare(x) === bare(n)) && !i.fast || (i.m.off || []).includes(n))).map(i => i.slot));
+  for (const it of items) it.until = it.n.map(n => it.fast ? Infinity : until(n, it.slot + it.len));
+  for (const b of still) b.until = until(b.n, 0);
   return {still, items, slots: Math.max(1, slot)};
 }
-const isLead = n => /^(LEAD|USB_free|FOAM)/.test(n);
+const isLead = n => /^(LEAD|USB_free|FOAM|TAPE|SEAL|GASKET)/.test(n), isSoft = n => /^(TAPE|SEAL|MARK|GASKET|RESP_bridge)/.test(n);      // soft: drawn, but not a body that could be in the way
 const ease = r => r * r * (3 - 2 * r);
 // where in an item's keys time u (0 to 1) falls
 const span = (n, u) => { const f = Math.min(n - 1, Math.floor(u * n)); return [f, ease(u * n - f)]; };
@@ -68,9 +87,10 @@ function evenSections(Q, n) {
 // The cap's way: end first through the screen opening, stood up inside, pushed up through the top opening, levelled, lowered
 const CC = [-2.55, -28.75, 39.9];
 function capKeys(T) {
-  const b = Math.PI / 9, d = new T.Vector3(0, Math.sin(b), Math.cos(b)), x = new T.Vector3(1, 0, 0), Q = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(d, x, d.clone().cross(x)));
-  const C = new T.Vector3(...CC), on = s => new T.Vector3(-2.55, -26, 36).addScaledVector(d, s), I = new T.Quaternion(), turn = a => new T.Quaternion().setFromAxisAngle(x, a * Math.PI / 180).multiply(Q), S = on(-76), P = (y, z) => S.clone().add(new T.Vector3(0, y, z));
-  return [[P(163, -12), turn(-65)], [P(68, -12), turn(-65)], [P(-21, -14), turn(-30)], [P(-10, 2), turn(-15)], [S, Q], [on(98), Q], [C.clone().add(new T.Vector3(...up(62))), I], [C, I]].map(([p, q]) => ({q, at: p, p: p.clone().sub(C.clone().applyQuaternion(q))}));
+  const b = Math.PI / 9, d = new T.Vector3(0, Math.sin(b), Math.cos(b)), x = new T.Vector3(1, 0, 0), Q = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(d, x, d.clone().cross(x))); const Q1 = new T.Quaternion().setFromAxisAngle(d, 12 * Math.PI / 180).multiply(Q);       // turned 12 degrees, or its peg doesn't pass the top opening
+ 
+  const C = new T.Vector3(...CC), on = s => new T.Vector3(-4, -22.2, 36).addScaledVector(d, s), I = new T.Quaternion(), turn = a => new T.Quaternion().setFromAxisAngle(x, a * Math.PI / 180).multiply(Q), S = on(-76), P = (y, z) => S.clone().add(new T.Vector3(0, y, z));
+  return [[P(163, -12), turn(-65)], [P(68, -12), turn(-65)], [P(-21, -14), turn(-30)], [P(-16, 2.2), turn(-15)], [S, Q1], [on(98), Q1], [C.clone().add(new T.Vector3(...up(62))), I], [C, I]].map(([p, q]) => ({q, at: p, p: p.clone().sub(C.clone().applyQuaternion(q))}));
 }
 function capLead(T, s) {
   const K = capKeys(T), C = new T.Vector3(...CC), name = s > 0 ? "LEAD_MIC_L" : "LEAD_MIC_R", o = WIRES[name], n = 170, L = s > 0, D = p => new T.Vector3(p[0], p[2] + BENCH[1], -p[1] + BENCH[2]), v = a => new T.Vector3(...a);

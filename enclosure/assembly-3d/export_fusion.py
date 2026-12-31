@@ -8,9 +8,9 @@ import os
 import adsk.core
 import adsk.fusion
 
-OUT = os.path.expanduser("~/Documents/HA_panel_renders/guide_3d_v93")
+OUT = os.path.expanduser("~/Documents/HA_panel_renders/guide_3d_v94")
 NAMES = """HOUSING_F_front HOUSING_F_plate SLAB_frame HOUSING_F_door FLOOR_PLATE SPKBOX_R SPKBOX_L RESP_CARRIER HOUSING_F_cap
-CRADLE_5807 RADAR_HOLDER BME_HOOD GROMMET_usbc_F MIC_CLAMP_L MIC_CLAMP_R TOUCH_CLIP_L TOUCH_CLIP_R LCD_glass LCD_pcb_76x110
+CRADLE_5807 RADAR_HOLDER BME_HOOD GROMMET_usbc_F MIC_CLAMP_L MIC_CLAMP_R TOUCH_CLIP_L TOUCH_CLIP_R CABLE_CLIP LCD_glass LCD_pcb_76x110
 LCD_2x2_header_d15.4 LCD_DSI_conn_d9.3 LCD_pogo_header_d14.1 LCD_panelFPC_conn_d9.5 LCD_touchFPC_conn_d9.3 PI5_F PI5_F_cooler
 PD_5807_env USBA_plug_env RESP_pcb RESP_top_env RESP_mic_env RESP_usbc_plug_env MAIN_low MAIN_tall MAIN_conn
 MAIN_PS1 MAIN_pcb TOUCH_PCB TOUCH_components_env MIC_strip_L_env MIC_strip_R_env VEML_env

@@ -46,7 +46,7 @@
      "do": [
       "TS101 with the Ruthex insert tips: the inserts.",
       "TS101 with its normal tip: the leads.",
-      "Hot-melt gun: the holes where the speaker leads leave the boxes.",
+      "Poster putty: the holes where the speaker leads leave the boxes.",
       "Kapton tape, ordinary tape and masking tape."
      ],
      "pics": [],
@@ -74,7 +74,7 @@
       "The screws below. All of them can be used again in the ABS set.",
       "The inserts below, and one more M3 insert for the calibration plate. Inserts stay in the trial parts.",
       "Magnets: 10 of Ø8 × 2 and 10 of Ø8 × 1.",
-      "3 cable ties, 4 feet.",
+      "4 feet.",
       "Foam tape: 1 mm for the microphones, 2 mm and 0.5 mm for the BME680."
      ],
      "pics": [],
@@ -346,7 +346,7 @@
     {
      "id": "pr-base",
      "title": "Base plate",
-     "facts": "2 h 11, 32 g of PLA",
+     "facts": "2 h 14, 32 g of PLA",
      "ready": "",
      "do": [
       "Print file 01, the one whose name ends in _cal.",
@@ -379,7 +379,7 @@
     {
      "id": "pr-boxes",
      "title": "Speaker boxes and touch clips",
-     "facts": "3 h 04, 78 g of PLA",
+     "facts": "3 h 07, 79 g of PLA",
      "ready": "",
      "do": [
       "Print file 02, the one whose name ends in _cal.",
@@ -444,12 +444,12 @@
     },
     {
      "id": "pr-clamps",
-     "title": "Microphone clamps and radar holder",
-     "facts": "29 min, 5 g of PLA",
+     "title": "Microphone clamps, radar holder and cable clips",
+     "facts": "33 min, 5 g of PLA",
      "ready": "",
      "do": [
       "Print file 04, the one whose name ends in _cal.",
-      "Before you start it, compare the preview: support under the radar holder and a little under each clamp.",
+      "Before you start it, compare the preview: support under the radar holder and a little under each clamp. Two cable clips: one is a spare.",
       "Lift the radar holder's support out to the rear in one piece."
      ],
      "pics": [
@@ -750,7 +750,8 @@
      "do": [
       "Cradle onto its two posts: two M3 × 8.",
       "Inlet board down in front of the cradle, then back under its roof. Look at its two screw holes first: no component may lie under a head.",
-      "Two M2 × 6, the screwdriver straight down through the slots in the roof. Stop when the heads touch the board."
+      "Two M2 × 6, the screwdriver straight down through the slots in the roof. Stop when the heads touch the board.",
+      "20 V lead down past the board's edge and into the clip beside it, one wire at a time."
      ],
      "pics": [
       {
@@ -786,8 +787,9 @@
       "If not done yet, solder each lead to its driver.",
       "Driver in from the front on its own foam: lean it back, top edge with the tabs in first, then swing the bottom in. Lead out through the rear hole, about 35 of it left inside the box.",
       "Drive the four screws a little at a time, in turn, until each goes firm.",
-      "Seal the rear hole round the lead with hot-melt, from outside.",
-      "Push the contacts into the housing, the red-marked wire over the socket's square pad: Electronics page, Speaker leads through the boxes."
+      "Press poster putty into the rear hole round the lead, from outside. It must be airtight.",
+      "Push the contacts into the housing, the red-marked wire over the socket's square pad: Electronics page, Speaker leads through the boxes.",
+      "Lead up the back of the box and into the clip on its roof, one wire at a time."
      ],
      "pics": [
       {
@@ -816,7 +818,7 @@
       {
        "id": "in-drv-air",
        "t": "Cone pushed in and held: it does not creep further in, and springs back when let go",
-       "no": "The box leaks. Seal the rear hole again, then try once more."
+       "no": "The box leaks. Press the putty in again, then try once more."
       }
      ],
      "warn": [
@@ -881,11 +883,11 @@
      "id": "in-radar",
      "title": "Radar onto its holder",
      "facts": "",
-     "ready": "radar holder, radar with its lead, cable tie, 2 × M2 × 6",
+     "ready": "radar holder, radar with its lead, 2 × M2 × 6",
      "do": [
       "Radar board onto the holder's ledge, its antenna side toward the holder's three feet.",
       "Drive the two screws until the heads touch the board, and stop.",
-      "Tie the lead through the slot in the holder's top, with 10 of slack behind the radar."
+      "Lead into the clip on the holder's arm, one wire at a time, its end toward the middle."
      ],
      "pics": [
       {
@@ -1017,11 +1019,12 @@
     {
      "id": "pr-cap",
      "title": "Cap",
-     "facts": "53 min, 10 g of PLA",
+     "facts": "1 h 05, 11 g of PLA",
      "ready": "",
      "do": [
       "Print file 08, the one whose name ends in _cal.",
-      "Before you start it, compare the preview: no support, ears at the corners."
+      "Before you start it, compare the preview: support only under the peg, ears at the corners.",
+      "Take the support out from under the peg."
      ],
      "pics": [
       {
@@ -1846,7 +1849,8 @@
      "ready": "radar holder, 1 × M3 × 8",
      "do": [
       "Through the door opening, push the holder onto the back of the touch board.",
-      "One screw into the block on the left box: snug, not hard."
+      "One screw into the block on the left box: snug, not hard.",
+      "Touch lead into the clip in front of the screw, one wire at a time."
      ],
      "pics": [
       {
@@ -1878,7 +1882,7 @@
      "ready": "cap, 4 × M3 × 8",
      "do": [
       "Lay the display on its face in front of the unit. Take the tape off the cap and bring it on its leads, end first, through the screen opening.",
-      "Stand the cap on end, its lower end 20° toward the door and above the Pi. Push it up through the middle of the top opening.",
+      "Stand the cap on end, its lower end 20° toward the door and above the Pi. Push it up through the middle of the top opening, turned about 12° so that the peg passes.",
       "Turn it level and lower it onto its seat. Let the light sensor's lead hang into the shell.",
       "Four screws from inside, through the door opening. Stop when the heads touch. The two at the sides take short part turns."
      ],
@@ -1999,8 +2003,8 @@
      "ready": "",
      "do": [
       "Draw each spare loop out through the door opening, over the top of the main board.",
-      "Wind it in three turns, about 19 across, and tape it.",
-      "Push each coil back up behind the screen plate with the tweezers, one each side of the light sensor's lead."
+      "Wind it in three turns, about 19 across.",
+      "Light sensor's lead in front of the peg under the cap. Hang the left coil on the peg, then the right one."
      ],
      "pics": [
       {
@@ -2012,7 +2016,7 @@
      "checks": [
       {
        "id": "out-coil-stay",
-       "t": "Both coils stay up there",
+       "t": "Both coils stay on the peg",
        "no": "Write which one falls out."
       }
      ],
@@ -2102,14 +2106,14 @@
      "id": "out-main-plugs",
      "title": "Plugs onto the main board",
      "facts": "",
-     "ready": "cable tie",
+     "ready": "cable clip",
      "do": [
       "Charger unplugged. Match each plug's mark to the mark beside its socket.",
       "20 V first, on the middle of the three 2-way sockets.",
       "Then, seen from the back: right speaker on the 2-way socket at the left end, left speaker on the one at the right end.",
       "Then touch, radar, BME680, light sensor.",
       "Ribbon into the Pi's display connector nearest the Ethernet jack, contacts toward the jack. Close the latch with the tweezers.",
-      "Pi power cable last. Lay its spare in one upright loop behind its plug, and tie it."
+      "Pi power cable last. Lay its spare in one upright loop behind its plug, and push the cable clip on over both strands."
      ],
      "pics": [
       {
@@ -2169,7 +2173,7 @@
       {
        "id": "out-plug-cooler",
        "t": "The radar's lead stands clear of the Pi's cooler",
-       "no": "Move the tie on the radar holder to shorten the free part."
+       "no": "Draw it back through its clip to shorten the free part."
       }
      ],
      "warn": [
@@ -2193,12 +2197,10 @@
      "id": "out-usb-roll",
      "title": "Stow the USB cable",
      "facts": "",
-     "ready": "cable tie",
+     "ready": "",
      "do": [
-      "Thread a cable tie through the slot in the base plate behind the left box.",
       "Double the spare cable and roll it up flat round the left speaker's lead, so that the lead passes through the middle. About 17 wide and 25 high.",
-      "Stand the roll on edge behind the left box.",
-      "Close the tie loosely round the lowest strand."
+      "Stand the roll on edge behind the left box, inside the wall on the base plate."
      ],
      "pics": [
       {
@@ -2215,8 +2217,8 @@
      "checks": [
       {
        "id": "out-roll-slide",
-       "t": "The cable slides in the tie, without a kink",
-       "no": "Fit a new tie, looser."
+       "t": "The roll stands behind the wall, without a kink",
+       "no": "Roll it again, flatter."
       }
      ],
      "warn": [],
@@ -2391,8 +2393,8 @@
      "do": [
       "Go back through the steps. Charger unplugged, door off.",
       "Before you lift the shell: every plug off the main board, Pi power first, 20 V last; the four plugs and the ribbon off the Pi; USB-C out of the ReSpeaker.",
-      "Then radar holder out, the USB roll's tie cut, the two screws on top of the boxes out. Tape the touch board to the shell.",
-      "Speaker drivers: take the contacts out of the housing and peel off the hot-melt before you draw the lead back through the box.",
+      "Then radar holder out, the two screws on top of the boxes out. Tape the touch board to the shell.",
+      "Speaker drivers: take the contacts out of the housing and the putty out of the rear hole before you draw the lead back through the box.",
       "Look at the foam gaskets on the microphones.",
       "Copy the results again and paste them in the project chat."
      ],

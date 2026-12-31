@@ -25,7 +25,7 @@ MAX_DO, MAX_LINE = 8, 270
 BANNED = [r"\bArchitect\b", r"\b[DF]\d{3}\b", r"\bP\d[ab]\b", r"\b[JR]\d{1,2}\b", r"\btest \d", r"\bT\d{1,2}\b", r"(the|screen's) normal\b", r"\brev\b",
           r"\bstep \d", r"\blead \d", "—", "→", r"\bto be\b", r"\bplease\b", r"\bABS_"]
 PRINTED = ["base plate", "left speaker box", "right speaker box", "touch clips", "carrier", "inlet cradle", "BME680 hood", "microphone clamps",
-           "radar holder", "screen plate", "shell", "display frame", "cap", "grommet", "door"]
+           "radar holder", "cable clip", "screen plate", "shell", "display frame", "cap", "grommet", "door"]
 
 
 def has_pic(name):

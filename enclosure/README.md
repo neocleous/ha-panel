@@ -4,14 +4,16 @@ The panel's housing: rev F of the v5 "tapered" design. The display sits in a sla
 from the base to a flat, vented top, with the two speakers firing forward. Every printed part is black; the shell and the
 door are covered with cloth.
 
-**The model is in Autodesk Fusion, not in this repo:** document "HA Panel v5 - tapered", **version 93**.
+**The model is in Autodesk Fusion, not in this repo:** document "HA Panel v5 - tapered", **version 94**.
 
 **State (2026-12-31):**
 - Version 92 holds the fixes from the blind audit of version 91. It changed three printed parts: the shell and both
   speaker boxes.
 - Version 93 closes the slit above the grommet's sleeve ([`model-v92/`](model-v92/)).
-- **The print files are version 91's, the grommet's version 93's.** The shell and both boxes must be sliced again, with the
-  values read from the calibration plate.
+- Version 94 gives the leads printed clips, so that nothing is taped, tied or glued ([`model-v93/`](model-v93/)). It changed
+  the boxes, the radar's holder, the inlet cradle, the cap and the base plate, and added a loose cable clip.
+- **The print files:** version 94's for P1a, P1b, P2, P7 and P4a, 93's for the grommet, 91's for the rest. The shell must be
+  sliced again, and every project once more with the values read from the calibration plate.
 - No part of this enclosure has been printed yet.
 - Next: the PLA calibration plate, the PLA fit trial, then the black ABS set.
 
@@ -21,7 +23,7 @@ door are covered with cloth.
 | P1a | the base plate |
 | P1b | both speaker boxes and the two touch clips |
 | P2 | the ReSpeaker carrier, the cradle of the USB-C inlet board and the BME680 hood |
-| P7 | the two clamps of the microphone strips and the radar's holder |
+| P7 | the two clamps of the microphone strips, the radar's holder and two cable clips (one a spare) |
 | P3b | the screen plate |
 | P3a | the shell |
 | P5 | the display slab |
@@ -51,10 +53,10 @@ shell's first 8 mm).
 
 ## Where the files are
 - **The model:** Fusion only, on Autodesk's cloud. A Fusion archive, a STEP file and the print files go out as a GitHub
-  release once the shell and both boxes are sliced again.
+  release once the shell is sliced again.
 - **The print files** (Bambu Studio projects, `.3mf`) are kept on the Mac in
-  `~/Documents/HA_panel_renders/print_files_v91/`, the grommet's in `print_files_v93/`. The scripts that made them are in
-  [`print-files/v91/`](print-files/v91/).
+  `~/Documents/HA_panel_renders/`: `print_files_v94/`, `print_files_v93/` (the grommet) and `print_files_v91/`. The scripts are in
+  [`print-files/v91/`](print-files/v91/) and [`print-files/v94/`](print-files/v94/).
 - **The assembly steps:** [`assembly-page/`](assembly-page/), and shorter, in 3D, [`assembly-3d/`](assembly-3d/).
 - **The boards' assembly, the wiring and first power:** [`../hardware/guide/`](../hardware/guide/).
 

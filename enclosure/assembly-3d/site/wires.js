@@ -1,8 +1,9 @@
 // The leads and their plugs, drawn from a table: route, wires and plugs. Routes follow the leads of the enclosure model;
 // pins, colours and plugs follow hardware/guide (harness list, gpio-leads.md) and the main board's pads.
 const onBase = (x, f, u) => [x, f * C12 + u * S12, -f * S12 + u * C12];      // f along the base plate, u square to it
+const wd = (x, y, z) => { z -= 143.305; return [x - 2.55, y * C12 + z * S12, -y * S12 + z * C12]; };      // from the printing coordinates of the lead clips (../model-v93/clips.py)
 const INK = {red: 0xd3302a, black: 0x272b2f, blue: 0x1c63c4, yellow: 0xe0ad00, green: 0x1f8655, purple: 0x7442bf, white: 0xf4f4f1, orange: 0xe07000, grey: 0x8a9399,
-  xh: 0xf1ecdd, dupont: 0x33383d, usb: 0x3a3f45, metal: 0xb4bac0, film: 0xe6e8e2, gold: 0xe0b23c, tape: 0xd9a441};
+  xh: 0xf1ecdd, dupont: 0x33383d, usb: 0x3a3f45, metal: 0xb4bac0, film: 0xe6e8e2, gold: 0xe0b23c, tape: 0xd9a441, putty: 0x4f8fd0, foam: 0x55595f, mark: 0xe02020};
 const line = (n, a, d) => Array.from({length: n}, (_, i) => a.map((v, k) => v + d[k] * (i - (n - 1) / 2)));
 const flat = n => Array.from({length: n}, (_, i) => [i - (n - 1) / 2, 0]);
 const pin = n => { const c = (n - 1) >> 1; return onBase(-37.33 + 2.54 * c, n % 2 ? -6.71 : -4.17, -117); };      // top of the housing on Pi pin n
@@ -22,15 +23,11 @@ const micPads = s => line(5, [s > 0 ? 12.2 : -17.2, -18.9, 38.1], [0, 1.076, -.2
 // The emptied microphone footprints on the ReSpeaker's underside (Seeed's STEP file: U5 and U4). Pads by number; which row is up, and which footprint is L, the meter tells
 const FOOT_AT = s => [s > 0 ? 36.34 : -34.67, -22.2, -31], FOOT_PAD = {3: [.9, 1.15], 2: [0, 1.15], 1: [-.9, 1.15], 4: [.9, -1.15], 5: [0, -1.15], 6: [-.9, -1.15]};
 const respPads = s => [1, 4, 2, 5, 3].map(n => add(FOOT_AT(s), [FOOT_PAD[n][0], .45, FOOT_PAD[n][1]]));          // the strip's wires 1 to 5
-const micCoil = (s, cx) => {                   // three turns, 19 mm across, bound
-  const c = [cx, -19.7, 14.8], P = [];
-  for (let k = 0; k <= 96; k++) { const a = Math.PI * (.5 + 2 * k / 32 * 1) * 1, R = 8.6; P.push([c[0] - s * R * Math.cos(a), c[1] - 1.9 + 3.8 * k / 96, c[2] + R * Math.sin(a)]); }
-  return P;
-};
+const PEG = [0, -30.4, 156.9], PEG_R = [0, -36.6, 156.9];       // the coils' middles, hanging on the cap's peg
+const micCoil = (s, c) => Array.from({length: 97}, (_, k) => { const a = Math.PI * 6 * k / 96; return wd(c[0] + s * 8.6 * Math.cos(a), c[1] + 1.9 - 3.8 * k / 96, c[2] + 8.6 * Math.sin(a)); });      // three turns, 19 mm across
 const mic = (s, coil) => ({r: .42, side: [0, 1, 0], bend: 4, fan: [7, 8], w: MIC, lay: [[-1, .3], [0, .9], [1, .3], [.6, -.8], [-.6, -.8]], from: micPads(s), to: respPads(s),
-  path: s > 0 ? [mid(micPads(1)), [12.6, -18.9, 31], ...(coil ? micCoil(1, 18) : [[17, -18.6, 26]]), [28, -18.6, 11], [34.4, -20.6, 3], [36.6, -19.7, -12], mid(respPads(1))]
-    : [mid(micPads(-1)), [-17.6, -18.9, 31], ...(coil ? micCoil(-1, -23) : [[-21, -18.6, 26]]), [-26.8, -18.7, 11], [-31, -20.6, 3], [-31, -19.8, -9.5], [-31.5, -19.8, -19], [-34.3, -20, -25.5], mid(respPads(-1))],
-  ...(coil ? {bands: [[s > 0 ? 26.6 : -31.6, -19.7, 14.8, 2.6, 5.4, 4]]} : {})});
+  path: s > 0 ? [mid(micPads(1)), [12.6, -18.9, 31], ...(coil ? [wd(12, -28, 158), ...micCoil(1, PEG), wd(12, -32, 146)] : [[17, -18.6, 26]]), [28, -18.6, 11], [34.4, -20.6, 3], [36.6, -19.7, -12], mid(respPads(1))]
+    : [mid(micPads(-1)), [-17.6, -18.9, 31], ...(coil ? [wd(-12, -34, 158), ...micCoil(-1, PEG_R), wd(-12, -38, 146)] : [[-21, -18.6, 26]]), [-26.8, -18.7, 11], [-31, -20.6, 3], [-31, -19.8, -9.5], [-31.5, -19.8, -19], [-34.3, -20, -25.5], mid(respPads(-1))]});
 const J2 = [21.55, -33.4, -56.6], piCable = [onBase(5, -65.3, -132.3), onBase(18, -65.3, -132.3), onBase(27.4, -66.6, -126), onBase(28, -66.6, -112)];
 // Flat cables: the display ribbon (16 wide) and the ReSpeaker's USB cable (5.7 wide), folded as the steps say
 const RW = [0, 7.82, -1.66], UW = [0, 2.79, -.59], down3 = (d, x = 35.15) => [x, -58.2 - .208 * d, -35.5 - .978 * d];
@@ -43,17 +40,24 @@ const PI_USB = [[[46.9, -79.5, -112.3], UW], [[46.3, -80.1, -115.2], [0, -2.2, 3
 const USB_TOP = [[[44.45, -44.3, -20.2], [0, 0, 2.65]], [[44.3, -50, -20.2], [0, 0, 2.65]], [[43.2, -59.4, -20.2], [0, 3.27, 2.65]], [[42, -60.5, -25], UW], [[42, -70.4, -71.5], UW]];                                        // plug, fold 1, down
 const usbRoll = () => { const y = z => -77.9 + .2126 * (z + 100), P = [[42.6, -76.5], [44.5, -78.8], [47.5, -79.5], [55.5, -79.5], [60.5, -81], [63.5, -84.5], [64.4, -89], [64.4, -111]], arc = (cx, cz, r, a0, a1) => { for (let k = 0; k <= 8; k++) { const a = (a0 + (a1 - a0) * k / 8) * Math.PI / 180; P.push([cx + r * Math.cos(a), cz + r * Math.sin(a)]); } };
   arc(57.4, -111.4, 7, 0, -180); arc(53.45, -90, 3, 180, 0); arc(59.45, -108.4, 3, -180, 0); arc(55.5, -89.3, 7, 0, 180); return P.map(([x, z]) => [[x, y(z), z], UW]); };
-const lap = () => { const P = []; for (let k = 1; k <= 45; k++) { const a = Math.PI * 1.5 * 2 * k / 48; P.push([28 - 6 * k / 45, -72.6 - 14 * Math.cos(a), -76 + 14 * Math.sin(a)]); } return P; };
+const lap = () => { const P = []; for (let k = 1; k <= 45; k++) { const a = Math.PI * 1.5 * 2 * k / 48; P.push([28 - 7.6 * k / 45, -72.6 - 14 * Math.cos(a), -76 + 14 * Math.sin(a)]); } return P; };
+// Each lead's way through its clip, from the plug's side to the fixed end
+const FOLD4 = [[-.5, .5], [.5, .5], [-.5, -.5], [.5, -.5]];
+const C20 = [wd(14.4, -78, 21), wd(14.4, -73, 18.2), wd(14.4, -64, 18.2), wd(13, -60, 23), wd(8, -60.5, 28.5), wd(1, -62.5, 28.5)], CSL = [wd(59.65, -41, 80), wd(59.65, -44, 77.1), wd(59.65, -53.7, 77.1), wd(60.5, -53.7, 70), wd(62.25, -53.7, 40), wd(62.25, -55.6, 30)],
+  CSR = [wd(-61.65, -42, 86), wd(-61.65, -45, 83.1), wd(-61.65, -53.7, 83.1), wd(-62, -53.7, 76), wd(-62.05, -53.7, 40), wd(-62.05, -55.6, 30)],
+  CRA = [wd(10, -5, 48.5), wd(14, -3.45, 45.6), wd(19.5, -3.45, 45.6), wd(21, -7, 47.2), wd(23, -10, 47.5), wd(25.15, -9.5, 47)], CTO = [wd(33, -14, 60.5), wd(30.5, -8.5, 56), wd(29.85, -4.5, 54.6), wd(29.85, 1, 54.6), wd(26, 2.2, 55.5), wd(16, 1.6, 55.5), wd(12, 1.3, 52)];
 const adapter = [["box", onBase(-31, -65.3, -132.3), [19, 11, 8.4], "usb"], ["box", onBase(-36.2, -57.6, -132.3), [8.4, 4.5, 2.6], "metal"], ["usbc", onBase(-21, -65.3, -132.3), FWD, NX, [11.4, 6.3, 12.8]]];
 
+const gasket = (x, hole) => { const s = hole > x ? 1 : -1, a = x - s * 14, b = x + s * 14, y = -18.79, z = 40.4, b_ = (x0, x1, dy, w) => ["box", add([(x0 + x1) / 2, y, z], [0, dy * C12, -dy * S12]), [Math.abs(x1 - x0), w, 1], "foam"];        // foam with a 3 mm hole over the microphone
+  return {boxes: [b_(a + s * 9, hole - s * 1.5, 0, 6), b_(hole + s * 1.5, b, 0, 6), b_(hole - s * 1.5, hole + s * 1.5, 2.25, 1.5), b_(hole - s * 1.5, hole + s * 1.5, -2.25, 1.5)]}; };
 const WIRES = {
-  LEAD_PIGTAIL_20V: boardLead("J1", {at: [-.05, -52.45], zc: -52.9, row: X, w: MARKED, path: [[-.05, -53.5, -52.6], [-1, -60, -64], [-2.7, -82, -96], [-2.7, -88.4, -104.6]], to: line(2, [-2.7, -88.4, -104.6], [3.5, 0, 0])}),
-  LEAD_SPK_L: boardLead("J8", {at: [38.7, -52.45], zc: -52.9, row: X, w: MARKED, path: [[38.7, -54.5, -52.8], [42, -76, -80], [59.7, -85, -93], [59.7, -78, -99.4], [59.7, -68, -101]], bend: 14}),
-  LEAD_SPK_R: boardLead("J9", {at: [-39.05, -52.45], zc: -52.9, row: X, w: MARKED, path: [[-39.05, -54.5, -52.8], [-44, -74, -77], [-64.6, -83.5, -92], [-64.6, -77, -99], [-64.6, -68, -101]], bend: 14}),
-  LEAD_RADAR: boardLead("J5", {at: [-40.35, -41.3], row: Z, w: ["black/red", "black", "black/purple", "black/green"], r: .7, bend: 9, path: [[-40.35, -53.5, -41.8], [-32, -55.5, -51], [13, -34.5, -84], [17, -30, -92], [22.6, -28.3, -95], [22.6, -28.2, -98.5]], to: line(4, [22.6, -28.2, -98.5], [1.4, 0, 0])}),
-  LEAD_TOUCH: boardLead("J6", {at: [12.25, -49.64], row: Z, w: BUSM, r: .7, bend: 12, fan: [12, 12], path: [[12.25, -55.5, -52], [6, -28, -70], [9.4, -18.6, -84], [9.4, -17.9, -95.4]], to: line(4, [9.4, -17.9, -95.4], [3.5, 0, 0])}),
-  LEAD_BME680: boardLead("J10", {at: [-30.45, -41.56], row: NZ, dupont: true, w: ["red", "brown/black", "blue", "yellow"].map(c => c === "brown/black" ? "black" : c), r: .7, bend: 14, path: [[-30.45, -64, -41.8], [-52, -66.5, -45.4], [-66, -50, -46], [-74.4, -50.4, -49.5], [-74, -49.6, -40]], to: line(4, [-74, -49.6, -40], [0, 1.9, -.4])}),
-  LEAD_VEML: boardLead("J11", {at: [-.74, -40.45], row: X, dupont: true, w: BUS, r: .7, bend: 9, path: [[-.74, -61, -40], [-.8, -65.5, -30], [-.8, -65, -18], [-2.6, -44, 6], [-2.5, -34.3, 30], [-2.4, -32.6, 38]], to: line(4, [-2.4, -32.6, 38], [2, 0, 0])}),
+  LEAD_PIGTAIL_20V: boardLead("J1", {at: [-.05, -52.45], zc: -52.9, row: X, w: MARKED, bend: 5, path: [[-.05, -53.5, -52.6], wd(4, -58, 66), wd(11, -80, 40), ...C20, [-2.7, -88.4, -104.6]], to: line(2, [-2.7, -88.4, -104.6], [3.5, 0, 0])}),
+  LEAD_SPK_L: boardLead("J8", {at: [38.7, -52.45], zc: -52.9, row: X, w: MARKED, bend: 6, path: [[38.7, -54.5, -52.8], wd(44, -50, 82), wd(53, -43, 83), ...CSL, [59.7, -68, -101]]}),
+  LEAD_SPK_R: boardLead("J9", {at: [-39.05, -52.45], zc: -52.9, row: X, w: MARKED, bend: 6, path: [[-39.05, -54.5, -52.8], wd(-42, -50, 82), wd(-54, -43, 86), ...CSR, [-64.6, -68, -101]]}),
+  LEAD_RADAR: boardLead("J5", {at: [-40.35, -41.3], row: Z, w: ["black/red", "black", "black/purple", "black/green"], lay: FOLD4, r: .7, bend: 4, path: [[-40.35, -53.5, -41.8], wd(-30, -47, 84), wd(0, -24, 64), wd(7, -10, 54), ...CRA, [22.6, -28.2, -98.5]], to: line(4, [22.6, -28.2, -98.5], [1.4, 0, 0])}),
+  LEAD_TOUCH: boardLead("J6", {at: [12.25, -49.64], row: Z, w: BUSM, lay: FOLD4, r: .7, bend: 4, fan: [12, 6], path: [[12.25, -55.5, -52], wd(23, -45, 75), wd(33.5, -27, 67), ...CTO, [9.4, -17.9, -95.4]], to: line(4, [9.4, -17.9, -95.4], [3.5, 0, 0])}),
+  LEAD_BME680: boardLead("J10", {at: [-30.45, -41.56], row: NZ, dupont: true, w: ["red", "brown/black", "blue", "yellow"].map(c => c === "brown/black" ? "black" : c), r: .7, bend: 14, path: [[-30.45, -64, -41.8], [-52, -66.5, -43.5], [-64.5, -52, -44.8], [-74.4, -50.4, -49.5], [-74, -49.6, -40]], to: line(4, [-74, -49.6, -40], [0, 1.9, -.4])}),
+  LEAD_VEML: boardLead("J11", {at: [-.74, -40.45], row: X, dupont: true, w: BUS, r: .7, bend: 9, path: [[-.74, -61, -40], [-.8, -65.5, -30], [-.8, -65, -18], wd(.1, -52, 140), wd(.1, -46.5, 156), wd(.1, -45.5, 166), [-2.4, -32.6, 38]], to: line(4, [-2.4, -32.6, 38], [2, 0, 0])}),
   LEAD_GPIO_A1: {r: .65, bend: 6, fan: [8, 14], side: X, w: ["red", "blue", "yellow"], from: [pad(-25.35, -54.45), pad(-25.35, -51.91), pad(-22.81, -54.45)], to: [1, 3, 5].map(pin), plugs: [["dupont", onBase(-34.79, -6.71, -131), X, 3, DOWN, 1]], pi: 3, solder: true,
     path: [mid([pad(-25.35, -54.45), pad(-25.35, -51.91), pad(-22.81, -54.45)]), [-24.6, -26.2, -54], [-26, -26, -63], [-34, -26.6, -92], add(pin(3), up(4)), pin(3)]},
   LEAD_GPIO_A2: {r: .65, bend: 6, fan: [9, 15], side: X, w: ["green", "purple", "black", "black", "white", "grey"], lay: [[-1, .55], [0, .55], [1, .55], [-1, -.55], [0, -.55], [1, -.55]],
@@ -70,10 +74,20 @@ const WIRES = {
   RESP_bridge: {boxes: [1, -1].flatMap(s => [[[0, -2.25], [2.42, .3, .4]], [[.9, -1.75], [.62, .3, .7]], [[-.9, -1.75], [.62, .3, .7]]].map(([p, z]) => ["flat", add(FOOT_AT(s), [p[0], .17, p[1]]), z, "metal"]))},      // pads 4 and 6, clear of 5
   PI_ADAPTER: {boxes: adapter.slice(0, 2)},
   LEAD_PI_POWER: {cable: 1.9, bend: 9, path: [...piCable, ...lap(), [21.55, -57, -86], [21.55, -34, -90], add(J2, [0, 0, -24])], boxes: adapter.slice(2), plugs: [["usbc", add(J2, [0, 0, -.4]), X, Z]]},
-  LEAD_SPK_L_in: {r: .8, bend: 8, side: X, w: MARKED, path: [[59.7, -118, -118], [59.7, -98, -106], [59.7, -80, -101.5], [59.7, -66, -101], [61, -59, -98], [66, -49.2, -92.4]]},
-  LEAD_SPK_R_in: {r: .8, bend: 8, side: X, w: MARKED, path: [[-64.6, -118, -118], [-64.6, -98, -106], [-64.6, -80, -101.5], [-64.6, -66, -101], [-66, -59, -98], [-71, -49.2, -92.4]]},
+  LEAD_SPK_L_in: {r: .8, bend: 6, side: X, w: MARKED, from: line(2, [59.7, -140, -104], [-2.5, 0, 0]), fan: [13, 1], path: [[59.7, -140, -104], [59.7, -122, -102], [59.7, -100, -101], [59.7, -80, -100.5], [59.7, -64, -100], [61, -59, -98], [66, -49.2, -92.4]]},
+  LEAD_SPK_R_in: {r: .8, bend: 6, side: X, w: MARKED, from: line(2, [-64.6, -140, -104], [-2.5, 0, 0]), fan: [13, 1], path: [[-64.6, -140, -104], [-64.6, -122, -102], [-64.6, -100, -101], [-64.6, -80, -100.5], [-64.6, -64, -100], [-66, -59, -98], [-71, -49.2, -92.4]]},
   LEAD_DSI: {strip: [...DSI_HEAD, ...DSI_DROP, ...[[13.2, -70.6, -94], [12.6, -70.2, -92], [11.2, -70, -91.2], [9.9, -70.3, -92.3], [9.25, -71, -95.5], [9.25, -76, -119]].map(c => [c, RW])], t: .3, ink: "film", folds: [4, 5, 13]},
   LEAD_USB_RESP: {strip: [...USB_TOP, ...usbRoll(), ...PI_USB], t: 1.4, ink: "usb"},
+  // small things without a body in the enclosure model
+  SD_CARD: {boxes: [["box", onBase(-42.5, -30, -136.1), [15, 11, .9], "dupont"]]},
+  SPK_XH_L: {plugs: [["xh", [59.7, -149.8, -104.45], NX, 2, [0, -1, 0]]]}, SPK_XH_R: {plugs: [["xh", [-64.6, -149.8, -104.45], NX, 2, [0, -1, 0]]]},
+  SEAL_L: {boxes: [["ball", wd(62.25, -52.4, 30.2), [4.6, 1.9, 4.6], "putty"]]}, SEAL_R: {boxes: [["ball", wd(-62.05, -52.4, 30.2), [4.6, 1.9, 4.6], "putty"]]},
+  GASKET_L: gasket(20.95, 33), GASKET_R: gasket(-26.05, -38.2),
+  MARK_STRIPS: {boxes: [["flat", [20.95, -15.8, 38.2], [24, .3, 1], "mark"], ["flat", [-26.05, -15.8, 38.2], [24, .3, 1], "mark"]]},
+  MARK_DSI: {boxes: [["flat", [48.4, -9.35, -27.5], [.8, .15, 16], "mark"]]},
+  TAPE_5V: {boxes: [["flat", [10, -26, -12], [8, .3, 12], "tape"], ["flat", [-12.2, -29.3, -38], [16, .3, 8], "tape"]]},
+  TAPE_CAP: {boxes: [["flat", [-2.5, -33.5, 20], [16, .3, 60], "tape"]]},
+  CHARGER: {plugs: [["usbc", wd(0, -86.4, 22.5), X, FWD, [12.4, 7, 22]]], cable: 1.8, path: [wd(0, -112, 22.5), wd(0, -150, 22.5), wd(10, -190, 8)], bend: 20},
   RESP_usbc_plug_env: {mesh: "usb"}, USBA_plug_env: {mesh: "usb"},
 };
 
@@ -81,13 +95,15 @@ const WIRES = {
 // front: the display held HELD in front of the unit; slack: plugged, the spare not yet stowed
 const F = [0, HELD, 0], NEAR = {a: {d: [0, -24, 0]}}, LIE = [-78, 0, 0];
 const place = (n, at) => { WIRES[n].at = at; };
-place("LEAD_PIGTAIL_20V", {near: NEAR, back: {a: {p: [-2, -146, -116], r: AWAY}, mid: [[-2, -130, -110], [-2.5, -115, -91], [-2.7, -96, -89]]}});
-place("LEAD_SPK_L", {near: NEAR, back: {a: {p: [59.7, -140, -104], r: AWAY}, mid: [[59.7, -124, -102], [59.7, -102, -101], [59.7, -80, -100]]}});
-place("LEAD_SPK_R", {near: NEAR, back: {a: {p: [-64.6, -140, -104], r: AWAY}, mid: [[-64.6, -124, -102], [-64.6, -102, -101], [-64.6, -80, -100]]}});
-place("LEAD_RADAR", {near: NEAR, back: {a: {p: [16, -140, -84], r: AWAY}, mid: [[16, -122, -76], [17, -90, -72], [14, -48, -76], [14, -34.5, -85], [17, -30, -92], [22.6, -28.3, -95], [22.6, -28.8, -91.5]]}});
-place("LEAD_TOUCH", {near: NEAR, back: {a: {p: [2, -140, -76], r: AWAY}, mid: [[2, -122, -68], [4, -80, -62], [8, -40, -66], [9.4, -20, -80], [9.4, -18, -88]]}});
-place("LEAD_BME680", {near: NEAR, back: {a: {p: [-40, -140, -70], r: AWAY}, mid: [[-41, -122, -54], [-50, -88, -46], [-60, -64, -46.5], [-67, -54, -46], [-74.4, -51, -49.8]]}});
-place("LEAD_VEML", {near: NEAR, back: {a: {p: [-3, -140, -44], r: AWAY}, mid: [[-3, -122, -34], [-3, -85, -16], [-2.8, -52, 4], [-2.5, -35.5, 28]]}});
+const nearBy = (...head) => ({a: {d: [0, -24, 0]}, mid: head});
+const lifted = (P, n, d) => P.map((p, i) => i < n ? add(p, up(d)) : p);
+place("LEAD_PIGTAIL_20V", {over: {a: {p: wd(14.4, -140, 42), r: AWAY}, mid: [wd(14.4, -122, 42), wd(14.4, -92, 40), ...lifted(C20, 4, 12)]}, near: nearBy([-.05, -78, -56], wd(4, -84, 58), wd(12, -92, 34), ...C20), back: {a: {p: wd(14.4, -145, 24), r: AWAY}, mid: [wd(14.4, -125, 26), wd(14.4, -90, 27), ...C20]}, loose: {a: {p: [-2, -146, -116], r: AWAY}, mid: [[-2, -130, -110], [-2.5, -115, -91], [-2.7, -96, -89]]}});
+place("LEAD_SPK_L", {upright: {a: {p: wd(60, -64, 128), r: AWAY}, mid: [wd(60, -61, 110), wd(60, -58.5, 92), wd(61, -57.5, 70), wd(62.25, -57.5, 40), wd(62.25, -55.6, 30)]}, near: nearBy([38.7, -78.5, -52.8], wd(45, -66, 88), wd(55, -45, 87), ...CSL), back: {a: {p: wd(45.5, -84, 90), r: AWAY}, mid: [wd(46, -70, 90), wd(49.5, -55, 89), wd(57.5, -41, 86), ...CSL]}, straight: {a: {p: [59.7, -140, -104], r: AWAY}, mid: [[59.7, -124, -102], [59.7, -102, -101], [59.7, -80, -100]]}});
+place("LEAD_SPK_R", {upright: {a: {p: wd(-62, -64, 133), r: AWAY}, mid: [wd(-62, -61, 115), wd(-62, -58.5, 97), wd(-62, -57.5, 70), wd(-62.05, -57.5, 40), wd(-62.05, -55.6, 30)]}, near: nearBy([-39.05, -78.5, -52.8], wd(-45, -66, 90), wd(-56, -46, 91), ...CSR), back: {a: {p: wd(-42.5, -85, 94), r: AWAY}, mid: [wd(-43, -72, 94), wd(-49, -55, 93), wd(-59.5, -41, 90), ...CSR]}, straight: {a: {p: [-64.6, -140, -104], r: AWAY}, mid: [[-64.6, -124, -102], [-64.6, -102, -101], [-64.6, -80, -100]]}});
+place("LEAD_RADAR", {over: {a: {p: wd(4, -86, 84), r: AWAY}, mid: [wd(4, -72, 82), wd(4, -34, 74), wd(7, -14, 66), ...lifted(CRA, 4, 11)]}, near: nearBy([-40.35, -78, -42], wd(-26, -66, 80), wd(0, -30, 66), wd(7, -10, 54), ...CRA), back: {a: {p: wd(4, -86, 72), r: AWAY}, mid: [wd(4, -72, 70), wd(4, -34, 64), wd(7, -10, 54), ...CRA]}, loose: {a: {p: wd(12, -110, 70), r: AWAY}, mid: [wd(12, -94, 72), wd(13, -60, 72), wd(15, -30, 66), wd(20, -16, 58), wd(24, -12, 50)]}});
+place("LEAD_TOUCH", {over: {a: {p: wd(22, -72, 86), r: AWAY}, mid: [wd(24, -60, 84), wd(30, -28, 78), wd(30, -14, 72), wd(29.85, -8.5, 69), wd(29.85, -4.5, 66), wd(29, -1, 64), wd(26, 1, 60), wd(16, 1.6, 55.5), wd(12, 1.3, 52)]}, near: nearBy([12.25, -80, -52], wd(22, -66, 74), wd(33.5, -27, 67), ...CTO), back: {a: {p: wd(22, -68, 72), r: AWAY}, mid: [wd(24, -56, 70), wd(33.5, -27, 67), ...CTO]}, loose: {a: {p: [2, -140, -76], r: AWAY}, mid: [[2, -122, -68], [4, -80, -62], [8, -40, -66], [9.4, -20, -80], [9.4, -18, -88]]}});
+place("LEAD_BME680", {near: nearBy([-36, -84, -40], [-52, -72, -42], [-61, -62, -40.3], [-65, -56, -42.9], [-74.4, -50.8, -49.6]), back: {a: {p: [-34, -136, -44], r: AWAY}, mid: [[-36, -118, -30], [-49, -86, -27], [-59.5, -62.5, -41], [-66.5, -53.5, -44.5], [-74.4, -51, -49.8]]}});
+place("LEAD_VEML", {near: nearBy([-.8, -84, -32], [-.8, -74, -20], wd(.1, -56, 122), wd(.1, -50, 142), wd(.1, -46.5, 157), wd(.1, -45.5, 167)), back: {a: {p: [-3, -140, -44], r: AWAY}, mid: [[-3, -122, -34], wd(.1, -80, 108), wd(.1, -57, 117), wd(.1, -52, 141), wd(.1, -46.5, 158), wd(.1, -45.5, 167)]}});
 // Fed through the screen plate: in(h) is the lead while the display stands h in front of its seat (HELD to 0); the notches hold it at the plate
 const RUN = {}, part = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, lerp = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
 const fed = (n, x, e, head) => {
@@ -101,9 +117,9 @@ fed("LEAD_GPIO_A1", -25, -31); fed("LEAD_GPIO_A2", -18.5, -17.5); fed("LEAD_GPIO
 RUN.LEAD_MIC_L = h => ({b: {d: [0, h, 0]}, mid: [[12.6, -18.9, 31], [20, -20, 18], [30, -18, 6.6], [31.5, Math.min(0, Math.max(-18, h - 20.6)), 6], [34.4, h - 20.6, 3], [36.6, h - 19.7, -12]]});
 RUN.LEAD_MIC_R = h => ({b: {d: [0, h, 0]}, mid: [[-17.6, -18.9, 31], [-23, -20, 16], [-29.5, -16, 4.2], [-29.6, Math.min(0, Math.max(-17, h - 20.6)), 4.2], [-31, h - 20.6, 3], [-31, h - 19.8, -9.5], [-31.5, h - 19.8, -19], [-34.3, h - 20, -25.5]]});
 for (const [n, s] of [["LEAD_MIC_L", 1], ["LEAD_MIC_R", -1]]) place(n, {front: RUN[n](HELD), side: {a: {d: [0, 0, 30]}}, tosolder: {a: {d: [0, 0, 30]}, b: {d: [s > 0 ? 0 : 5, 0, 18]}}, free: {a: {d: [0, 0, 16]}, b: {d: [s > 0 ? 0 : 5, 0, 4]}}});
-for (const [n, s, c, x] of [["LEAD_MIC_L_coil", 1, 18, 30], ["LEAD_MIC_R_coil", -1, -23, -28]]) {       // the coil drawn out over the main board's top edge, and on its way back up
-  const p = WIRES[n].path, m = p.length, end = [p[1]], tail = p.slice(s > 0 ? m - 3 : m - 5, m - 1), at_ = (k, a, b) => ({k, mid: [...end, ...a, ...micCoil(s, c).map(q => add(q, k)), ...b, ...tail]});
-  place(n, {out: at_([0, -33, -18], [[c - s * 2, -24, 14], [c - s * 2, -36, 9]], [[c + s * 10, -48, 4], [x, -40, 8], [x + s * 2, -25, 8]]), over: at_([0, -26, -5], [[c - s * 2, -28, 17]], [[x, -40, 9], [x + s * 2, -25, 8]]), behind: at_([0, -14, 1], [[c - s * 2, -23, 20]], [[x, -27, 10]])});
+for (const [n, s, c] of [["LEAD_MIC_L_coil", 1, PEG], ["LEAD_MIC_R_coil", -1, PEG_R]]) {       // wound out over the main board, lifted over the peg's lip, hung on it
+  const p = WIRES[n].path, m = p.length, tail = p.slice(s > 0 ? m - 4 : m - 6, m - 1), at_ = (c, a, b) => ({mid: [p[1], ...a, ...micCoil(s, c), ...b, ...tail]});
+  place(n, {out: at_([s * 12, -58, 119], [wd(s * 15, -34, 168), wd(s * 22, -40, 145)], [wd(s * 25, -51, 126), wd(s * 27, -34, 140)]), under: at_([s * 3, -49.5, 142], [wd(s * 14, -36, 164)], [wd(s * 20, -52, 144), wd(s * 25, -32, 149)]), over: at_([0, -48.6, 159.6], [wd(s * 14, -34, 168)], [wd(s * 16, -48, 148), wd(s * 24, -30, 149)]), on: at_([0, c[1], 159.9], [wd(s * 12, c[1] + 1, 163)], [wd(s * 13, c[1], 148)])});
 }
 place("LEAD_PI_POWER", {swing: {b: {p: [23, -158, -78], r: [70, 0, 0]}, mid: [...piCable.slice(1), [28, -108, -93], [26, -134, -88]]}, back: {b: {p: [22, -146, -112], r: [90, 0, 0]}, mid: [...piCable.slice(1, 3), [27, -98, -116], [23, -122, -110]]}, near: {b: {d: [0, -3, -15]}, mid: [...piCable.slice(1), [28, -100, -92], [28, -122, -76], [25, -116, -62], [22, -84, -74], [21.55, -44, -98]]}, slack: {mid: [...piCable.slice(1), [28, -100, -92], [28, -122, -76], [25, -116, -62], [22, -84, -74], [21.55, -42, -90]]}});
 const upTo = i => Array.from({length: i}, (_, k) => k), DSI_IN = [...DSI_HEAD, ...DSI_DROP];
@@ -116,7 +132,7 @@ const dsiThread = t => {
   return {sec: [...push(DSI_HEAD, HELD), [[35.4, 4 + 3 * k, -41], [0, 7.4, -3]], [[34.6, 6 + 3 * k, -46], [3.5, 5, -4.5]], [[33.4, 5 + 5 * k, -51 - 3 * k], [7, .5, -3]], ...U, [[31, -1.5, -53 - d * .5], RX], [[31, -4, -49], RX], ...P.map(p => [p, RX])]};
 };
 const DSI_UP = [...DSI_IN, ...[[13.2, -70.6, -94], [13.2, -69.8, -90], [13.2, -68.8, -85.5], [13.2, -67.8, -81], [13.2, -66.8, -76], [13.2, -65, -68]].map(c => [c, RW])], DSI_HALF = [...push(DSI_HEAD, 42), [[35, -18, -43], [0, 7.4, -3]], [[34.4, -23, -47.5], [3.5, 5, -4.5]], ...DSI_BACK.slice(2).map(p => [add(p, [0, -10, 0]), RX])];
-place("LEAD_DSI", {up: {sec: DSI_UP}, side: {sec: [...DSI_HEAD.slice(0, 6), ...swing([...DSI_HEAD.slice(6), ...upTo(14).map(k => [down3(8 + 9.2 * k), RW])], 1.3, 47, -30)]}, loop: dsiThread(0), front: dsiThread(1), half: {sec: DSI_HALF}});
+place("LEAD_DSI", {flat: {sec: [41.2, 45.4, 47.6, 60, 80, 110, 150, 200].map(x => [[x, -9.1, -27.5], [0, 0, 8]])}, up: {sec: DSI_UP}, side: {sec: [...DSI_HEAD.slice(0, 6), ...swing([...DSI_HEAD.slice(6), ...upTo(14).map(k => [down3(8 + 9.2 * k), RW])], 1.3, 47, -30)]}, loop: dsiThread(0), front: dsiThread(1), half: {sec: DSI_HALF}});
 WIRES.LEAD_DSI.at.held = {sec: push(WIRES.LEAD_DSI.at.side.sec, HELD)}; // the display on its face: the ribbon curled up, clear of the unit
 { const S = WIRES.LEAD_DSI.at.side.sec.slice(0, 16), [[x, y, z], h] = S[15], C = []; for (let i = 1; i <= 8; i++) { const a = Math.PI * i / 8; C.push([[x, y - 14 + 14 * Math.cos(a), z - 14 * Math.sin(a)], h]); } for (let i = 1; i <= 6; i++) C.push([[x, y - 28, z + 9 * i], h]); WIRES.LEAD_DSI.at.curl = {sec: [...S, ...C]}; }
 RUN.LEAD_DSI = x => x <= 1 ? dsiThread(x) : x < 1.3 ? {mix: ["front", "half"], t: (x - 1) / .3} : {mix: ["half", "up"], t: (x - 1.3) / .7};      // 1 to 2: the display going home
@@ -128,7 +144,7 @@ RUN.LEAD_USB_RESP = h => {
   return {sec: [[[44.45, y, -20.2], [0, 0, 2.65]], [[44.3, y - 6, -20.2], [0, 0, 2.65]], [[43.2, y - 15, -20.2], [0, 3.27, 2.65]], m([[42.4, y - 17, -25], [1, 2.4, -.5]], [[42, y - 16.2, -25], UW]), m([[41, y - 24, -31], [2.4, 1, 0]], [[40.6, y - 22, -52], UW]), m([[40.5, y - 34, -36], FX], [[40.6, y - 26.1, -71.5], [1, 2.3, -.4]]), m([[40, Math.min(-40, y - 50), -44], FX], [[40.6, -78, -79], FX]), m([[41, -88, -62], FX], [[41.4, -94, -85], FX]), ...LOOP, ...PI_USB]};
 };
 place("LEAD_USB_RESP", {back: {sec: [[[30, -160, -118], FX], [[31, -130, -100], FX], [[34, -105, -76], FX], [[40, -88, -60], [2.4, 1.4, 0]], [[44.5, -76, -54.5], [1, 2.6, -.4]], [[46.7, -69.5, -60], UW], [[46.9, -72, -72], UW], [[46.9, -78.6, -102], UW], ...PI_USB]},
-  turn: usbAt([-20, -75, -24], [[28, -160, -66], [40, -148, -80]]), inside: usbAt([-14, -20, -20], [[32, -108, -62], [41, -114, -78]]), through: usbAt([8, 20, 0], [[44, -72, -46], [42, -96, -64]]), front: RUN.LEAD_USB_RESP(HELD), slack: RUN.LEAD_USB_RESP(0)});
+  turn: usbAt([-20, -75, -24], [[28, -160, -66], [40, -148, -80]]), inside: usbAt([-14, -20, -20], [[32, -108, -62], [41, -114, -78]]), through: usbAt([8, 20, 0], [[44, -72, -46], [42, -96, -64]]), front: RUN.LEAD_USB_RESP(HELD), slack: RUN.LEAD_USB_RESP(0), above: {sec: [...USB_TOP, ...usbRoll().map(([p, h]) => [add(p, add(add(up(27), fwd(-1)), [-5.5, 0, 0])), h]), [[46.9, -92, -86], UW], [[46.9, -82, -98], UW], PI_USB[0], ...PI_USB.slice(1)]}});
 const FRONT12 = WIRES.LEAD_USB_RESP.at.front.sec; WIRES.LEAD_USB_RESP.at.beside = {sec: FRONT12.map(([p, h], i) => [add(p, [[8, 8, 8, 6, 3, 1][i] || 0, 0, 0]), h])};
 
 // A lead in one of its places. An end: d how far it is from home, or p where it is; r how it is turned (degrees, about its own end).
@@ -216,6 +232,7 @@ function wireGeometry(T, o, st) {
   for (const [x, y, z, a, b, c] of o.bands || []) { const g = new T.BoxGeometry(a, b, c); g.translate(x, y, z); solid(g, o.bandInk || "tape"); }
   for (const [k, at, s, c, z] of o.boxes || []) {
     if (k === "usbc") { usbc(at, s, c, z); continue; }
+    if (k === "ball") { const g = new T.SphereGeometry(1, 20, 14); g.scale(...s); g.translate(...at); put(g, c); continue; }
     const g = new T.BoxGeometry(...s); if (k !== "flat") g.rotateX(-Math.PI / 15); g.translate(...(k === "base" ? onBase(...at) : at)); solid(g, c);
   }
   // Flat cable: sections [middle, half width]; a crease is a section along the fold
@@ -227,7 +244,7 @@ function wireGeometry(T, o, st) {
     for (let i = 0; i < Q.length - 1; i++) { const a = C4[i], b = C4[i + 1]; for (let k = 0; k < 4; k++) { const l = (k + 1) % 4; tri(a[k], a[l], b[l]); tri(a[k], b[l], b[k]); } for (const k of [0, 1]) E.push(a[k].x, a[k].y, a[k].z, b[k].x, b[k].y, b[k].z); }
     const z = C4[0], y = C4[C4.length - 1]; tri(z[0], z[2], z[1]); tri(z[0], z[3], z[2]); tri(y[0], y[1], y[2]); tri(y[0], y[2], y[3]);
     for (const c of [z, y]) E.push(c[0].x, c[0].y, c[0].z, c[1].x, c[1].y, c[1].z);
-    for (const i of o.folds || []) { const c = C4[i]; for (const k of [0, 2]) E.push(c[k].x, c[k].y, c[k].z, c[k + 1].x, c[k + 1].y, c[k + 1].z); }
+    for (const i of o.folds || []) { const c = C4[i]; if (!c) continue; for (const k of [0, 2]) E.push(c[k].x, c[k].y, c[k].z, c[k + 1].x, c[k + 1].y, c[k + 1].z); }
   }
   function usbc(at, x, z, m = [11.4, 6.3, 19]) {           // m: the plug body's width, height and length
     put(place(rbox(8.3, 2.5, 0, 6.5, 1.2), at, x, z), "metal"); solid(place(rbox(m[0], m[1], -m[2], 0, 1.6), at, x, z), "usb"); solid(place(rbox(5.4, 5, -24, -m[2], 2.3), at, x, z), "usb");

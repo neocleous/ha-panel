@@ -6,6 +6,7 @@
 
 At every sampled moment each moving body is measured against everything that is there: how deep one lies in the other.
 Leads may push each other aside, and the envelopes are coarse, so between two leads and between a lead and an envelope the limit is 1.3 and 0.6.
+A lead at the lip of its own clip: 1.3 (LIP).
 A hit is a depth more than LIMIT over the depth when seated (threads, inserts and sockets overlap when seated).
 Bodies named _env are the enclosure model's envelopes of bought parts, so the depth there is on the safe side.
 """
@@ -13,7 +14,7 @@ import json, sys
 import numpy as np, trimesh, open3d as o3d
 LIMIT = .3; SOFT = 1.3
 OWN = {'LEAD_USB_RESP':'RESP_usbc_plug_env'}       # a lead and the plug that is a body of its own
-PRINTED=('HOUSING','SLAB','FLOOR','SPKBOX','RESP_CARRIER','CRADLE','RADAR_HOLDER','BME_HOOD','GROMMET','MIC_CLAMP','TOUCH_CLIP')
+PRINTED=('HOUSING','SLAB','FLOOR','SPKBOX','RESP_CARRIER','CRADLE','RADAR_HOLDER','BME_HOOD','GROMMET','MIC_CLAMP','TOUCH_CLIP','CABLE_CLIP')
 RAYS=np.array([[.3723,.4729,.8032],[-.5311,.6177,.2913],[.7019,-.3391,-.5517],[-.2207,-.7713,.4591],[.1127,.0931,-.9713]]);RAYS/=np.linalg.norm(RAYS,axis=1)[:,None]
 class Body:
     def __init__(s,d,n,step=1.0):
@@ -77,18 +78,22 @@ def body(n):
 def T(m):
     m=np.array(m).reshape(3,4);return m[:,:3],m[:,3]
 PLUG={'LCD_board LEAD_LCD_5V','PI_ADAPTER LEAD_PI_POWER'}      # plugged in
+LIP={'LEAD_PIGTAIL_20V':'CRADLE_5807','LEAD_SPK_L':'SPKBOX_L','LEAD_SPK_R':'SPKBOX_R','LEAD_RADAR':'RADAR_HOLDER','LEAD_TOUCH':'RADAR_HOLDER'}   # a lead goes past its clip's lip one wire at a time, but is moved here as one
 ONE=(np.eye(3),np.zeros(3))
 lead=lambda n:n.startswith('LEAD')
 def limit(a,b):
     if lead(b):a,b=b,a
     if lead(a) and OWN.get(a.split('@')[0])==b:return 99
+    if lead(a) and LIP.get(a.split('@')[0].split('~')[0])==b:return SOFT
+    if a.startswith('LEAD_BME680') and b in ('BME_HOOD','SPKBOX_R'):return .6      # four loose wires, drawn as one bundle, in the gap between the two
     return SOFT if lead(a) and lead(b) else .6 if lead(a) and b.endswith('_env') else LIMIT
 def at(it,j,u):                       # body j of an item at its time u: (name, pose)
     i=int(np.abs(np.array(it['us'])-u).argmin())
     return (it['shapes'][i] if it['shapes'] else it['n'][j]),T(it['ms'][i])
 hits=0;seated=[]
-for si,s in enumerate(STEPS,1):
-    if s is None or only and si not in only:continue
+for s in STEPS:
+    si=s['no']
+    if only and int(si[:-1]) not in only:continue
     res={}
     L=[b for b in s['still'] if '@' in b['n']]                        # leads lying ready must lie clear, too
     for a,b in enumerate(L):
@@ -97,16 +102,19 @@ for si,s in enumerate(STEPS,1):
             d,w=clash(body(b['n']),T(b['m']),body(o['n']),T(o['m']))
             if d>1.6 and not (o['n']+' '+b['n'].split('@')[0]) in PLUG:res[b['n'],o['n']]=(d,1,w,0)
     for a,it in enumerate(s['items']):
-        others=[(b['n'],lambda u,b=b:(b['n'],T(b['m']))) for b in s['still']]
+        end_=it['slot'];bare=lambda n:n.split('@')[0]
+        others=[(b['n'],lambda u,b=b:(b['n'],T(b['m']))) for b in s['still'] if b['until']>end_]
         for b,o in enumerate(s['items']):
             if b==a or it['fast'] and o['fast'] or o['n']==it['n']:continue
             for j,n in enumerate(o['n']):
+                if o['until'][j]<=it['slot']:continue              # it went on in a later move
                 if o['slot']+o['len']<=it['slot']:others.append((n,lambda u,o=o,j=j:at(o,j,1)))
                 elif o['slot']==it['slot']:
                     if b>a:others.append((n,lambda u,o=o,j=j:at(o,j,u)))
                 elif o['show']:others.append((n,lambda u,o=o,j=j:at(o,j,0)))
         for j,n in enumerate(it['n']):
             for on,f in others:
+                if bare(on)==bare(n) and not it['fast']:continue
                 end=None;best=(0,0,None)
                 for u in it['us'][::-1]:
                     m,P=at(it,j,u);om,oP=f(u);d,w=clash(body(m),P,body(om),oP)
