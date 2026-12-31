@@ -3,7 +3,7 @@
 The step-by-step assembly page, published as the artifact "HA panel build":
 https://claude.ai/artifact/H3KpwaGfybVUUUYroaykwQ
 
-It covers the PLA trial of model version 92. Cloth, final tests and service come after the trial.
+It covers the PLA trial of model version 92, and setting up the finished panel. Covering with cloth and service come after the trial.
 
 | File | What it is |
 |---|---|

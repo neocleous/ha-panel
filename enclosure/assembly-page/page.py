@@ -7,9 +7,11 @@ A step: id, title, do (lines), and any of
   screws  what it fixes, counted against FASTENERS (try_=True: the screws come out again, so they are not counted)
   pics    (picture, {mark: meaning}, caption)
   checks  (id, what must be true, what to do if it is not)
+  cmd     commands to copy, one per line
   warn, tip, reads, links, table
 """
 
+SOFTWARE = ("Software page", "https://github.com/neocleous/ha-panel#deploying-a-panel")
 GUIDE = ("Electronics page", "https://claude.ai/artifact/8RJGBsVPPSDXNigAoCBctf")
 
 FASTENERS = {"M3 × 8": 35, "M2 × 6": 11, "M2.5 × 6": 4, "M2.5 × 5": 4, "M3 × 5": 4, "M3 insert": 32, "M2.5 insert": 4}
@@ -19,6 +21,8 @@ USE = [
     "Left and right are as seen from the screen side. Lengths are in mm.",
     "In the pictures orange is this step, grey is already there, blue is the way in or a lead, red is a screw. Numbers are screws, letters are places.",
     "Answer each check with Yes or No. No shows what to do. Results, at the top, copies the measurements and every No, to paste in the project chat.",
+    "Your answers stay on this device: use the same phone or computer all the way.",
+    "The last section, Set up, is for the finished ABS panel.",
 ]
 
 
@@ -136,7 +140,8 @@ SECTIONS = [
     # ------------------------------------------------------------------------------------------------ electronics
     dict(id="electronics", name="Electronics", steps=[
         S("el-page", "Build the boards and the leads", [
-            "Electronics page: assemble the boards, make the leads, then First power, on the bench.",
+            "Electronics page: assemble the boards and make the leads.",
+            "First power, on the bench. It starts with the microSD card: the Raspberry Pi needs its software before the display lights.",
             "Clear the ReSpeaker's microphone pads now, while the board is loose.",
             "Leave the two microphone leads and the speaker leads' housings for later: the steps here say when.",
         ], links=[GUIDE], tip=["A board that isn't built yet can go in bare: the fit is what this trial checks. Skip its leads."]),
@@ -241,9 +246,12 @@ SECTIONS = [
               ["Take all support out, from the four post holes too.", "Trim the brim off the bottom front edge."],
               pics=[("ap_p3a_shell", {}, "The shell")]),
         plate("pr-slab", "Display frame", "07", "3 h 13", "36 g", ["display frame"],
-              "support under the ledge for the glass and under the lower edge.", ["Take the support off the ledge: the glass lies on it."]),
-        plate("pr-cap", "Cap", "08", "53 min", "10 g", ["cap"], "no support, ears at the corners.", []),
-        plate("pr-grommet", "Cable grommet", "09", "26 min", "2 g", ["grommet"], "support under the grommet.", []),
+              "support under the ledge for the glass and under the lower edge.", ["Take the support off the ledge: the glass lies on it."],
+              pics=[("s09_respeaker", {}, "The display frame is the outer ring. Seen from behind, with the display in it")]),
+        plate("pr-cap", "Cap", "08", "53 min", "10 g", ["cap"], "no support, ears at the corners.", [],
+              pics=[("s07_cap", {}, "The cap, in grey, from below. The orange parts come later")]),
+        plate("pr-grommet", "Cable grommet", "09", "26 min", "2 g", ["grommet"], "support under the grommet.", [],
+              pics=[("s06_grommet", {}, "The grommet, in orange, in its place in the door")]),
         plate("pr-door", "Door", "10", "2 h 11", "53 g", ["door"], "support under the top of the cable opening and under the inner wall.",
               ["Trim the brim flush."], pics=[("ap_p6_door", {"F": "trim the brim here"}, "The door from below")]),
     ]),
@@ -311,24 +319,26 @@ SECTIONS = [
             "Lay the cap beside the display's top edge.",
             "Solder the left strip's lead to the footprint marked L, the right one's to R: Electronics page, the rest of both microphone lead steps.",
         ], links=[GUIDE], warn=["From here the cap and the display hang together."]),
-        S("out-ribbon", "Fold the display ribbon", [
+        S("out-ribbon-mark", "Mark the display ribbon", [
             "Push the wide end into the display, its bare contacts facing away from the display's board. Push the other end into the Pi's display connector nearest the Ethernet jack, contacts toward the jack.",
             "The contacts must be on the same face at both ends. If not, stop: it is the wrong ribbon.",
             "Mark the ribbon at the mouth of the display's connector, and where the stiff end stops. Take it out of both.",
+        ], parts=["display ribbon"], pics=[("w_lead_12", {"A": "into the Pi", "B": "into the display"}, "Its way in the finished unit, from behind")],
+          checks=[("out-rib-stiff", "The stiff end stops no more than 3.8 past the mark", "Stop. Write how far it goes."),
+                  ("out-rib-port", "The Pi's connector is the one printed DISP 1", "Go on, and write it down: the display software needs one setting changed.")]),
+        S("out-ribbon", "Fold the display ribbon", [
             "Crease it on the ruler at the three distances below, measured from the mouth mark. Between two rows, take the longer one.",
             "Every fold goes the same way: the free part comes over toward the middle of the unit. The 1st turns it down along the display, the 2nd back toward the door, 8 lower, the 3rd straight down.",
             "Push it into the display again and close the latch with the tweezers.",
-        ], parts=["display ribbon"], pics=[("s10_leads", {}, "Blue: the ribbon. Orange: the power lead"), ("w_lead_12", {"A": "into the Pi", "B": "into the display"}, "Its way in the finished unit, from behind")],
+        ], parts=["display ribbon"], pics=[("s10_ribbon", {}, "Orange: the ribbon. Blue: the power lead, which comes next"), ("w_lead_12", {"A": "into the Pi", "B": "into the display"}, "Its way in the finished unit, from behind")],
           table=dict(head=["Stiff end stops", "1st fold, 45°", "2nd fold, 45°", "3rd fold, 39°"],
                      rows=[["up to 1.5 past the mark", "15.5", "24.7", "70.5"], ["2.5", "16.5", "25.8", "72.6"], ["3.3", "17.3", "26.6", "74.2"], ["3.8", "17.8", "27.1", "75.2"]]),
-          checks=[("out-rib-stiff", "The stiff end stops no more than 3.8 past the mark", "Stop. Write how far it goes."),
-                  ("out-rib-port", "The Pi's connector is the one printed DISP 1", "Go on, and write it down: the display software needs one setting changed.")],
           warn=["Fold once only. Your spare ribbon is the second try."]),
         S("out-power-lead", "Display power lead", [
             "Plug it onto the display's 4-pin header.",
             "Lay it along the top edge of the ReSpeaker toward the middle, then straight down, 12 to the right-speaker side of the centre.",
             "Hold it with two strips of tape.",
-        ], parts=["display power lead"], pics=[("s10_leads", {}, "Orange: the power lead"), ("w_lead_11", {"A": "Pi, pins 2, 4, 6", "B": "display"}, "Its way in the finished unit, from behind")]),
+        ], parts=["display power lead"], pics=[("s10_leads", {}, "Orange: the power lead. Blue: the ribbon"), ("w_lead_11", {"A": "Pi, pins 2, 4, 6", "B": "display"}, "Its way in the finished unit, from behind")]),
         S("out-main", "Main board onto the carrier", [
             "Set the board on the four posts. Microphone leads out over its top edge, ribbon out at the left-speaker side.",
             "Look under it from below: the power lead lies flat, in the wide gap in the power module's row of pins.",
@@ -387,15 +397,17 @@ SECTIONS = [
         ], prints=["cap"], screws={"M3 × 8": 4}, pics=[("s23_a_cap_way_up", {}, "The way up"), ("s23_b_cap_seated", {"1": "", "2": "", "3": "", "4": ""}, "Seated")],
           checks=[("out-cap-leads", "The cap reached its seat without pulling on a lead", "Write what held it. Then put the display in first and the cap after it."),
                   ("out-cap-even", "The cap sits level with an even gap", "Loosen all four, centre it, tighten in turn.")]),
-        S("out-display", "Display into the shell", [
+        S("out-display-leads", "USB cable and leads, ready for the display", [
             "Fold the USB cable once, 15 behind the USB-C plug's sleeve, at 39°, so that it turns straight down, its free part on the side toward the middle. Tape the fold.",
             "Bring this end out through the screen opening and plug it into the ReSpeaker.",
             "Lay the ribbon in on the left-speaker side, on edge beside the board.",
             "Lay the leads in the notches of the opening. Bottom, right-speaker side: the 3 and the 6 Pi wires and the display power lead. Bottom, left-speaker side: the 4 Pi wires. Top: the microphone leads.",
+        ], parts=["display with cap leads, ribbon and Pi wires"], pics=[("ap_p3b_screen_plate", {}, "The notches in the opening, from behind: the left-speaker side is on the right")]),
+        S("out-display", "Display into the shell", [
             "Push the display straight in, drawing the USB cable back through the door opening. Stop about 15 before home.",
             "Look in from behind: Pi wires and power lead hang down, microphone leads run up, the ribbon hangs beside the left box and not under the board. Then push home.",
             "Four M3 × 5 screws from behind, through the door opening, with the 2.5 key.",
-        ], parts=["display with cap leads, ribbon and Pi wires"], prints=["screen plate"], screws={"M3 × 5": 4},
+        ], parts=["2.5 key"], prints=["screen plate"], screws={"M3 × 5": 4},
           pics=[("s24_display_module", {"1": "", "2": "", "3": "", "4": ""}, "The screws go in from behind")],
           checks=[("out-dis-usb", "It goes in without the USB cable catching", "Draw it out and check the fold. If it still catches, write where."),
                   ("out-dis-pinch", "No lead is pinched behind the display frame", "Draw it out and lay the lead in its notch."),
@@ -458,6 +470,20 @@ SECTIONS = [
                   ("out-door-gap", "The gap round the screen is even", "Write which side is wider."),
                   ("out-door-off", "With the four screws out, the door comes off with two fingertips in the hollows at the back of the base", "Write what holds it.")],
           warn=["Never pull at the grommet."], tip=["A strip of tape on the key holds the screw."]),
+        S("out-sense", "Try it through the cloth", [
+            "Pull the spare cloth flat over the top and over the front below the screen. Hold it with tape at the back.",
+            "Charger in. Wait a minute, then log in to the Pi from your computer.",
+            "Run the command below. It asks for each thing in turn: a hand over the top, five taps on each key, you at 1 m, an empty room, one sentence.",
+            "Paste its last five lines in the project chat.",
+            "Charger out, cloth off.",
+        ], parts=["spare cloth", "tape"],
+          cmd=["curl -fsSLO https://raw.githubusercontent.com/neocleous/ha-panel/main/system/bringup/cloth.py", "sudo python3 cloth.py"],
+          checks=[("out-clo-keys", "Each key shows 5 of 5, with one key number", "Pull the cloth flatter and run it again. Write the counts of both runs."),
+                  ("out-clo-radar", "The radar sees you at 1 m, and sees nobody in the empty room", "Write both numbers: its settings can be changed."),
+                  ("out-clo-light", "The light value drops under a hand", "Write both values."),
+                  ("out-clo-mic", "You understand every word of the recording", "Write what you hear. Look at the gaskets when you take the unit apart.")],
+          warn=["Short tests only: PLA softens in the heat of a running panel."],
+          tip=["Do this before you print in ABS: it is the only test of the keys, radar and microphones behind plastic and cloth."]),
         S("out-send", "Send the results", [
             "Tap Results, then Copy all, and paste it in the project chat.",
             "The ABS files are made after that.",
@@ -471,5 +497,43 @@ SECTIONS = [
             "Copy the results again and paste them in the project chat.",
         ], checks=[("out-rad-day", "Before you loosen it: the radar holder's screw is still snug", "Write it down."),
                    ("out-apart-gasket", "Each gasket shows an unbroken ring round the microphone's hole", "Write which one is broken: the microphone isn't sealed.")]),
+    ]),
+    # ------------------------------------------------------------------------------------------------ set up
+    dict(id="setup", name="Set up", steps=[
+        S("set-card", "Panel software on the card", [
+            "For the finished ABS panel.",
+            "Unplug the old wall panel first: two panels with the same name push each other off the network.",
+            "Software page: write the card with Panel Setup, with the old panel's name.",
+            "Card in, door on, charger in. It takes up to 25 minutes: it restarts twice, then shows Home Assistant.",
+        ], parts=["finished ABS panel", "microSD card"], links=[SOFTWARE],
+          checks=[("set-card-ha", "The screen shows Home Assistant's login page", "Read what the screen says. Write it down.")]),
+        S("set-login", "Home Assistant on the panel", [
+            "Log in on the panel's screen with the panel's own user. Tick Keep me logged in.",
+            "On your computer: the panel's device in Home Assistant shows its sensors and four buttons.",
+            "Software page, Bringing up new hardware: run its three checks.",
+        ], links=[SOFTWARE],
+          checks=[("set-log-stay", "Restarted, the panel shows its dashboard without a login", "Log in again with the box ticked."),
+                  ("set-log-checks", "All three checks pass", "Write the lines that say FAIL.")]),
+        S("set-voice", "Voice", [
+            "In Home Assistant, add the panel's voice device. It shows up by itself under Devices, as ESPHome.",
+            "It asks for a key: run the command below on the panel, and paste what it prints.",
+            "Put it in the panel's area. Set its assistant to Full local assistant or Home Assistant Link, not Preferred: that one can't hear.",
+            "Say the wake word at 2 m, then ask for the time.",
+        ], cmd=["sudo cat /opt/ha-panel/voice/encryption.key"],
+          checks=[("set-voi-answer", "It answers", "Look in the voice device's assistant setting first."),
+                  ("set-voi-music", "It still hears the wake word while it plays music", "Write how loud the music was.")]),
+        S("set-keys", "Keys and labels", [
+            "Software page, home-assistant folder: put in the two automations and the dashboard with the key labels, or ask for it in the project chat.",
+            "Touch each key once and look at its label.",
+        ], links=[SOFTWARE],
+          checks=[("set-key-tick", "Each label shows a tick when its key is touched", "Write which key and which label."),
+                  ("set-key-mute", "The leftmost key mutes the microphones, and its label says so", "Write what the label shows.")]),
+        S("set-tune", "Tune it after a day", [
+            "Temperature: compare with another thermometer in the room, and change TEMPERATURE_OFFSET by the difference.",
+            "Screen brightness: note the light value in the evening with the lamps on and at noon. Put them in LUX_DARK and LUX_BRIGHT.",
+            "Screen wake: walk past, then walk up. Change RADAR_WAKE_DISTANCE_CM until only walking up wakes it.",
+            "All four are in the panel's settings file. Open it with the first command; the second restarts the panel.",
+        ], cmd=["sudo nano /opt/ha-panel/sensor-config.py", "sudo reboot"],
+          checks=[("set-tun-day", "Screen easy to read at noon and not glaring at night", "Write the light value and what is wrong.")]),
     ]),
 ]

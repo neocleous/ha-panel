@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "hardware", "guide", "data"))
 
 import page as P  # noqa: E402
 
-KEYS = {"id", "title", "do", "parts", "prints", "printed", "screws", "try_", "pics", "checks", "warn", "tip", "reads", "links", "table", "facts"}
+KEYS = {"id", "title", "do", "parts", "prints", "printed", "screws", "try_", "pics", "checks", "warn", "tip", "reads", "links", "table", "facts", "cmd"}
 MAX_DO, MAX_LINE = 8, 270
 # words that belong to the project's own records, not on a bench
 BANNED = [r"\bArchitect\b", r"\b[DF]\d{3}\b", r"\bP\d[ab]\b", r"\b[JR]\d{1,2}\b", r"\btest \d", r"\bT\d{1,2}\b", r"(the|screen's) normal\b", r"\brev\b",
@@ -154,7 +154,7 @@ def out():
             steps.append(dict(id=s["id"], title=s["title"], facts=s.get("facts", ""), ready=ready(s), do=s["do"],
                               pics=[dict(img=a, legend=b, caption=c) for a, b, c in s.get("pics", []) if has_pic(a)],
                               checks=[dict(id=a, t=b, no=c) for a, b, c in s.get("checks", [])],
-                              warn=s.get("warn", []), tip=s.get("tip", []), reads=s.get("reads", []),
+                              warn=s.get("warn", []), tip=s.get("tip", []), cmd=s.get("cmd", []), reads=s.get("reads", []),
                               links=[dict(t=a, u=b) for a, b in s.get("links", [])], table=table))
         secs.append(dict(id=sec["id"], name=sec["name"], head="Have ready" if sec["id"] in ("tools", "parts") else "Do", steps=steps))
     return json.dumps(dict(title="HA panel build", use=P.USE, sections=secs), ensure_ascii=False, indent=1) + "\n"
