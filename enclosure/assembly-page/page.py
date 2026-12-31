@@ -293,7 +293,7 @@ SECTIONS = [
           checks=[("out-cloth-pegs", "Under the stretched cloth the plate still drops onto both pegs, and all four screws start by hand",
                    "Write it down: the cloth will be glued with the plate screwed on.")]),
         S("out-grommet", "Grommet onto the door", [
-            "Push the grommet in from outside, its two pegs into the door's holes.",
+            "Push the grommet in from outside, its sleeve through the door's opening.",
             "Drive the two screws from inside, through the lugs. Stop when the heads touch.",
         ], prints=["door", "grommet"], screws={"M2 × 6": 2}, pics=[("s06_grommet", {"1": "", "2": ""}, "The door from inside")],
           checks=[("out-gro-sq", "The grommet sits square in the opening", "Loosen both screws, straighten it, tighten.")]),

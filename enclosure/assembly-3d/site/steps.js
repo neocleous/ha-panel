@@ -144,7 +144,7 @@ const STEPS = [
   base: [...DISPLAY, "LEAD_DSI", "LEAD_LCD_5V", "LEAD_MIC_L", "LEAD_MIC_R"], view: BI, fit: ["LCD_glass", "LEAD_DSI"], move: [{n: MAIN, from: [0, -45, 0]}, {f: "b3", p: POSTS, d: OUT, far: 88}]},
 
  {s: "Shell", t: "Grommet", need: ["2 M2 × 6"],
-  do: ["In from outside, two pegs into the door. Screws from inside; stop when the heads touch."],
+  do: ["In from outside, sleeve through the opening. Screws from inside; stop when the heads touch."],
   base: [], ghost: ["HOUSING_F_door"], view: [.5, .75, .55], fit: ["GROMMET_usbc_F", ...m2(3, 6)], move: [{n: ["GROMMET_usbc_F"], from: fwd(-35)}, {n: m2(3, 6), from: up(28), c: "screw"}]},
  {s: "Shell", t: "BME680", need: ["1 M2 × 6", "2 mm foam", "0.5 mm foam"],
   do: ["Lead down through the tray's slot; plug the slot with 2 mm foam. Board into the tray.", "Foam: 21 × 16 mm of the 2 mm on the board, 21 × 9 mm of the 0.5 mm on top.", "Hood down onto its two pins. Stop when the head touches."],
