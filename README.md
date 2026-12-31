@@ -37,6 +37,7 @@ hardware/              the three boards and the paste stencil
   rev-c/               the first panel's touch board
 enclosure/             the housing
   assembly-page/       the step-by-step assembly page (generated)
+  assembly-3d/         the short assembly guide with moving 3D parts
   print-files/         the scripts that make the print files from the Fusion model
   HA Panel Final.step  the first panel's enclosure
 ```
