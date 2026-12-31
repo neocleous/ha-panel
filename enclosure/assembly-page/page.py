@@ -19,7 +19,7 @@ FASTENERS = {"M3 × 8": 35, "M2 × 6": 11, "M2.5 × 6": 4, "M2.5 × 5": 4, "M3 �
 USE = [
     "This is the PLA trial: print the inside parts, fit them, then print the outside parts and build the unit.",
     "Left and right are as seen from the screen side. Lengths are in mm.",
-    "In the pictures orange is this step, grey is already there, blue is the way in or a lead, red is a screw. Numbers are screws, letters are places.",
+    "In the pictures orange is this step, grey is already there, blue is the way in, red is a screw. Leads have their own colours. Numbers are screws, letters are places.",
     "Answer each check with Yes or No. No shows what to do. Results, at the top, copies the measurements and every No, to paste in the project chat.",
     "Your answers stay on this device: use the same phone or computer all the way.",
     "The last section, Set up, is for the finished ABS panel.",
@@ -293,7 +293,7 @@ SECTIONS = [
           checks=[("out-cloth-pegs", "Under the stretched cloth the plate still drops onto both pegs, and all four screws start by hand",
                    "Write it down: the cloth will be glued with the plate screwed on.")]),
         S("out-grommet", "Grommet onto the door", [
-            "Push the grommet in from outside, its two pegs into the door's holes.",
+            "Push the grommet in from outside, its sleeve through the door's opening.",
             "Drive the two screws from inside, through the lugs. Stop when the heads touch.",
         ], prints=["door", "grommet"], screws={"M2 × 6": 2}, pics=[("s06_grommet", {"1": "", "2": ""}, "The door from inside")],
           checks=[("out-gro-sq", "The grommet sits square in the opening", "Loosen both screws, straighten it, tighten.")]),
@@ -330,7 +330,7 @@ SECTIONS = [
             "Crease it on the ruler at the three distances below, measured from the mouth mark. Between two rows, take the longer one.",
             "Every fold goes the same way: the free part comes over toward the middle of the unit. The 1st turns it down along the display, the 2nd back toward the door, 8 lower, the 3rd straight down.",
             "Push it into the display again and close the latch with the tweezers.",
-        ], parts=["display ribbon"], pics=[("s10_ribbon", {}, "Orange: the ribbon. Blue: the power lead, which comes next"), ("w_lead_12", {"A": "into the Pi", "B": "into the display"}, "Its way in the finished unit, from behind")],
+        ], parts=["display ribbon"], pics=[("s10_ribbon", {}, "The ribbon, folded. The red and black power lead comes next"), ("w_lead_12", {"A": "into the Pi", "B": "into the display"}, "Its way in the finished unit, from behind")],
           table=dict(head=["Stiff end stops", "1st fold, 45°", "2nd fold, 45°", "3rd fold, 39°"],
                      rows=[["up to 1.5 past the mark", "15.5", "24.7", "70.5"], ["2.5", "16.5", "25.8", "72.6"], ["3.3", "17.3", "26.6", "74.2"], ["3.8", "17.8", "27.1", "75.2"]]),
           warn=["Fold once only. Your spare ribbon is the second try."]),
@@ -338,7 +338,7 @@ SECTIONS = [
             "Plug it onto the display's 4-pin header.",
             "Lay it along the top edge of the ReSpeaker toward the middle, then straight down, 12 to the right-speaker side of the centre.",
             "Hold it with two strips of tape.",
-        ], parts=["display power lead"], pics=[("s10_leads", {}, "Orange: the power lead. Blue: the ribbon"), ("w_lead_11", {"A": "Pi, pins 2, 4, 6", "B": "display"}, "Its way in the finished unit, from behind")]),
+        ], parts=["display power lead"], pics=[("s10_leads", {}, "The red and black power lead, beside the ribbon"), ("w_lead_11", {"A": "Pi, pins 2, 4, 6", "B": "display"}, "Its way in the finished unit, from behind")]),
         S("out-main", "Main board onto the carrier", [
             "Set the board on the four posts. Microphone leads out over its top edge, ribbon out at the left-speaker side.",
             "Look under it from below: the power lead lies flat, in the wide gap in the power module's row of pins.",
@@ -451,7 +451,7 @@ SECTIONS = [
             "Double the spare cable and roll it up flat round the left speaker's lead, so that the lead passes through the middle. About 17 wide and 25 high.",
             "Stand the roll on edge behind the left box.",
             "Close the tie loosely round the lowest strand.",
-        ], parts=["cable tie"], pics=[("w_lead_16", {}, "The roll, from behind"), ("s27_usb_spare", {}, "Blue: the left speaker's lead")],
+        ], parts=["cable tie"], pics=[("w_lead_16", {}, "The roll, from behind"), ("s27_usb_spare", {}, "The roll goes round the left speaker's lead")],
           checks=[("out-roll-slide", "The cable slides in the tie, without a kink", "Fit a new tie, looser.")]),
         S("out-power", "Try it with power", [
             "Charger in.",
