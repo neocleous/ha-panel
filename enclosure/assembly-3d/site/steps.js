@@ -1,231 +1,200 @@
-// Every word and every movement of the guide. Millimetres, coordinates of the enclosure model:
-// x+ is the viewer's left, y+ is toward the screen, z is up. The base plate leans 12 degrees.
-const S12 = Math.sin(Math.PI / 15), C12 = Math.cos(Math.PI / 15);
-const up = d => [0, S12 * d, C12 * d];          // square to the base plate
-const fwd = d => [0, C12 * d, -S12 * d];        // along the base plate, toward the screen
-const add = (a, b) => a.map((v, i) => v + b[i]);
-const UP = up(1), DOWN = up(-1), FWD = fwd(1), REAR = fwd(-1), IN = [0, -1, 0], OUT = [0, 1, 0];
-const at = (pts, o) => pts.map(p => add(p, o));
-
-// Screw seats, read from the holes of the model
-const PI = at([[-42.2, -82.12, -124.19], [15.8, -82.12, -124.19], [-42.2, -34.19, -134.38], [15.8, -34.19, -134.38]], up(3.25));
-const CRADLE = [[3.95, -97.23, -108.71], [-4.05, -97.23, -108.71]];
-const FLOOR = [[48.45, -43.38, -136.77], [61.45, -73.71, -130.32], [-53.55, -43.38, -136.77], [-74.55, -66.86, -131.78]];
-const DOORS = [[47.45, -95.23, -125.75], [16.45, -102.56, -124.19], [-21.55, -104.98, -123.67], [-52.55, -95.23, -125.75]];
-const DRV = [[85.7, -28.81, -129.9], [50.2, -28.81, -129.9], [50.2, -21.43, -95.17], [85.7, -21.43, -95.17],
-  [-90.8, -28.81, -129.9], [-55.3, -28.81, -129.9], [-55.3, -21.43, -95.17], [-90.8, -21.43, -95.17]];
-const POSTS = [[19.15, -32.6, -2.45], [-37.05, -32.6, -5.45], [30.95, -32.6, -52.7], [-31.05, -32.6, -52.7]];
-const PLATE = [[82.45, -9, -82], [-87.55, -9, -82], [67.45, -9, 27], [-72.55, -9, 27]];
-const CAP = at([[40.81, -26.36, 33.97], [23.36, -31.2, 35], [-28.46, -31.2, 35], [-45.91, -26.36, 33.97]], up(-1.55));
-const DOORMAG = [[[-42.69, -60.52, .16], [-.305, -.832, .464]], [[13.56, -56.46, 16.95], [.105, -.85, .517]], [[70.51, -84.27, -103.27], [.669, -.71, .22]],
-  [[65.63, -76.76, -69.18], [.617, -.734, .284]], [[-75.61, -84.27, -103.27], [-.669, -.71, .22]], [[-18.67, -56.43, 16.9], [-.105, -.85, .517]],
-  [[-61.75, -69.02, -35.29], [-.516, -.778, .358]], [[37.55, -60.52, .16], [.305, -.832, .464]], [[56.68, -69.02, -35.23], [.513, -.779, .361]], [[-70.73, -76.76, -69.26], [-.617, -.734, .283]]];
-const SHELLMAG = [[[-18.37, -53.97, 15.89], [.105, .85, -.517]], [[-60.25, -66.74, -35.92], [.516, .778, -.358]], [[-73.66, -82.2, -103.7], [.669, .71, -.22]],
-  [[36.67, -58.1, -.74], [-.305, .832, -.464]], [[63.84, -74.62, -69.73], [-.617, .734, -.284]], [[68.56, -82.2, -103.7], [-.669, .71, -.22]],
-  [[55.2, -66.75, -35.93], [-.513, .779, -.361]], [[13.26, -53.96, 15.9], [-.105, .85, -.517]], [[-68.94, -74.61, -69.73], [.617, .734, -.283]], [[-41.81, -58.1, -.75], [.305, .832, -.464]]];
-const neg = v => v.map(c => -c);
-
-// Groups of bodies
-const BASE = ["FLOOR_PLATE"], PI5 = ["PI5_F", "PI5_F_cooler"], PIP = ["PI_ADAPTER", "USBA_plug_env"], INLET = ["CRADLE_5807", "PD_5807_env"];
-const LOWER = [...BASE, ...PI5, ...PIP, ...INLET], BOXES = ["SPKBOX_L", "SPKBOX_R", "SPK_L", "SPK_R"];
-const LCD = ["LCD_glass", "LCD_board"], RESP = ["RESP_pcb", "RESP_top_env", "RESP_mic_env"];
-const MAIN = ["MAIN_pcb", "MAIN_low", "MAIN_tall", "MAIN_conn", "MAIN_PS1"];
-const DISPLAY = [...LCD, "SLAB_frame", "RESP_CARRIER", ...RESP];
-const TOUCH = ["TOUCH_PCB", "TOUCH_components_env", "TOUCH_CLIP_L", "TOUCH_CLIP_R"], RADAR = ["RADAR_HOLDER", "LD2410C_env_F"];
-const CAPS = ["HOUSING_F_cap", "MIC_CLAMP_L", "MIC_CLAMP_R", "MIC_strip_L_env", "MIC_strip_R_env", "VEML_env"];
-const HOOD = ["BME680_env", "BME_HOOD"];
-const UNIT = [...LOWER, ...BOXES, "HOUSING_F_plate", ...HOOD, ...TOUCH, ...RADAR, ...CAPS];
-const m2 = (...n) => n.map(i => "SCREWS_M2x6_env." + i);
-const FI = [.55, .75, .38], BI = [.45, -.8, .45], BACK = [.08, -1, .28];
-const BUILD = ["HA panel build", "https://claude.ai/artifact/H3KpwaGfybVUUUYroaykwQ"];
-const EL = ["Electronics page", "https://claude.ai/artifact/8RJGBsVPPSDXNigAoCBctf"];
-
-/* A step: s section, t title, need, do, warn, table, link;
+// Every word and every movement of the guide.
+const BOXB = ["SPKBOX_L", "SPKBOX_R"], DR0 = [.9, 48, -9, 40, 20, -15], DR0R = [-.9, 48, -9, 40, -20, 15];
+const THREAD = x => [[[59, 28, -99], [59, 34, -94], [59, 42, -91], [61, 52, -92], [65, 42, -98]], [[59.9, -62, -100.5], [59.9, -50, -99], [60, -25, -97], [60, 0, -95], [62, 22, -97]], "on"].map(q => q === "on" ? q : q.map(p => [x(p[0]), p[1], p[2]]));
+const MARK5 = s => [1, 4, 2, 5, 3].map((n, i) => [String(n), add(FOOT_AT(s), [FOOT_PAD[n][0] * 1.9, 0, FOOT_PAD[n][1] * 2.2])]);
+const HOME = (a, b, slow) => [{n: [...MODULE, "RESP_usbc_plug_env"], from: [0, a, 0], to: [0, b, 0], slow, c: "own"}, ...["LEAD_USB_RESP", "LEAD_GPIO_A1", "LEAD_GPIO_A2", "LEAD_GPIO_B", "LEAD_LCD_5V", "LEAD_MIC_L", "LEAD_MIC_R"].map(n => ({n: [n], run: [a, b], slow, w: "same"})), {n: ["LEAD_DSI"], run: [2 - a / HELD, 2 - b / HELD], slow, w: "same"}];
+const PINS = (n, row, pins) => ({row, move: [{n: [n], st: ["hang", ""], slow: 2}], close: pins.map(pin).flatMap(p => [add(p, up(22)), add(p, [-8, 0, 0]), add(p, [8, 0, 0])]), marks: pins.map(k => [String(k), add(pin(k), [k > 38 ? 5 : k < 3 ? -5 : 0, k % 2 ? -6 : 4.5, -3]), 0])});
+const SOCK = (n, row, at_) => ({row, move: [{n: [n], st: ["back", "near", ""], slow: 2.5}], close: [add(at_, [24, -26, 18]), add(at_, [-24, -26, -24])], marks: [[row[0], add(at_, [0, -4, 7])]]});
+/* A step: s section, t title, need, warn, table, link, and pics, the pictures, one action each.
    base  bodies already there: "name" or ["name", offset]; ghost  see-through bodies
-   move  what this step adds, in order. n bodies, f fastener kind with p seats and d its way in, from  where it starts,
-         via  points between, c colour (b second part; leads keep their own), w  "same" plays it together with the one before
-   view  direction to look from; fit  bodies to fill the picture with; marks  [text, point]           */
+         "LEAD_X@back" is a lead in one of its places (wires.js); {n, at} moves a group as one
+   also  bodies that are there but not drawn: ../check.mjs and ../motion.mjs count them as in the way
+   view, fit, glass, hide  for all its pictures; each picture can have its own
+   A picture: say, its line of text, or row, its line in the table;
+   move  what it adds, in order. n bodies, f fastener kind with p seats and d its way in, from  where it starts, via  points between, to  where it ends (home if left out),
+         st  a lead's places one after the other, c colour (b second part; leads keep their own), w  "same" plays it together with the one before, key  length of the key drawn, off  bodies it takes away
+   base, ghost, also   a new scene: without them the picture goes on from the one before
+   view  direction to look from; fit  bodies or points to fill the picture with; close  what to go close to once it plays
+   glass bodies drawn half see-through; hide  bodies left out of the picture; marks  [text, point, when 0 to 1 (0 if left out)]
+   fold  a flat cable on the bench (FLAT in viewer.js); solder  joints and the side the iron comes from; beep  pairs of points; inset  a small section: flush, proud, deep
+   After any change run ../motion.mjs: no part may pass through another           */
+const both = f => [1, -1].map(f), mir = x => -5.1 - x;
+const FL_I = at([[48.45, -42.03, -130.41], [61.45, -72.32, -123.82], [-53.55, -42.03, -130.41], [-74.55, -65.48, -125.27]], up(-3.3)), HOLES = [[59.7, -80, -101], [-64.6, -80, -101]];
+const LEFT = {hide: ["SPKBOX_R", "SPK_R", "LEAD_SPK_R", "LEAD_SPK_R_in", "SPK_XH_R", "SEAL_R"]};
+const STRIPS = ["MIC_strip_L_env", "MIC_strip_R_env"], R30 = [0, 0, 30], HALF = 15;
+const INW = {base: [...LOWER, "HOUSING_F_plate", fro(MODULE, [0, HELD, 0]), ...CAPS, "LEAD_MIC_L@front", "LEAD_MIC_R@front"], ghost: ["HOUSING_F_front", "SPKBOX_L", "SPKBOX_R"], also: [...TOUCH, ...RADAR, ...HOOD, "LEAD_TOUCH@back"]};
+const NOTCH = (n, say, m) => ({say, move: [{n: [n], st: ["held", "aim", "thru", "front"], slow: 3}], view: [.3, -.8, .3], marks: [[m, m === "A" ? [-19, -10, -66] : [7, -10, -66]]], fit: [[-40, 10, -30], [30, 10, -30], [-40, -40, -85], [30, 60, -60]]});
 const STEPS = [
- {s: "Prepare", t: "Inserts: base and boxes", need: ["14 M3 inserts", "4 M2.5 inserts", "4.0 drill"],
-  do: ["Open the holes in the boxes' floors with the drill, by hand.", "Melt the inserts in straight and flush. M2.5 go in the four Pi posts."],
-  warn: "On the box fronts, none may stand above its pad.",
-  base: ["FLOOR_PLATE", ["SPKBOX_L", up(75)], ["SPKBOX_R", up(75)]], view: FI,
-  move: [{f: "i25", p: PI, d: DOWN}, {f: "i3", p: at([[3.95, -98.7, -115.66], [-4.05, -98.7, -115.66]], up(3.35)), d: DOWN, w: "same"},
-   {f: "i3", p: at([[50.2, -27.91, -93.8], [85.7, -27.91, -93.8], [-55.3, -27.91, -93.8], [-90.8, -27.91, -93.8]], add(up(75), fwd(3.8))), d: REAR},
-   {f: "i3", p: at([[50.2, -35, -128.58], [85.7, -35.29, -128.52], [-55.3, -35, -128.58], [-90.8, -35.29, -128.52]], add(up(75), fwd(3.8))), d: REAR, w: "same"},
-   {f: "i3", p: at([[48.45, -42.03, -130.41], [61.45, -72.32, -123.82], [-53.55, -42.03, -130.41], [-74.55, -65.48, -125.27]], up(75 - 3.3)), d: UP}],
-  marks: [["M2.5", add(PI[2], up(14))]]},
- {s: "Prepare", t: "Inserts: door, cap, carrier", need: ["12 M3 inserts"],
-  do: ["Straight and flush. Stop at level: the visible face is just behind."],
-  base: ["HOUSING_F_door", ["RESP_CARRIER", [0, 0, 100]], ["HOUSING_F_cap", [0, 0, 95]]], view: [.4, -.8, -.4],
-  move: [{f: "i3", p: at([[-21.55, -103.72, -117.61], [16.45, -101.27, -118.13], [-52.55, -93.94, -119.68], [47.45, -93.94, -119.68]], up(-3.9)), d: UP},
-   {f: "i3", p: at(POSTS, [0, 1.4, 100]), d: OUT},
-   {f: "i3", p: at([[40.81, -25.43, 38.38], [23.36, -30.27, 39.4], [-28.46, -30.27, 39.4], [-45.91, -25.43, 38.38]], add(up(-2.95), [0, 0, 95])), d: UP}]},
- {s: "Prepare", t: "Inserts: shell and screen plate", need: ["6 M3 inserts", "4.0 drill"],
-  do: ["Shell posts: drill 1 mm deep, then insert flush. Pare off any bulge.", "Screen plate: lay it face down on a flat surface. From the back, along the leaning holes, down to the surface. They stay 1.7 mm proud."],
-  warn: "None may stand above a shell post.",
-  base: ["HOUSING_F_front", ["HOUSING_F_plate", [0, 70, 0]]], view: [.75, .62, .3],
-  move: [{f: "i3", p: [[82.45, -11.6, -82], [-87.55, -11.6, -82], [67.45, -12.8, 27], [-72.55, -12.8, 27]], d: IN},
-   {f: "i3", p: at([[56.02, -13.5, -61.84], [-61.16, -13.5, -61.84]], [0, 69, 0]), d: null, ds: [[.174, .963, -.205], [-.174, .963, -.205]]}]},
- {s: "Prepare", t: "Open five screw holes", need: ["1.6 drill"],
-  do: ["Cradle and radar holder: one light pass through both holes.", "Shell, right wall: one light pass, 5.3 mm deep at most."],
-  warn: "Deeper goes toward the outside of the shell.",
-  base: ["CRADLE_5807", "RADAR_HOLDER"], ghost: ["HOUSING_F_front"], view: BI,
-  move: [{f: "drill", p: [[5.2, -104.7, -103.5], [-10.04, -104.7, -103.5]], d: DOWN}, {f: "drill", p: [[37.95, -23.4, -91.6], [19.95, -27.1, -108.5]], d: FWD},
-   {f: "drill", p: [[-60, -58.7, -31.8]], d: [-.927, .366, -.078]}],
-  marks: [["cradle", [-2, -98, -97]], ["radar holder", [20, -30, -78]], ["shell", [-52, -61, -31]]]},
- {s: "Prepare", t: "Magnets", need: ["10 magnets Ø8 × 2", "10 magnets Ø8 × 1", "tape"],
-  do: ["Door: Ø8 × 2 from outside, all the same pole up.", "Shell: Ø8 × 1 from inside, each turned so it pulls its partner.", "Tape over them. Trial build: no glue."],
-  base: [["HOUSING_F_door", [0, -70, 0]]], ghost: ["HOUSING_F_front"], view: [.8, -.55, .35],
-  move: [{f: "mag2", ps: DOORMAG.map(m => [add(m[0], [0, -70, 0]), neg(m[1])])}, {f: "mag1", ps: SHELLMAG.map(m => [m[0], neg(m[1])])}]},
+ {s: "Prepare", t: "Inserts: base and boxes", need: ["14 M3 inserts", "4 M2.5 inserts", "4.0 drill"], warn: "On the box fronts, none may stand above its pad.", pics: [
+  {say: "M2.5 into the four Pi posts. Straight, down to flush.", base: ["FLOOR_PLATE"], move: [{f: "i25", p: PI, d: DOWN, slow: 2}], view: [.35, .75, .7], fit: ["FLOOR_PLATE"], close: at(PI, up(12)), inset: "flush"},
+  {say: "M3 into the two posts behind them.", move: [{f: "i3", p: at([[3.95, -98.7, -115.66], [-4.05, -98.7, -115.66]], up(3.35)), d: DOWN, slow: 2}], view: [.6, -.6, .7], fit: ["FLOOR_PLATE"], close: at([[34, -98.7, -108], [-34, -98.7, -108], [0, -60, -125]], up(10))},
+  {say: "Box floors: open the holes with the drill, by hand.", base: BOXB, move: [{f: "drill4", p: FL_I, d: UP, slow: 2}], view: [.5, .55, -.65], fit: ["SPKBOX_L", "SPKBOX_R"]},
+  {say: "M3 into the floors, from below.", move: [{f: "i3", p: FL_I, d: UP, slow: 2}], view: [.5, .55, -.65], fit: ["SPKBOX_L", "SPKBOX_R"], close: ["SPKBOX_L"], inset: "flush"},
+  {say: "M3 into the fronts, four each.", move: [{f: "i3", p: at([[50.2, -27.91, -93.8], [85.7, -27.91, -93.8], [-55.3, -27.91, -93.8], [-90.8, -27.91, -93.8], [50.2, -35, -128.58], [85.7, -35.29, -128.52], [-55.3, -35, -128.58], [-90.8, -35.29, -128.52]], fwd(3.8)), d: REAR, slow: 2}], view: [.35, .9, .3], fit: ["SPKBOX_L", "SPKBOX_R"], close: ["SPKBOX_L"], inset: "flush"}]},
+ {s: "Prepare", t: "Inserts: door, cap, carrier", need: ["12 M3 inserts"], pics: [
+  {say: "Door, along its lower edge. Stop at level: the visible face is just behind.", base: ["HOUSING_F_door"], move: [{f: "i3", p: at([[-21.55, -103.72, -117.61], [16.45, -101.27, -118.13], [-52.55, -93.94, -119.68], [47.45, -93.94, -119.68]], up(-3.9)), d: UP, slow: 2}], view: [.25, -.35, -.9], fit: ["HOUSING_F_door"], close: [[-60, -100, -122], [55, -100, -122], [0, -110, -110], [0, -80, -120]], inset: "flush"},
+  {say: "Carrier, the four posts.", base: ["RESP_CARRIER"], move: [{f: "i3", p: at(POSTS, [0, 1.4, 0]), d: OUT, slow: 2}], view: [.45, -.8, .4], fit: ["RESP_CARRIER"], inset: "flush"},
+  {say: "Cap, from below.", base: ["HOUSING_F_cap"], move: [{f: "i3", p: at([[40.81, -25.43, 38.38], [23.36, -30.27, 39.4], [-28.46, -30.27, 39.4], [-45.91, -25.43, 38.38]], up(-2.95)), d: UP, slow: 2}], view: [.25, -.6, -.75], fit: ["HOUSING_F_cap"], close: [[48, -30, 35], [-53, -30, 35], [0, -40, 30]], inset: "flush"}]},
+ {s: "Prepare", t: "Inserts: shell and screen plate", need: ["6 M3 inserts", "4.0 drill"], warn: "None may stand above a shell post.", pics: [
+  {say: "Shell's four posts: drill 1 mm deep, by hand.", base: ["HOUSING_F_front"], move: [{f: "drill4", p: [[82.45, -13, -82], [-87.55, -13, -82], [67.45, -14.2, 27], [-72.55, -14.2, 27]], d: IN, slow: 2}], view: [.35, .9, .25], fit: ["HOUSING_F_front"], marks: [["1 mm", [70, -8, -76]]]},
+  {say: "Inserts, flush. Pare off any bulge.", move: [{f: "i3", p: [[82.45, -11.6, -82], [-87.55, -11.6, -82], [67.45, -12.8, 27], [-72.55, -12.8, 27]], d: IN, slow: 2}], view: [.35, .9, .25], fit: ["HOUSING_F_front"], inset: "flush"},
+  {say: "Screen plate on its face, on a flat surface. From the back, along the leaning holes, down to the surface.", base: ["HOUSING_F_plate"], move: [{f: "i3", p: [[56.02, -13.5, -61.84], [-61.16, -13.5, -61.84]], ds: [[.174, .963, -.205], [-.174, .963, -.205]], d: null, slow: 2}], view: [.12, -.55, .95], fit: ["HOUSING_F_plate"], close: [[95, -12, -40], [20, -12, -80], [56, -45, -60]], inset: "proud"}]},
+ {s: "Prepare", t: "Open five screw holes", need: ["1.6 drill"], pics: [
+  {say: "Cradle: one light pass through both holes.", base: ["CRADLE_5807"], move: [{f: "drill", p: [[5.2, -104.7, -103.5], [-10.04, -104.7, -103.5]], d: DOWN, slow: 2}], view: BI, fit: ["CRADLE_5807"]},
+  {say: "Radar holder: both holes.", base: ["RADAR_HOLDER"], move: [{f: "drill", p: [[37.95, -23.4, -91.6], [19.95, -27.1, -108.5]], d: FWD, slow: 2}], view: BI, fit: ["RADAR_HOLDER"]},
+  {say: "Shell, inside the right wall: 5.3 mm deep at most. Deeper goes toward the outside.", base: ["HOUSING_F_front"], move: [{f: "drill", p: [[-60, -58.7, -31.8]], d: [-.927, .366, -.078], slow: 2}], view: [.75, -.6, .3], fit: ["HOUSING_F_front"], close: [[-50, -70, -45], [-80, -50, -20], [-30, -60, -30]], inset: "deep"}]},
+ {s: "Prepare", t: "Magnets", need: ["10 magnets Ø8 × 2", "10 magnets Ø8 × 1", "tape"], pics: [
+  {say: "Door, from outside: the 2 mm ones, all the same pole up.", base: ["HOUSING_F_door"], move: [{f: "mag2", ps: DOORMAG.map(m => [m[0], neg(m[1])]), slow: 2}], view: [.35, -.8, .5], fit: ["HOUSING_F_door"], marks: [["same pole up on all ten", [-2.5, -40, 62], .6]]},
+  {say: "Tape over them. Trial build: no glue.", move: [{f: "tape", ps: DOORMAG.map(m => [add(m[0], m[1].map(v => v * 1.1)), neg(m[1])])}], view: [.35, -.8, .5], fit: ["HOUSING_F_door"]},
+  {say: "Shell, from inside: the 1 mm ones. Hold the door on and turn each so it pulls its partner.", base: ["HOUSING_F_front"], ghost: ["HOUSING_F_door"], move: [{f: "mag1", ps: SHELLMAG.map(m => [m[0], neg(m[1])]), slow: 2}], view: [.35, .85, .4], fit: ["HOUSING_F_front"], marks: [["the other pole shows", [-2.5, -40, 68], .6]]},
+  {say: "Tape over them.", move: [{f: "tape", ps: SHELLMAG.map(m => [add(m[0], m[1].map(v => v * .6)), neg(m[1])])}], view: [.35, .85, .4], fit: ["HOUSING_F_front"]}]},
 
- {s: "Base", t: "Raspberry Pi", need: ["4 M2.5 × 6"],
-  do: ["Cooler on, microSD card in, then onto the posts."],
-  base: BASE, view: [.45, -.7, .7], move: [{n: PI5, from: up(45)}, {f: "c25", p: at(PI, up(1.4)), d: DOWN, far: 80}]},
- {s: "Base", t: "Pi cables", need: ["90° adapter", "Pi power cable", "flat USB cable", "Kapton"],
-  do: ["Adapter into the power socket, its opening toward the left speaker. Power cable into the adapter.",
-   "The USB-A plug goes in the lower blue port, beside Ethernet. Its cable must leave toward the back; if not, use the S3J-T2G cable.",
-   "Kapton on the plug's bare back. Fold the cable at 45°, 6.6 mm behind the sleeve: straight up, free part away from Ethernet. Tape the fold, plug in."],
-  warn: "Fold the cable only once.",
-  base: [...BASE, ...PI5], view: [.7, -.7, .5], fit: ["PI5_F", "USBA_plug_env", "LEAD_PI_POWER_free"],
-  move: [{n: ["LEAD_PI_POWER_free"], from: fwd(-35)}, {n: ["USBA_plug_env", "USB_free"], from: [30, 0, 0]}]},
- {s: "Base", t: "Inlet board", need: ["2 M3 × 8", "2 M2 × 6"],
-  do: ["Cradle onto its posts, two M3.", "Board in. Two M2 straight down through the slots in the roof. Stop when the heads touch."],
-  warn: "No component may lie under a head.",
-  base: [...BASE, ...PI5, ...PIP], view: BI, fit: ["CRADLE_5807", "b3", ...m2(4, 5)],
-  move: [{n: ["CRADLE_5807"], from: up(35)}, {f: "b3", p: at(CRADLE, up(-.75)), d: DOWN, far: 65}, {n: ["PD_5807_env"], from: fwd(-35), c: "b"}, {n: m2(4, 5), from: up(65), c: "screw"}]},
- {s: "Base", t: "Speaker drivers", need: ["8 M3 × 8", "hot-melt"],
-  do: ["Lead out through the rear hole, 35 mm left inside.", "Driver in on its foam, tabs toward the box's roof. Tighten the four screws in turn.",
-   "Hot-melt the rear hole from outside. Then contacts into the housing: red-marked wire over the square pad."],
-  link: EL, base: ["SPKBOX_L", "SPKBOX_R"], view: FI,
-  move: [{n: ["SPK_L"], from: fwd(50)}, {n: ["SPK_R"], from: fwd(50), w: "same"}, {n: ["FOAM_spk_L_env", "FOAM_spk_R_env"], from: fwd(50), c: "dark", w: "same"}, {f: "b3", p: at(DRV, fwd(-.8)), d: REAR, far: 72}]},
- {s: "Base", t: "Boxes onto the base", need: ["4 M3 × 8"],
-  do: ["Right box: straight down.", "Left box: set it down 50 mm in front, slide it back over the USB plug.", "Screws from below."],
-  warn: "Nothing may press on the USB plug or its cable.",
-  base: LOWER, view: FI,
-  move: [{n: ["SPKBOX_R", "SPK_R"], from: up(60)}, {n: ["SPKBOX_L", "SPK_L"], from: add(fwd(50), up(40)), via: [fwd(50)]}, {f: "b3", p: at(FLOOR, up(.5)), d: UP}]},
- {s: "Base", t: "Radar onto its holder", need: ["2 M2 × 6", "1 cable tie"],
-  do: ["Antenna side toward the holder's three feet. Stop when the heads touch.", "Tie the lead in the top slot, 10 mm slack behind the radar."],
-  base: ["RADAR_HOLDER"], view: BI, move: [{n: ["LD2410C_env_F"], from: fwd(-28)}, {n: m2(8, 10), from: fwd(-48), c: "screw"}]},
+ {s: "Base", t: "Raspberry Pi", need: ["4 M2.5 × 6", "microSD card", "90° adapter", "Pi power cable"], pics: [
+  {say: "Cooler on. microSD card into the slot underneath.", base: ["PI5_F"], move: [{n: ["PI5_F_cooler"], from: up(32), slow: 1.5}, {n: ["SD_CARD"], from: [-24, 0, 0], c: "b"}], view: [-.7, -.55, .55], fit: ["PI5_F", [-68, -57, -128]]},
+  {say: "Adapter into the power socket, its opening toward the left speaker.", move: [{n: ["PI_ADAPTER"], from: fwd(-28), slow: 1.5}], view: [.35, -.85, .5], fit: ["PI5_F"], close: ["PI_ADAPTER", [22, -110, -120], [-60, -60, -100]], marks: [["power socket", [-32, -80, -104]]]},
+  {say: "Power cable into the adapter. It cannot go in later.", move: [{n: ["LEAD_PI_POWER@back"], from: [48, 0, 0], slow: 1.5}], view: [.35, -.85, .5], fit: ["PI5_F", "PI_ADAPTER"]},
+  {say: "All of it straight down onto the posts.", base: BASE, move: [{n: [...PI5, "SD_CARD", "PI_ADAPTER"], from: up(45), slow: 2, c: "own"}, {n: ["LEAD_PI_POWER@back"], from: up(45), slow: 2, w: "same"}], view: [.35, -.85, .5], fit: ["FLOOR_PLATE", "PI5_F"]},
+  {say: "Four M2.5 × 6.", move: [{f: "c25", p: at(PI, up(1.4)), d: DOWN, far: 80, slow: 2}], view: [.25, -.45, 1], fit: ["PI5_F"]}]},
+ {s: "Base", t: "ReSpeaker's USB cable", need: ["flat USB cable", "Kapton"], warn: "Fold the cable only once.", pics: [
+  {say: "Kapton on the USB-A plug's bare back. The cable must leave the plug toward the back of the Pi; if not, use the S3J-T2G cable.", fold: {flat: "usba", folds: [[6.6, 45, 1]], step: "mark"}},
+  {say: "Fold at 45°, 6.6 mm behind the sleeve, free part away from Ethernet. Tape the fold.", fold: {flat: "usba", folds: [[6.6, 45, 1]], step: 0, tape: true}},
+  {say: "Into the lower blue port, beside Ethernet.", base: [...BASE, ...PI5, "PI_ADAPTER", "LEAD_PI_POWER@back"], move: [{n: ["USBA_plug_env", "LEAD_USB_RESP@back"], from: fwd(35), slow: 1.5}], view: [.95, .25, .4], fit: ["PI5_F", "USBA_plug_env"], close: ["USBA_plug_env", [42, -30, -110], [42, -80, -104]], marks: [["Ethernet", [44, -70, -116]], ["lower blue", [54, -52, -128]]]}]},
+ {s: "Base", t: "Inlet board", need: ["2 M3 × 8", "2 M2 × 6"], warn: "No component may lie under a head.", base: [...BASE, ...PI5, ...PIC, "PI_ADAPTER"], view: [.55, -.65, .75], fit: ["CRADLE_5807", [0, -95, -85], ...at(CRADLE, up(20))], pics: [
+  {say: "Cradle onto its two posts.", move: [{n: ["CRADLE_5807"], from: up(35)}]},
+  {say: "Two M3 × 8.", move: [{f: "b3", p: at(CRADLE, up(-.75)), d: DOWN, far: 40}]},
+  {say: "Board down in front of the cradle, then back under its roof.", move: [{n: ["PD_5807_env", "LEAD_PIGTAIL_20V@loose"], from: add(fwd(7), up(35)), via: [fwd(7)], c: "b", slow: 2}]},
+  {say: "Two M2 × 6 straight down through the slots in the roof. Stop when the heads touch.", move: [{n: m2(4, 5), from: up(40), c: "screw", slow: 1.5}], view: [-.4, -.45, .9]},
+  {say: "Lead down past the board's edge into the clip, one wire at a time, end toward the back.", move: [{n: ["LEAD_PIGTAIL_20V"], st: ["loose", "over", "back"], slow: 2}], view: [.95, -.35, .6], fit: ["CRADLE_5807", [12, -112, -95]], close: ["CRADLE_5807"], marks: [["clip", wd(20, -69, 17)]]}]},
+ {s: "Base", t: "Speaker drivers", need: ["8 M3 × 8", "poster putty"], link: EL, base: [], ghost: ["SPKBOX_L", "SPKBOX_R"], ...LEFT, view: [.75, .6, .35], fit: ["SPKBOX_L"], pics: [
+  {say: "Left box drawn; the right one is its mirror image. Lead in through the front, out through the rear hole.", move: [{n: ["SPK_L"], from: DR0, to: DR0, slow: 3, c: "own"}, {n: ["SPK_R"], from: DR0R, to: DR0R, slow: 3, w: "same", c: "own"},
+    {n: ["LEAD_SPK_L_in"], on: 0, thread: THREAD(x => x), slow: 3, w: "same"}, {n: ["LEAD_SPK_R_in"], on: 1, thread: THREAD(mir), slow: 3, w: "same"}], fit: ["SPKBOX_L", [66, 45, -100], [60, -115, -100]], marks: [["rear hole", HOLES[0]]]},
+  {say: "Driver leaned back, top edge with the tabs in first, then the bottom. 35 mm of lead stays inside.", move: [{n: ["SPK_L"], from: DR0, via: [[1, 24, -4, 38, 18, -15], [1, 16.4, -1.9, 28, 13, -10], [.2, 8.2, -2.1, 8, 13, -4], [.1, 6.5, -2.1, 6, 10, -1]], slow: 3},
+    {n: ["SPK_R"], from: [-.9, 48, -9, 40, -20, 15], via: [[-1, 24, -4, 38, -18, 15], [-1, 16.4, -1.9, 28, -13, 10], [-.2, 8.2, -2.1, 8, -13, 4], [-.1, 6.5, -2.1, 6, -10, 1]], slow: 3, w: "same"}, {n: ["LEAD_SPK_L_in"], on: 4, slow: 3, w: "same"}, {n: ["LEAD_SPK_R_in"], on: 5, slow: 3, w: "same"}], view: [.9, .25, .3], fit: ["SPKBOX_L", [66, 25, -100]]},
+  {say: "Four M3 × 8, tightened in turn.", move: [{f: "b3", p: at(DRV, fwd(-.8)), d: REAR, far: 50, slow: 2}], view: [.5, .85, .35]},
+  {say: "Putty into the rear hole round the lead, from outside. It must be airtight.", move: [{n: ["SEAL_L", "SEAL_R"], from: [0, -22, 0], c: "own"}], view: [.55, -.8, .3], fit: ["SPKBOX_L"], close: [[45, -95, -90], [75, -75, -112]]},
+  {say: "Contacts into the housing until they click. Red-marked wire on the side shown.", move: [{n: ["SPK_XH_L", "SPK_XH_R"], from: [0, -20, 0], c: "own"}], view: [.35, -.35, .9], fit: [[45, -170, -104], [75, -120, -104]], marks: [["red mark", [71, -128, -102]]]},
+  {say: "Lead up the back and into the clip on the roof, one wire at a time.", move: [{n: ["LEAD_SPK_L"], st: ["straight", "upright", "back"], off: ["LEAD_SPK_L_in", "SPK_XH_L"], slow: 2}, {n: ["LEAD_SPK_R"], st: ["straight", "upright", "back"], off: ["LEAD_SPK_R_in", "SPK_XH_R"], slow: 2, w: "same"}], view: [.6, -.75, .5], fit: ["SPKBOX_L", wd(60, -80, 95)], marks: [["clip", wd(70, -49, 84)]]}]},
+ {s: "Base", t: "Boxes onto the base", need: ["4 M3 × 8"], warn: "Nothing may press on the USB plug or its cable.", base: [...LOWER, ...PIC, "LEAD_PIGTAIL_20V@back"], view: [.9, .55, .45], fit: ["FLOOR_PLATE", ...BOXES], pics: [
+  {say: "Right box: straight down.", move: [{n: ["SPKBOX_R", "SPK_R", "SEAL_R", "LEAD_SPK_R@back"], from: up(60)}], view: [-.7, .7, .45]},
+  {say: "Left box: down, 50 mm in front of its place.", move: [{n: ["SPKBOX_L", "SPK_L", "SEAL_L", "LEAD_SPK_L@back"], from: add(fwd(50), up(40)), to: fwd(50)}], marks: [["50 mm", add([66, -14, -136], fwd(25)), .5]]},
+  {say: "Slide it back, over the USB plug.", move: [{n: ["SPKBOX_L", "SPK_L", "SEAL_L", "LEAD_SPK_L@back"], from: fwd(50), slow: 2}], marks: [["USB plug", [52, -40, -116]]]},
+  {say: "Four M3 × 8 from below.", move: [{f: "b3", p: at(FLOOR, up(.5)), d: UP, slow: 2}], view: [.6, .5, -.75]}]},
+ {s: "Base", t: "Radar onto its holder", need: ["2 M2 × 6"], base: ["RADAR_HOLDER"], view: BI, fit: ["RADAR_HOLDER"], pics: [
+  {say: "Antenna side toward the holder.", move: [{n: ["LD2410C_env_F", "LEAD_RADAR@loose"], from: fwd(-28)}]},
+  {say: "Two M2 × 6. Stop when the heads touch.", move: [{n: m2(8, 10), from: fwd(-32), c: "screw", slow: 1.5}]},
+  {say: "Lead into the clip, one wire at a time, end toward the middle.", move: [{n: ["LEAD_RADAR"], st: ["loose", "over", "back"], slow: 2}], view: [.35, -.8, .75], marks: [["clip", wd(16, -10, 52)]]}]},
 
- {s: "Display", t: "Carrier onto the display", need: ["4 M2.5 × 5"],
-  do: ["Display face down, ribbon connector on your right.", "Carrier on, arrow toward the top."], warn: "It also fits upside down.",
-  base: LCD, view: BI, move: [{n: ["RESP_CARRIER"], from: [0, -40, 0]}, {f: "c25", p: [[39, -17.2, -2.93], [-19, -17.2, -2.93], [39, -17.2, -51.93], [-19, -17.2, -51.93]], d: OUT, far: 66}],
-  marks: [["top", [-2.5, -4, 36]], ["ribbon connector", [72, -4, -27]]]},
- {s: "Display", t: "ReSpeaker", need: ["2 M2 × 6"],
-  do: ["USB-C socket toward the left speaker. Stop when the heads touch."], warn: "No component may lie under a head.",
-  base: [...LCD, "RESP_CARRIER"], view: BI, move: [{n: RESP, from: [0, -35, 0]}, {n: m2(1, 9), from: [0, -58, 0], c: "screw"}],
-  marks: [["USB-C", [47, -26, -20]]]},
- {s: "Display", t: "Display into its frame", need: [],
-  do: ["In from the front, glass flat on the ledge.", "The frame's wider border goes on the right-speaker side. It stays loose for now."],
-  base: ["SLAB_frame"], view: FI, move: [{n: [...LCD, "RESP_CARRIER", ...RESP], from: [0, 60, 0]}], marks: [["wider border", [-103, 0, -27]]]},
- {s: "Display", t: "Microphones and light sensor", need: ["2 M2 × 6", "1 mm foam"],
-  do: ["Solder a lead to each strip and beep it.", "Foam gasket, 28 × 6 mm, on each strip: clear of the pads, a hole over the microphone.", "Cap upside down: light sensor on its two pins, strips in, gasket down.", "Clamps: lug round the peg, finger under the sensor's edge."],
-  warn: "Stop when the head touches, 0.7 mm proud. Deeper comes through the cap's top.", link: EL,
-  base: ["HOUSING_F_cap"], view: [.15, .35, -1],
-  move: [{n: ["VEML_env"], from: up(-22), c: "b"}, {n: ["MIC_strip_L_env", "MIC_strip_R_env"], from: up(-22), c: "b"}, {n: ["MIC_CLAMP_L", "MIC_CLAMP_R"], from: up(-30)}, {n: m2(2, 7), from: up(-46), c: "screw"}],
-  marks: [["light sensor", [-2.5, -26, 36]], ["left", [28, -20, 36]], ["right", [-34, -20, 36]]]},
- {s: "Display", t: "Microphone leads", need: ["soldering iron"],
-  do: ["Cap beside the display's top edge. Left strip to L, right strip to R on the ReSpeaker."], link: EL,
-  base: [...DISPLAY, ...CAPS], view: [.15, -1, .25], move: [{n: ["LEAD_MIC_L", "LEAD_MIC_R"], from: [0, -25, 0]}],
-  marks: [["L", [37.4, -22, -31]], ["R", [-33.5, -22, -31]]]},
- {s: "Display", t: "Display ribbon", need: ["200 mm ribbon", "steel ruler"],
-  do: ["Contacts must be on the same face at both ends.", "Wide end into the display, contacts away from its board. Mark it at the connector's mouth and where the stiff end stops. Take it out.",
-   "Fold at the distances below, from the mouth mark; between rows, use the longer. Free part always toward the middle: 1st down along the display, 2nd back toward the door, 3rd straight down.", "Plug in, close the latch."],
-  warn: "Fold once only. Stiff end more than 3.8 mm past the mark: stop.",
+ {s: "Display", t: "Carrier onto the display", need: ["4 M2.5 × 5"], warn: "It also fits upside down.", base: LCD, view: BI, pics: [
+  {say: "Display on its face, ribbon connector on your right. Carrier on, arrow toward the top.", move: [{n: ["RESP_CARRIER"], from: [0, -40, 0], slow: 1.5}], marks: [["top ↑", [-2.5, -20, 36]], ["ribbon connector", [72, -4, -27]]]},
+  {say: "Four M2.5 × 5.", move: [{f: "c25", p: [[39, -17.2, -2.93], [-19, -17.2, -2.93], [39, -17.2, -51.93], [-19, -17.2, -51.93]], d: OUT, far: 66, slow: 2}], fit: ["LCD_board", "RESP_CARRIER"]}]},
+ {s: "Display", t: "Display into its frame", need: [], base: ["SLAB_frame"], view: FI, pics: [
+  {say: "In from the front, glass flat on the ledge, the frame's wider border on the right-speaker side. It stays loose for now.", move: [{n: [...LCD, "RESP_CARRIER"], from: [0, 60, 0], slow: 1.5}], marks: [["wider border", [-103, 0, -27]]]}]},
+ {s: "Display", t: "Microphone leads", need: ["soldering iron"], warn: "Before the ReSpeaker goes onto the carrier: the carrier covers these pads.", link: EL,
+  table: [["Strip", "Wire", "ReSpeaker"], ["1", "red mark", "pad 1"], ["2", "black", "pad 4, bridged to 6"], ["3", "white mark", "pad 2"], ["4", "grey mark", "pad 5"], ["5", "orange mark", "pad 3"]],
+  base: ["RESP_pcb", "RESP_top_env", "RESP_pads", {n: STRIPS, at: R30}], view: [-.12, 1, -.35], pics: [
+  {say: "Lay each strip in the cap once. Mark the edge that faces the screen, L and R. Take them out.", base: ["HOUSING_F_cap"], move: [{n: STRIPS, from: up(-24), slow: 1.5}, {n: ["MARK_STRIPS"], from: [0, 0, 0], c: "own"}], view: [.12, .5, -1], fit: ["HOUSING_F_cap"], close: STRIPS, marks: [["L", [21, -10, 36]], ["R", [-26, -10, 36]], ["screen side", [-2.5, -6, 34]]]},
+  {say: "Left strip: five wires, in the order of the table.", base: ["RESP_pcb", "RESP_top_env", "RESP_pads", {n: STRIPS, at: R30}], move: [{n: ["LEAD_MIC_L"], st: ["free", "tosolder"], slow: 1.5}], solder: [micPads(1).map(p => add(p, R30)), [.3, .5, -.8]], view: [.1, .75, -.65], fit: [[38, -20, 74], [4, -20, 46]], close: [[17, -12, 62], [8, -26, 72]], marks: [["1", [16, -21.1, 68.6]], ["5", [16, -16.7, 67.6]]]},
+  {say: "Right strip: the same.", move: [{n: ["LEAD_MIC_R"], st: ["free", "tosolder"], slow: 1.5}], solder: [micPads(-1).map(p => add(p, R30)), [.3, .5, -.8]], view: [.1, .75, -.65], fit: [[-8, -20, 74], [-42, -20, 46]], close: [[-12, -12, 62], [-21, -26, 72]], marks: [["1", [-21, -21.1, 68.6]], ["5", [-21, -16.7, 67.6]]]},
+  {say: "ReSpeaker upside down, its own two microphones off. Left strip's lead to the pads marked L.", move: [{n: ["LEAD_MIC_L"], st: ["tosolder", "side"], slow: 1.5}], solder: [respPads(1), [.3, .8, .4]], view: [.05, 1, .1], fit: ["RESP_pcb"], close: [[40.5, -22, -27], [32, -22, -35]], marks: MARK5(1)},
+  {say: "Right strip's lead to R. L, R and the pads may lie the other way round than drawn: go by your marks.", move: [{n: ["LEAD_MIC_R"], st: ["tosolder", "side"], slow: 1.5}], solder: [respPads(-1), [.3, .8, .4]], view: [.05, 1, .1], fit: ["RESP_pcb"], close: [[-30.5, -22, -27], [-39, -22, -35]], marks: MARK5(-1)},
+  {say: "On both, bridge pad 4 to pad 6, clear of 5.", move: [{n: ["RESP_bridge"], from: [0, 0, 0], c: "own"}], view: [.05, 1, .1], fit: ["RESP_pcb"], close: [[40.5, -22, -27], [32, -22, -35]], marks: [["4", add(FOOT_AT(1), [2.9, 0, -1.2])], ["6", add(FOOT_AT(1), [-2.9, 0, -1.2])]]},
+  {say: "Beep every wire, end to end.", beep: both(s => micPads(s).map((p, i) => [add(p, R30), respPads(s)[i], (s > 0 ? "left " : "right ") + (i + 1)])).flat(), view: [-.12, 1, -.35], fit: [[44, -20, 74], [-42, -20, -48]]}]},
+ {s: "Display", t: "Microphones and light sensor", need: ["2 M2 × 6", "1 mm foam"], warn: "Stop when the head touches, 0.7 mm proud. Deeper comes through the cap's top.", view: [.12, .5, -1], fit: ["HOUSING_F_cap"],
+  pics: [
+  {say: "Foam gasket, 28 × 6 mm, on each strip's bare side, a hole over the microphone, clear of the pads.", base: [{n: STRIPS, at: R30}, "LEAD_MIC_L@side", "LEAD_MIC_R@side"], move: [{n: ["GASKET_L", "GASKET_R"], from: [0, 0, 44], to: R30, c: "own", slow: 1.5}], view: [.15, .75, .7], fit: [[36, -18, 71], [-41, -18, 71]], marks: [["hole", [33, -18.8, 74]], ["hole", [-38, -18.8, 74]]]},
+  {say: "Cap upside down. Light sensor onto its two pins.", base: [{n: ["HOUSING_F_cap"], at: R30}], move: [{n: ["VEML_env"], from: add(add(up(-5.6), fwd(-34)), R30), via: [add(add(up(-5.6), fwd(-1.8)), R30), add(up(-2.6), R30)], to: R30, c: "b", slow: 1.5}], close: [[-22, -40, 66], [16, -10, 66]]},
+  {say: "Strips in, foam down, the ReSpeaker beside the cap on its leads.", move: [{n: [...STRIPS, "GASKET_L", "GASKET_R"], from: add(up(-22), R30), to: R30, c: "b"}, {n: ["LEAD_MIC_L@side", "LEAD_MIC_R@side", "RESP_pcb", "RESP_top_env"], from: up(-22), w: "same", c: "own"}], marks: [["left", [44, -9, 66]], ["right", [-49, -9, 66]]]},
+  {say: "Clamps: lug round the peg, finger under the sensor's edge.", move: [{n: ["MIC_CLAMP_L", "MIC_CLAMP_R"], from: add(up(-30), R30), to: R30, slow: 1.5}], hide: ["RESP_pcb", "RESP_top_env"]},
+  {say: "Two M2 × 6.", move: [{n: m2(2, 7), from: add(up(-36), R30), to: R30, c: "screw", slow: 1.5}], fit: [[44, -20, 66], [-50, -20, 66], [-3, -40, 62]], hide: ["RESP_pcb", "RESP_top_env"], inset: "head"}]},
+ {s: "Display", t: "ReSpeaker", need: ["2 M2 × 6"], warn: "No component may lie under a head.", base: [...LCD, "SLAB_frame", "RESP_CARRIER"], view: BI, fit: ["RESP_CARRIER", "LCD_board"], pics: [
+  {say: "Turn it over onto its two posts: USB-C socket toward the left speaker, microphone leads behind it and up over its top edge. No lead on the posts.", move: [{n: [...RESP, "LEAD_MIC_L@side", "LEAD_MIC_R@side"], from: [0, -40, 0], c: "own", slow: 1.5}, {n: [...CAPS, "GASKET_L", "GASKET_R"], from: [0, -40, 30], to: R30, w: "same", c: "own", slow: 1.5}], marks: [["USB-C", [47, -26, -20]]]},
+  {say: "Two M2 × 6. Stop when the heads touch.", move: [{n: m2(1, 9), from: [0, -58, 0], c: "screw", slow: 1.5}], glass: ["RESP_top_env"]}]},
+ {s: "Display", t: "Display ribbon", need: ["200 mm ribbon", "steel ruler"], warn: "Fold once only. Stiff end more than 3.8 mm past the mark: stop.",
   table: [["Stiff end past mark", "1st, 45°", "2nd, 45°", "3rd, 39°"], ["up to 1.5", "15.5", "24.7", "70.5"], ["2.5", "16.5", "25.8", "72.6"], ["3.3", "17.3", "26.6", "74.2"], ["3.8", "17.8", "27.1", "75.2"]],
-  base: DISPLAY, view: [.5, -.9, .25], fit: ["LEAD_DSI", "RESP_CARRIER"], move: [{n: ["LEAD_DSI"], from: [25, -15, 0]}]},
- {s: "Display", t: "Display power lead", need: ["tape"],
-  do: ["Onto the display's 4-pin header.", "Along the ReSpeaker's top edge, then straight down, 12 mm to the right-speaker side of centre. Tape it in two places."],
-  base: [...DISPLAY, "LEAD_DSI"], view: BACK, move: [{n: ["LEAD_LCD_5V"], from: [0, -30, 0]}], marks: [["4-pin header", [31, -17, -1]]]},
- {s: "Display", t: "Main board", need: ["4 M3 × 8"],
-  do: ["Microphone leads out over the top, ribbon out on the left-speaker side, power lead flat in the gap in the power module's pins.", "Start all four screws by hand. Then tape the cap to the board's back."],
-  warn: "No lead may be pinched under the board.",
-  base: [...DISPLAY, "LEAD_DSI", "LEAD_LCD_5V", "LEAD_MIC_L", "LEAD_MIC_R"], view: BI, fit: ["LCD_glass", "LEAD_DSI"], move: [{n: MAIN, from: [0, -45, 0]}, {f: "b3", p: POSTS, d: OUT, far: 88}]},
+  base: [...DISPLAY, ...SIDE], view: [.75, -.75, .3], fit: ["RESP_CARRIER", "LCD_board"], pics: [
+  {say: "Contacts on the same face at both ends. Wide end into the display, contacts away from its board. Mark it at the connector's mouth and where the stiff end stops. Take it out.", move: [{n: ["LEAD_DSI@flat"], from: [30, 0, 0], slow: 1.5}, {n: ["MARK_DSI"], from: [0, 0, 0], c: "own"}], fit: ["RESP_CARRIER", "LCD_board", [120, -9, -27]], close: [[34, -9, -16], [80, -9, -38]], marks: [["mouth", [46.5, -9, -40], .55]]},
+  {say: "All distances from the mouth mark; between two rows of the table, use the longer. 1st fold over, free part down.", fold: {flat: "ribbon", folds: [[15.5, 45, -1], [24.7, 45, 1], [70.5, 39, -1]], step: 0}},
+  {say: "2nd fold over, free part back to its first direction.", fold: {flat: "ribbon", folds: [[15.5, 45, -1], [24.7, 45, 1], [70.5, 39, -1]], step: 1}},
+  {say: "3rd fold over, free part down.", fold: {flat: "ribbon", folds: [[15.5, 45, -1], [24.7, 45, 1], [70.5, 39, -1]], step: 2}},
+  {say: "Plug in, close the latch. Free part toward the middle.", move: [{n: ["LEAD_DSI@side"], from: [25, 0, 0], off: ["LEAD_DSI@flat", "MARK_DSI"], slow: 1.5}], fit: ["RESP_CARRIER", "LCD_board", [80, -51, -84]], marks: [["1st", [52, -17, -17]], ["2nd", [51, -29, -47]], ["3rd", [64, -45.5, -24]]]}]},
+ {s: "Display", t: "Display power lead", need: ["tape"], base: [...DISPLAY, "LEAD_DSI@side", ...SIDE], view: BACK, fit: ["RESP_CARRIER", "LCD_board", "LEAD_LCD_5V"], pics: [
+  {say: "Onto the display's 4-pin header, red wire on the outside.", move: [{n: ["LEAD_LCD_5V@hang"], from: [0, -30, 0], slow: 1.5}], close: [[50, -20, 14], [10, -20, -22]], marks: [["4-pin header", [31, -17, 8]]]},
+  {say: "Along the ReSpeaker's top edge, then straight down. Tape in two places.", move: [{n: ["TAPE_5V"], from: [0, -24, 0], c: "own"}], marks: [["12 mm right of centre", [-22, -29, -52]]]}]},
+ {s: "Display", t: "Main board", need: ["4 M3 × 8", "tape"], warn: "No lead may be pinched under the board.", base: [...DISPLAY, "LEAD_DSI@side", "LEAD_LCD_5V@hang", "TAPE_5V", ...SIDE], view: BI, fit: ["LCD_glass"], pics: [
+  {say: "Board on: microphone leads out over the top, ribbon out on the left-speaker side, power lead flat in the gap in the power module's pins.", move: [{n: [...MAIN, ...q(PIL, "hang")], from: [0, -45, 0], slow: 2}], fit: ["LCD_board", "MAIN_pcb"]},
+  {say: "Four M3 × 8: start all by hand, then tighten.", move: [{f: "b3", p: POSTS, d: OUT, far: 88, slow: 2}], fit: ["MAIN_pcb"]},
+  {say: "Tape the cap to the board's back.", move: [{n: ["TAPE_CAP"], from: [0, -24, 0], c: "own"}], view: [.25, -1, .3], fit: ["MAIN_pcb", {n: "HOUSING_F_cap", at: R30}]}]},
 
- {s: "Shell", t: "Grommet", need: ["2 M2 × 6"],
-  do: ["In from outside, sleeve through the opening. Screws from inside; stop when the heads touch."],
-  base: [], ghost: ["HOUSING_F_door"], view: [.5, .75, .55], fit: ["GROMMET_usbc_F", ...m2(3, 6)], move: [{n: ["GROMMET_usbc_F"], from: fwd(-35)}, {n: m2(3, 6), from: up(28), c: "screw"}]},
- {s: "Shell", t: "BME680", need: ["1 M2 × 6", "2 mm foam", "0.5 mm foam"],
-  do: ["Lead down through the tray's slot; plug the slot with 2 mm foam. Board into the tray.", "Foam: 21 × 16 mm of the 2 mm on the board, 21 × 9 mm of the 0.5 mm on top.", "Hood down onto its two pins. Stop when the head touches."],
-  base: [], ghost: ["HOUSING_F_front"], view: [1, -.45, .4], fit: ["BME_HOOD", "BME680_env", ...m2(0)],
-  move: [{n: ["BME680_env"], from: [22, -8, 6], via: [[0, 0, 6]], c: "b"}, {n: ["FOAM_bme_env", "FOAM_bme_top_env"], from: [22, -8, 26], via: [[0, 0, 26]], c: "dark"}, {n: ["BME_HOOD"], from: [22, -8, 48], via: [[0, 0, 48]]}, {n: m2(0), from: [26, -10, -2], c: "screw"}]},
- {s: "Shell", t: "Screen plate", need: ["4 M3 × 8"],
-  do: ["Shell on its back. Plate straight down onto the two pegs.", "Start all four by hand, bottom two first. Tighten in turn."], warn: "It must not rock.",
-  base: ["HOUSING_F_front"], view: FI, move: [{n: ["HOUSING_F_plate"], from: [0, 50, 0]}, {f: "b3", p: PLATE, d: IN, far: 82}]},
- {s: "Shell", t: "Shell over the base", need: [],
-  do: ["Loose plugs over the boxes, toward the back.", "Shell forward, the door frame's lower edge against the backs of the boxes. Straight down, then slide back until it stops."], warn: "Don't catch a lead. Don't force it.",
-  base: [...LOWER, ...BOXES], view: [-.6, -.72, .42],
-  move: [{n: ["HOUSING_F_front", ...HOOD], from: add(up(95), [0, 1.6, 0]), via: [[0, 1.6, 0]]}, {n: ["HOUSING_F_plate"], from: add(up(95), [0, 1.6, 0]), via: [[0, 1.6, 0]], c: "b", w: "same"}]},
- {s: "Shell", t: "Boxes to the screen plate", need: ["2 M3 × 8"],
-  do: ["Through the door opening, key leaning 10° toward the middle."], warn: "Won't start? Pull the shell 1 mm forward and slide it back.",
-  base: [...LOWER, ...BOXES, "HOUSING_F_plate"], ghost: ["HOUSING_F_front"], view: [.3, -.9, .75], fit: ["SPKBOX_L", "SPKBOX_R"],
-  move: [{f: "b3", p: [[56.37, -16.7, -61.18], [-61.49, -16.7, -61.18]], d: null, ds: [[.174, .963, -.205], [-.174, .963, -.205]], far: 45}]},
- {s: "Shell", t: "Touch board", need: ["2 M3 × 8"],
-  do: ["Tilt it in below the screen: flat side forward, lead at the top edge.", "Right clip with its slot high, left clip with its slot low. Use the key's short arm."],
-  base: LOWER, ghost: ["HOUSING_F_front", "SPKBOX_L", "SPKBOX_R"], view: [.3, -.8, .75], fit: ["TOUCH_PCB", "TOUCH_CLIP_L", "TOUCH_CLIP_R"],
-  move: [{n: ["TOUCH_PCB", "TOUCH_components_env"], from: [0, -45, 45]}, {n: ["TOUCH_CLIP_R"], from: [0, -32, 14], c: "b"}, {f: "b3", p: [[-43, -30.5, -98.1]], d: [-1, 0, 0]}, {n: ["TOUCH_CLIP_L"], from: [0, -32, 14], c: "b"}, {f: "b3", p: [[38, -31.8, -104]], d: [1, 0, 0]}],
-  marks: [["right", [-52, -30, -84]], ["left", [47, -30, -84]]]},
- {s: "Shell", t: "Radar holder", need: ["1 M3 × 8"],
-  do: ["Push it onto the back of the touch board until all three feet touch.", "Screw into the left box: snug, not hard."],
-  base: [...LOWER, ...TOUCH], ghost: ["HOUSING_F_front", "SPKBOX_L", "SPKBOX_R"], view: [-.15, -.8, .75], fit: ["TOUCH_PCB", ...RADAR],
-  move: [{n: RADAR, from: [0, -40, 20]}, {f: "b3", p: [[34.05, -25, -82.3]], d: [1, 0, 0]}]},
- {s: "Shell", t: "Cap", need: ["4 M3 × 8"],
-  do: ["Display stays in front, on its leads. Cap in through the screen opening.", "Stand it on end, lower end 20° toward the door. Push it up through the middle of the top opening.", "Level it, lower it onto its seat, the light sensor's lead hanging inside. Screws from inside; stop when the heads touch."],
-  base: [...LOWER, ...BOXES, ...TOUCH, ...RADAR, "HOUSING_F_plate"], ghost: ["HOUSING_F_front"], view: [.75, -.7, .35],
-  move: [{n: CAPS, cap: true, slow: 3}, {f: "b3", p: CAP, d: UP}]},
+ {s: "Shell", t: "Grommet", need: ["2 M2 × 6"], base: ["HOUSING_F_door"], pics: [
+  {say: "From outside: sleeve through the opening, lugs in first, then down flat.", move: [{n: ["GROMMET_usbc_F"], from: [0, -36, 11], via: [[0, -25.5, 6, -12, 0, 0], [0, -1, 2.5, 8, 0, 0]], slow: 3}], view: [.7, -.65, .4], fit: ["HOUSING_F_door"], close: ["GROMMET_usbc_F", [0, -130, -90]]},
+  {say: "Two M2 × 6 from inside. Stop when the heads touch.", move: [{n: m2(3, 6), from: [0, 13, 22.5], c: "screw", slow: 1.5}], view: [.3, .75, .65], fit: ["HOUSING_F_door"], close: ["GROMMET_usbc_F", ...m2(3, 6)]}]},
+ {s: "Shell", t: "BME680", need: ["1 M2 × 6", "2 mm foam", "0.5 mm foam"], base: [], ghost: ["HOUSING_F_front"], view: [1, -.45, .4], fit: ["BME_HOOD", "BME680_env", ...m2(0)], pics: [
+  {say: "Shell's right wall, inside. Lead down through the tray's slot, board into the tray. Plug the slot with 2 mm foam.", move: [{n: ["BME680_env", "LEAD_BME680@back"], from: M3(32, 1), via: [M3(0, 1)], c: "b", slow: 2}], fit: ["HOUSING_F_front"], close: ["BME_HOOD", "BME680_env"]},
+  {say: "Foam on the board: 21 × 16 mm of the 2 mm, then 21 × 9 mm of the 0.5 mm.", move: [{n: ["FOAM_bme_env", "FOAM_bme_top_env"], from: add(M3(32, 1), N3(2)), via: [add(M3(0, 1), N3(2)), N3(2)], c: "dark", slow: 2}]},
+  {say: "Hood: in from the middle, just above its two pins, then down onto them.", move: [{n: ["BME_HOOD"], from: add(M3(38), N3(2.6)), via: [N3(2.6)], slow: 2}]},
+  {say: "One M2 × 6. Stop when the head touches.", move: [{n: m2(0), from: [27.8, -11, 2.3], c: "screw", slow: 1.5}]}]},
+ {s: "Shell", t: "Screen plate", need: ["4 M3 × 8"], warn: "It must not rock.", base: ["HOUSING_F_front"], view: FI, pics: [
+  {say: "Shell on its back. Plate straight down onto the two pegs.", move: [{n: ["HOUSING_F_plate"], from: [0, 50, 0], slow: 1.5}]},
+  {say: "Start all four by hand, bottom two first.", move: [{f: "b3", p: PLATE.slice(0, 2), d: IN, far: 82, slow: 1.5}, {f: "b3", p: PLATE.slice(2), d: IN, far: 82, slow: 1.5}], view: [.3, .95, .25], fit: ["HOUSING_F_plate"]}]},
+ {s: "Shell", t: "Shell over the base", need: [], warn: "Don't catch a lead. Don't force it.", base: [...LOWER, ...BOXES, ...PIC, ...TRAIL], view: [-.6, -.72, .42], fit: ["FLOOR_PLATE", "HOUSING_F_front"], pics: [
+  {say: "Loose plugs lie on the boxes' roofs. Shell straight down, held 1.6 mm forward.", move: [{n: ["HOUSING_F_front", "HOUSING_F_plate", ...HOOD, "LEAD_BME680@back"], from: add(up(95), [0, 1.6, 0]), to: [0, 1.6, 0], slow: 2}]},
+  {say: "Then slide it back until it stops, the door frame's lower edge against the backs of the boxes.", move: [{n: ["HOUSING_F_front", "HOUSING_F_plate", ...HOOD, "LEAD_BME680@back"], from: [0, 1.6, 0], slow: 1.5}], view: [-.9, -.35, .3], close: [[-101, -70, -139], [-88, -100, -118]], marks: [["1.6 mm back", [-93, -88, -112]]]}]},
+ {s: "Shell", t: "Boxes to the screen plate", need: ["2 M3 × 8"], warn: "Won't start? Pull the shell 1 mm forward and slide it back.", base: [...LOWER, ...BOXES, "HOUSING_F_plate"], ghost: ["HOUSING_F_front"], also: [...HOOD, ...PIC, ...TRAIL], view: [.3, -.9, .75], fit: ["SPKBOX_L", "SPKBOX_R"], pics: [
+  {say: "Through the door opening, one in each box, key leaning 10° toward the middle.", move: [{f: "b3", p: [[56.37, -16.7, -61.18], [-61.49, -16.7, -61.18]], d: null, ds: [[.174, .963, -.205], [-.174, .963, -.205]], far: 45, slow: 2, key: 80}], view: [.12, -.75, .75], marks: [["10°", [44, -70, -44]], ["10°", [-49, -70, -44]]]}]},
+ {s: "Shell", t: "Touch board", need: ["2 M3 × 8"], base: [...LOWER, "HOUSING_F_plate"], ghost: ["HOUSING_F_front", "SPKBOX_L", "SPKBOX_R"], also: ["SPK_L", "SPK_R", ...HOOD, ...TRAIL, "LEAD_BME680@back"], view: [.6, .75, .4], fit: ["TOUCH_PCB", "HOUSING_F_plate"], pics: [
+  {say: "Lead first, in through the screen opening, flat side forward. Then straight down behind the front wall, to the bottom.", move: [{n: ["TOUCH_PCB", "TOUCH_components_env"], from: [0, 60, 80], via: [[0, 9, 80], [0, -2, 4.5]], slow: 3},
+   {n: ["LEAD_TOUCH"], st: [{a: {p: [2, -60, -34], r: AWAY}, b: {d: [0, 60, 80]}, mid: [[2, -46, -30], [4, -20, -26], [8, 22, -8], [9.2, 36, 0], [9.4, 41.4, -4]]}, {a: {p: [2, -110, -60], r: AWAY}, b: {d: [0, 9, 80]}, mid: [[2, -94, -50], [4, -62, -34], [9, -30, -12], [9.4, -13, -5], [9.4, -9.6, -9]]}, {a: {p: [2, -140, -76], r: AWAY}, b: {d: [0, -2, 4.5]}, mid: [[2, -122, -68], [4, -80, -61], [8, -42, -62], [9.4, -22.5, -75], [9.4, -20.4, -84]]}, "loose"], slow: 3, w: "same"}]},
+  {say: "Right clip, slot high: down beside the board, then outward onto its edge. One M3 × 8, key's short arm.", move: [{n: ["TOUCH_CLIP_R"], from: add([8, 0, 0], add(fwd(-14), up(26))), via: [[8, 0, 0]], c: "b", slow: 2}, {f: "b3", p: [[-43, -30.5, -98.1]], d: [-1, 0, 0], key: 18}], view: [.3, -.8, .75], fit: ["TOUCH_PCB"], close: ["TOUCH_CLIP_R", [-20, -40, -90]], marks: [["slot high", [-46, -36, -84]]]},
+  {say: "Left clip, slot low: the same.", move: [{n: ["TOUCH_CLIP_L"], from: add([-8, 0, 0], add(fwd(-14), up(26))), via: [[-8, 0, 0]], c: "b", slow: 2}, {f: "b3", p: [[38, -31.8, -104]], d: [1, 0, 0], key: 18}], view: [-.3, -.8, .75], fit: ["TOUCH_PCB"], close: ["TOUCH_CLIP_L", [16, -40, -90]], marks: [["slot low", [41, -36, -84]]]}]},
+ {s: "Shell", t: "Radar holder", need: ["1 M3 × 8"], base: [...LOWER, ...TOUCH], ghost: ["HOUSING_F_front", "SPKBOX_L", "SPKBOX_R"], also: ["HOUSING_F_plate", "SPK_L", "SPK_R", ...HOOD], view: [-.35, -.8, .6], fit: ["TOUCH_PCB", ...RADAR], pics: [
+  {say: "In through the door opening, straight onto the back of the touch board until all three feet touch.", move: [{n: ["LEAD_TOUCH"], st: ["loose", "loose"], slow: 2}, {n: [...RADAR, "LEAD_RADAR@back"], from: [0, -50, 25], via: [fwd(-18)], slow: 2, w: "same"}], view: [-.45, -.75, .6]},
+  {say: "One M3 × 8 into the left box: snug, not hard. Key's short arm.", move: [{f: "b3", p: [[34.05, -25, -82.3]], d: [1, 0, 0], far: 17, key: 18, slow: 1.5}], close: [...RADAR]},
+  {say: "Touch lead into the clip in front of the screw, one wire at a time.", move: [{n: ["LEAD_TOUCH"], st: ["loose", "over", "back"], slow: 2}], view: [-.25, -.6, 1], close: [...RADAR, [0, -30, -86]], marks: [["touch", wd(34, 2, 60)], ["radar", wd(15, -9, 50)]]}]},
+ {s: "Shell", t: "Cap", need: ["4 M3 × 8"], base: [...LOWER, ...BOXES, ...TOUCH, ...RADAR, "HOUSING_F_plate", {n: [...DISPLAY, ...MAIN, "LEAD_DSI@curl", "LEAD_LCD_5V@hang", ...q(PIL, "hang")], at: BENCH, pv: [0, 0, 0]}], ghost: ["HOUSING_F_front"], also: HOOD, view: [.95, .35, .4], fit: ["HOUSING_F_front", "HOUSING_F_plate", "LCD_glass"], pics: [
+  {say: "Display on its face in front of the unit; tape off, the cap stays on its leads. Cap end first through the screen opening. Stand it up inside, lower end 20° toward the door. Up through the middle of the top opening, turned about 12° so the peg passes, level it, lower it onto its seat.", move: [{n: CAPS, cap: true, slow: 7}, {n: ["LEAD_MIC_L"], mic: 1, slow: 7, w: "same"}, {n: ["LEAD_MIC_R"], mic: -1, slow: 7, w: "same"}]},
+  {say: "Light sensor's lead hangs inside. Four M3 × 8 from inside; stop when the heads touch.", move: [{f: "b3", p: CAP, d: UP, slow: 2}], view: [.35, -.9, -.3], fit: ["HOUSING_F_cap"]}]},
 
- {s: "Join", t: "USB cable and leads", need: ["Kapton"],
-  do: ["Fold the USB cable once at 39°, 15 mm behind the USB-C sleeve: straight down, free part toward the middle. Tape the fold.", "Out through the screen opening and into the ReSpeaker.",
-   "Leads into the notches. A: 3- and 6-wire Pi leads, display power. B: 4-wire Pi lead. C: microphones."],
-  base: [...LOWER, "HOUSING_F_plate", ...[...DISPLAY, ...MAIN].map(n => [n, [0, 75, 0]])], ghost: ["HOUSING_F_front", "SPKBOX_L", "SPKBOX_R"], view: [.75, -.7, .4], fit: ["HOUSING_F_plate"],
-  move: [{n: ["RESP_usbc_plug_env"], from: [40, 75, 0], to: [0, 75, 0]}],
-  marks: [["A", [-19, -10, -59]], ["B", [7, -10, -59]], ["C", [-29.5, -10, 5]], ["C", [31.5, -10, 7]]]},
- {s: "Join", t: "Display into the shell", need: ["4 M3 × 5", "2.5 key"],
-  do: ["Ribbon on edge, on the left-speaker side.", "Push straight in, drawing the USB cable back through the door opening. Stop 15 mm short and look from behind: nothing pinched, ribbon not under the board. Push home.", "Screws from behind."],
-  warn: "From now on never hold the unit by the display frame.",
-  base: UNIT, ghost: ["HOUSING_F_front"], view: [.8, .5, .35],
-  move: [{n: [...DISPLAY, ...MAIN, "RESP_usbc_plug_env"], from: [0, 80, 0]}, {f: "c3", p: [[47.5, -12.8, 6.57], [-47.5, -12.8, 6.57], [47.5, -12.8, -61.43], [-47.5, -12.8, -61.43]], d: OUT, far: 45}]},
- {s: "Join", t: "Coil the microphone leads", need: ["tape"],
-  do: ["Three turns each, 19 mm across, taped. Push them up behind the screen plate, one each side of the light sensor's lead."],
-  base: [...UNIT, "RESP_CARRIER", ...MAIN, "RESP_usbc_plug_env", "LEAD_VEML"], ghost: ["HOUSING_F_front"], view: [.3, -1, .2], fit: ["MAIN_pcb", "HOUSING_F_cap"],
-  move: [{n: ["LEAD_MIC_L_coil", "LEAD_MIC_R_coil"], from: [0, -40, -12]}]},
- {s: "Join", t: "Plugs onto the Pi", need: [],
-  do: ["Four plugs, by pin number and colour."], warn: "Each also fits turned round, and pins 2 and 4 carry 5 V. Check before you press.", link: EL,
-  base: [...BASE, ...PI5, ...PIP], ghost: ["MAIN_pcb"], view: [.08, -.5, .85], fit: ["LEAD_GPIO_A1", "LEAD_GPIO_B", "PI5_F_cooler"],
-  move: ["LEAD_GPIO_A1", "LEAD_GPIO_A2", "LEAD_GPIO_B", "LEAD_LCD_5V"].map(n => ({n: [n], from: up(25)})),
-  table: [["Plug", "Pins", "Colour"], ["Main board 1 × 3", "1, 3, 5", "red at 1"], ["Main board 2 × 5", "7 to 16", "green at 8"], ["Main board 2 × 3", "35 to 40", "white at 35"], ["Display 1 × 3", "2, 4, 6", "red at 2, black at 6"]],
-  marks: [["1, 3, 5", [-47, -38, -109]], ["7 to 16", [-22.7, -40, -105]], ["35 to 40", [10, -40, -105]], ["2, 4, 6", [-47, -20, -106]]]},
- {s: "Join", t: "Plugs onto the main board", need: [],
-  do: ["Charger unplugged. In this order, each plug's mark to the board's mark.", "8, the ribbon: Pi connector nearest Ethernet, contacts toward the jack. Close its latch."],
-  warn: "20 V on a speaker socket can destroy the board.", link: EL,
-  base: [...LOWER, ...BOXES, "RESP_CARRIER", ...MAIN, ...TOUCH, ...RADAR, ...HOOD], ghost: [], view: [.1, -1, .4], fit: ["MAIN_pcb", "PI5_F"],
-  move: ["LEAD_PIGTAIL_20V", "LEAD_SPK_R", "LEAD_SPK_L", "LEAD_TOUCH", "LEAD_RADAR", "LEAD_BME680", "LEAD_VEML", "LEAD_DSI", "LEAD_PI_POWER"].map(n => ({n: [n], from: [0, -28, 0], hide: true})),
-  marks: [["1", [-8.6, -48, -58]], ["2", [-46.5, -48, -57]], ["3", [47, -48, -57]], ["4", [19.6, -48, -44]], ["5", [-48.5, -48, -36]], ["6", [-24, -52, -46]], ["7", [-9.5, -52, -40]], ["8", [2.5, -73, -99]], ["9", [31, -38, -68]]],
-  table: [["1", "20 V, the middle 2-way socket"], ["2", "right speaker"], ["3", "left speaker"], ["4", "touch"], ["5", "radar"], ["6", "BME680"], ["7", "light sensor"], ["8", "display ribbon"], ["9", "Pi power"]]},
- {s: "Join", t: "Stow the spare cable", need: ["2 cable ties"],
-  do: ["Pi power: one upright loop behind its plug, tied.", "USB: a flat roll, 17 × 25 mm, round the left speaker's lead, on edge behind the left box. Tie it loosely through the slot in the base."],
-  base: [...UNIT, "RESP_CARRIER", ...MAIN, "RESP_usbc_plug_env", "LEAD_MIC_L_coil", "LEAD_MIC_R_coil"], ghost: ["HOUSING_F_front"], view: [.4, -1, .3], fit: ["MAIN_pcb", "PI5_F", "SPKBOX_L"],
-  move: [{n: ["LEAD_PI_POWER"], from: [0, -25, 0]}, {n: ["LEAD_USB_RESP"], from: [0, -25, 0]}],
-  marks: [["Pi power", [14, -90, -78]], ["USB", [62, -86, -92]]]},
- {s: "Close", t: "Power test", need: ["charger"],
-  do: ["Charger in. Electronics page, Fit in the unit: Speakers, then Check again.", "Each speaker plays on its own side; every sensor and the ReSpeaker are listed. Charger out."],
-  warn: "PLA build: short tests only, it softens in the heat.", link: EL,
-  base: [...UNIT, ...DISPLAY, ...MAIN, "HOUSING_F_front"], view: [-.35, .9, .25], move: []},
- {s: "Close", t: "Door and feet", need: ["4 M3 × 8", "4 feet"],
-  do: ["Unit on its face, on a cloth. Door on: the magnets hold it.", "Four screws from below, then the feet."],
-  warn: "To open it later, use the hollows at the back of the base. Never pull at the grommet.",
-  base: [...UNIT, ...DISPLAY, ...MAIN, "HOUSING_F_front"], view: [.5, -.75, -.38],
-  move: [{n: ["HOUSING_F_door", "GROMMET_usbc_F"], from: [0, -55, 0]}, {f: "b3", p: at(DOORS, up(.5)), d: UP}, {n: ["FOOT_FL", "FOOT_FR", "FOOT_RL", "FOOT_RR"], from: up(-25), c: "dark"}]},
+ {s: "Join", t: "USB cable and leads", need: ["Kapton"], base: INW.base, ghost: INW.ghost, also: INW.also, view: [.8, -.62, .42], fit: ["HOUSING_F_plate"], pics: [
+  {say: "USB cable: fold it over at 39°, 15 mm behind the USB-C sleeve, free part down. Tape the fold. Fold it only once.", fold: {flat: "usbc", folds: [[15, 39, -1]], step: 0, tape: true}},
+  {say: "Hold the display in front of the opening. USB cable out through the opening and into the ReSpeaker.", move: [{n: ["LEAD_USB_RESP"], st: ["back", "turn", "inside", "through", "beside", "front"], slow: 5}, {n: ["RESP_usbc_plug_env"], from: [-9, -136.5, -98, 0, 0, 180], via: [[-20, -75, -24], [-14, -20, -20], [8, 20, 0], [8, HELD, 0]], to: [0, HELD, 0], slow: 5, w: "same"}]},
+  NOTCH("LEAD_GPIO_A1", "Pi leads, plug first, into the lower notches. A: the 3 wires,", "A"), NOTCH("LEAD_GPIO_A2", "the 6 wires,", "A"), NOTCH("LEAD_LCD_5V", "and the display power lead.", "A"), NOTCH("LEAD_GPIO_B", "B: the 4 wires.", "B"),
+  {say: "Ribbon in on the left-speaker side. The microphone leads lie in the upper notches, C.", move: [{n: ["LEAD_DSI"], st: ["held", "loop"], slow: 1.5}, {n: ["LEAD_DSI"], run: [0, 1], slow: 2.5}], view: [.85, -.55, .3], marks: [["C", [-29.5, -10, 9]], ["C", [31.5, -10, 11]]]}]},
+ {s: "Join", t: "Display into the shell", need: ["4 M3 × 5", "2.5 key"], warn: "From now on never hold the unit by the display frame.", base: [...LOWER, "HOUSING_F_plate", ...CAPS], ghost: ["HOUSING_F_front", "SPKBOX_L", "SPKBOX_R"], also: [...TOUCH, ...RADAR, ...HOOD, "LEAD_TOUCH@back"], view: [.8, -.6, .4], fit: ["HOUSING_F_plate", "RESP_CARRIER"], pics: [
+  {say: "Straight in, ribbon on edge on the left-speaker side, drawing the USB cable back through the door opening. Stop 15 mm short.", move: HOME(HELD, HALF, 3), marks: [["15 mm", [98, -2, 34], .8]]},
+  {say: "Look from behind: nothing pinched, ribbon not under the board. Push home.", move: HOME(HALF, 0, 2), view: [.45, -.9, .35]},
+  {say: "Four M3 × 5 from behind, just outside the main board's corners, through the screen plate into the display.", move: [{f: "c3", p: C3, d: OUT, ways: C3WAY, slow: 2}], view: [.33, -1, .2], fit: [[72, -12, 20], [-72, -12, 20], [72, -12, -72], [-72, -12, -72]], marks: C3.map((p, i) => ["screw", add(p, [i % 2 ? -14 : 14, -4, 0]), .5])}]},
+ {s: "Join", t: "Coil the microphone leads", need: [], base: [...UNIT, "RESP_CARRIER", ...MAIN, "RESP_usbc_plug_env", "LEAD_VEML@back"], ghost: ["HOUSING_F_front"], also: [...LCD, "SLAB_frame", ...RESP, "LEAD_USB_RESP@slack", "LEAD_DSI@up"], view: [.45, -.95, .3], fit: ["MAIN_pcb", "HOUSING_F_cap"], pics: [
+  {say: "Light sensor's lead in front of the peg. Left lead: draw the loop out over the main board, wind three turns, 19 mm across, and hang them on the peg under the cap.", move: [{n: ["LEAD_MIC_L_coil"], st: ["out", "out", "under", "over", "on", ""], slow: 3}], close: ["HOUSING_F_cap", [0, -60, 5]], marks: [["peg", wd(0, -46, 169)]]},
+  {say: "Right lead: the same, in front of it.", move: [{n: ["LEAD_MIC_R_coil"], st: ["out", "out", "under", "over", "on", ""], slow: 3}], close: ["HOUSING_F_cap", [0, -60, 5]]}]},
+ {s: "Join", t: "Plugs onto the Pi", need: [], warn: "Each also fits turned round, and pins 2 and 4 carry 5 V. Check before you press.", link: EL, head: ["Pins", "Plug", "Colour"],
+  base: [...BASE, ...PI5, ...PIP], ghost: ["MAIN_pcb"], also: [...INLET, ...BOXES, ...SHELL, ...TOUCH, ...RADAR, ...MODULE], view: [.1, .55, .75], fit: ["PI5_F_cooler", [-50, -30, -85], [20, -30, -85]], pics: [
+  PINS("LEAD_GPIO_A1", ["1, 3, 5", "main board, 1 × 3", "red at 1"], [1, 3, 5]), PINS("LEAD_GPIO_A2", ["7 to 16", "main board, 2 × 5", "green at 8"], [7, 8, 15, 16]), PINS("LEAD_GPIO_B", ["35 to 40", "main board, 2 × 3", "white at 35"], [35, 36, 39, 40]), PINS("LEAD_LCD_5V", ["2, 4, 6", "display, 1 × 3", "red at 2, black at 6"], [2, 6])]},
+ {s: "Join", t: "Plugs onto the main board", need: [], warn: "20 V on a speaker socket can destroy the board.", link: EL, lead: "Charger unplugged. In this order, each plug's mark to the board's mark.",
+  base: [...LOWER, ...BOXES, "RESP_CARRIER", ...MAIN, ...TOUCH, ...RADAR, ...HOOD, ...PIL, "LEAD_LCD_5V"], ghost: ["HOUSING_F_front"], also: ["HOUSING_F_plate", ...CAPS, ...LCD, "SLAB_frame", ...RESP, ...COILS], view: [.1, -1, .4], fit: ["MAIN_pcb", "PI5_F"], pics: [
+  SOCK("LEAD_PIGTAIL_20V", ["1", "20 V, the middle 2-way socket"], [-.05, -46, -46]), SOCK("LEAD_SPK_R", ["2", "right speaker"], [-39, -46, -46]), SOCK("LEAD_SPK_L", ["3", "left speaker"], [38.7, -46, -46]), SOCK("LEAD_TOUCH", ["4", "touch"], [12.2, -46, -42]), SOCK("LEAD_RADAR", ["5", "radar"], [-40.3, -46, -33]), SOCK("LEAD_BME680", ["6", "BME680"], [-30.4, -50, -34]), SOCK("LEAD_VEML", ["7", "light sensor"], [-.7, -50, -37]),
+  {row: ["8", "display ribbon, into the Pi connector nearest Ethernet, contacts toward the jack; close its latch"], move: [{n: ["LEAD_DSI"], st: ["up", ""], slow: 2}], close: [[40, -60, -80], [-10, -80, -120]]},
+  {row: ["9", "Pi power"], move: [{n: ["LEAD_PI_POWER"], st: ["back", "swing", "near", "slack"], slow: 3}], fit: ["MAIN_pcb", "PI5_F", [20, -130, -90]]}]},
+ {s: "Join", t: "Stow the spare cable", need: ["cable clip"], base: [...UNIT, "RESP_CARRIER", ...MAIN, "RESP_usbc_plug_env", ...COILS, ...PIL, "LEAD_LCD_5V", ...PLUGGED.filter(n => n !== "LEAD_PI_POWER")], ghost: ["HOUSING_F_front"], also: [...LCD, "SLAB_frame", ...RESP], view: [.4, -1, .3], fit: ["MAIN_pcb", "PI5_F", "SPKBOX_L"], pics: [
+  {say: "Pi power: one upright loop behind its plug.", move: [{n: ["LEAD_PI_POWER"], st: ["slack", ""], slow: 2}], close: ["CABLE_CLIP", [22, -60, -60], [24, -80, -95]]},
+  {say: "Cable clip pushed on over both strands.", move: [{n: ["CABLE_CLIP"], from: [0, -26, 0], slow: 1.5}], close: ["CABLE_CLIP", [22, -70, -65], [24, -80, -88]]},
+  {say: "USB: a flat roll, 17 × 25 mm, round the left speaker's lead. Down behind the left box, inside the wall on the base.", move: [{n: ["LEAD_USB_RESP"], st: ["slack", "above", ""], slow: 3}], view: [.55, -.85, .55], fit: ["SPKBOX_L", [40, -100, -60]], marks: [["wall", wd(52, -66, 20)]]}]},
+ {s: "Close", t: "Power test", need: ["charger"], warn: "PLA build: short tests only, it softens in the heat.", link: EL, base: [...UNIT, ...DISPLAY, ...MAIN, "HOUSING_F_front", ...PLUGGED, ...PIL, "LEAD_LCD_5V", "LEAD_USB_RESP", "CABLE_CLIP"], pics: [
+  {say: "Charger in.", move: [{n: ["CHARGER"], from: fwd(-40), c: "own", slow: 1.5}], view: [.4, -.9, .35], fit: ["HOUSING_F_front"], close: ["CRADLE_5807", [0, -150, -95]]},
+  {say: "Electronics page, Fit in the unit: Speakers. Each plays on its own side.", view: [-.2, .95, .2], fit: ["HOUSING_F_front"], marks: [["♪ left", [72, 6, -108], .1, .5], ["♪ right", [-77, 6, -108], .55]], wait: 3},
+  {say: "Then Check again: every sensor and the ReSpeaker are listed. Charger out.", view: [-.2, .95, .2], fit: ["HOUSING_F_front"], marks: [["microphones ✓", [40, -10, 48], .1], ["light sensor ✓", [-2.5, -20, 60], .25], ["BME680 ✓", [-108, -30, -20], .4], ["touch ✓", [-25, 0, -105], .55], ["radar ✓", [28, 0, -105], .7]], wait: 3}]},
+ {s: "Close", t: "Door and feet", need: ["4 M3 × 8", "4 feet"], warn: "To open it later, use the hollows at the back of the base. Never pull at the grommet.", base: [...UNIT, ...MODULE, "HOUSING_F_front", ...PLUGGED, ...PIL, "LEAD_LCD_5V", "LEAD_USB_RESP", "RESP_usbc_plug_env", "CABLE_CLIP"], view: [.5, -.75, .3], pics: [
+  {say: "Unit on its face, on a cloth. Door on: the magnets hold it.", move: [{n: ["HOUSING_F_door", "GROMMET_usbc_F", ...m2(3, 6)], from: fwd(-55), slow: 1.5}]},
+  {say: "Four M3 × 8 from below.", move: [{f: "b3", p: at(DOORS, up(.5)), d: UP, slow: 2}], view: [.4, -.6, -.75], fit: ["FLOOR_PLATE"]},
+  {say: "Four feet.", move: [{n: ["FOOT_FL", "FOOT_FR", "FOOT_RL", "FOOT_RR"], from: up(-25), c: "dark"}], view: [.4, -.6, -.75], fit: ["FLOOR_PLATE"]}]},
 ];
 
 const NAMES = {HOUSING_F_front: "Shell", HOUSING_F_plate: "Screen plate", SLAB_frame: "Display frame", HOUSING_F_door: "Door", FLOOR_PLATE: "Base plate", SPKBOX_R: "Right speaker box", SPKBOX_L: "Left speaker box",
  RESP_CARRIER: "Carrier", HOUSING_F_cap: "Cap", CRADLE_5807: "Inlet cradle", RADAR_HOLDER: "Radar holder", BME_HOOD: "BME680 hood", GROMMET_usbc_F: "Grommet", MIC_CLAMP_L: "Left microphone clamp", MIC_CLAMP_R: "Right microphone clamp",
  TOUCH_CLIP_L: "Left touch clip", TOUCH_CLIP_R: "Right touch clip", LCD_glass: "Display", LCD_board: "Display board", PI5_F: "Raspberry Pi 5", PI5_F_cooler: "Pi cooler", PD_5807_env: "Inlet board", USBA_plug_env: "USB-A plug",
- RESP_pcb: "ReSpeaker", RESP_top_env: "ReSpeaker", RESP_mic_env: "ReSpeaker", RESP_usbc_plug_env: "USB-C plug", MAIN_pcb: "Main board", MAIN_low: "Main board", MAIN_tall: "Main board", MAIN_conn: "Main board", MAIN_PS1: "Power module",
+ RESP_pcb: "ReSpeaker", RESP_top_env: "ReSpeaker", RESP_mic_env: "ReSpeaker", RESP_pads: "Emptied microphone pads", RESP_bridge: "Solder bridge, pads 4 and 6", RESP_usbc_plug_env: "USB-C plug", MAIN_pcb: "Main board", MAIN_low: "Main board", MAIN_tall: "Main board", MAIN_conn: "Main board", MAIN_PS1: "Power module",
  TOUCH_PCB: "Touch board", TOUCH_components_env: "Touch board", MIC_strip_L_env: "Left microphone strip", MIC_strip_R_env: "Right microphone strip", VEML_env: "Light sensor", BME680_env: "BME680",
  FOAM_bme_env: "2 mm foam", FOAM_bme_top_env: "0.5 mm foam", LD2410C_env_F: "Radar", SPK_L: "Left driver", SPK_R: "Right driver", FOAM_spk_L_env: "Driver's foam", FOAM_spk_R_env: "Driver's foam",
  FOOT_FL: "Foot", FOOT_FR: "Foot", FOOT_RL: "Foot", FOOT_RR: "Foot", LEAD_PIGTAIL_20V: "20 V lead", LEAD_GPIO_A1: "Pi lead, pins 1, 3, 5", LEAD_GPIO_A2: "Pi lead, pins 7 to 16", LEAD_GPIO_B: "Pi lead, pins 35 to 40", LEAD_VEML: "Light sensor lead",
  LEAD_BME680: "BME680 lead", LEAD_LCD_5V: "Display power lead", LEAD_PI_POWER: "Pi power cable", LEAD_DSI: "Display ribbon", LEAD_MIC_L: "Left microphone lead", LEAD_MIC_R: "Right microphone lead", LEAD_USB_RESP: "ReSpeaker USB cable",
  LEAD_TOUCH: "Touch lead", LEAD_RADAR: "Radar lead", LEAD_SPK_L: "Left speaker lead", LEAD_SPK_R: "Right speaker lead", SCREWS_M2x6_env: "M2 × 6",
- b3: "M3 × 8", c3: "M3 × 5", c25: "M2.5", i3: "M3 insert", i25: "M2.5 insert", mag2: "Magnet Ø8 × 2", mag1: "Magnet Ø8 × 1", drill: "1.6 drill", PI_ADAPTER: "90° adapter", LEAD_PI_POWER_free: "Pi power cable", USB_free: "ReSpeaker USB cable", LEAD_MIC_L_coil: "Left microphone lead", LEAD_MIC_R_coil: "Right microphone lead"};
+ b3: "M3 × 8", c3: "M3 × 5", c25: "M2.5", i3: "M3 insert", i25: "M2.5 insert", mag2: "Magnet Ø8 × 2", mag1: "Magnet Ø8 × 1", drill: "1.6 drill", drill4: "4.0 drill", tape: "Tape", CABLE_CLIP: "Cable clip", SD_CARD: "microSD card", SEAL_L: "Putty", SEAL_R: "Putty", SPK_XH_L: "Plug housing", SPK_XH_R: "Plug housing", GASKET_L: "Foam gasket", GASKET_R: "Foam gasket", TAPE_5V: "Tape", TAPE_CAP: "Tape", MARK_STRIPS: "Pen mark", MARK_DSI: "Pen mark", CHARGER: "Charger's plug", PI_ADAPTER: "90° adapter", LEAD_SPK_L_in: "Left speaker lead", LEAD_SPK_R_in: "Right speaker lead", LEAD_MIC_L_coil: "Left microphone lead", LEAD_MIC_R_coil: "Right microphone lead"};

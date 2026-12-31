@@ -27,6 +27,11 @@ canvas:active{cursor:grabbing}
 #fitb{position:absolute;right:10px;top:8px}
 #play{position:absolute;left:10px;right:10px;bottom:8px;display:flex;gap:10px;align-items:center}
 #stage button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;font-weight:600;cursor:pointer}
+#meter{position:absolute;left:12px;top:44px;background:#1b1d20;color:#fff;border-radius:10px;padding:8px 14px;min-width:118px;font:600 15px/1.25 "Barlow Semi Condensed",sans-serif}
+#meter b{display:block;font-size:26px}#meter span{display:block;color:#c4c9ce}
+#inset{position:absolute;right:10px;top:60px;width:132px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;font:600 15px/1.2 "Barlow Semi Condensed",sans-serif}
+#inset svg{display:block;width:100%}.pl{fill:#aeb4ba}.br{fill:#c99a2e}.sc{fill:#d23c3c}.ho{fill:var(--bg)}.ln{stroke:var(--ink);stroke-width:2;fill:none}.dm{stroke:var(--lead);stroke-width:3;fill:none}
+[data-r]{cursor:pointer}ol [data-r]{padding:4px 8px;margin:0 -8px 2px;border-radius:8px}[data-r].on{background:light-dark(#fdeedb,#46300f)}[data-r].done{color:var(--mute)}td:first-child{padding-left:8px}
 #t{flex:1;min-height:44px;accent-color:var(--step);background:none;max-width:520px}
 #txt{padding:12px 16px 14px;overflow:auto;max-height:42vh}
 h2{font-size:27px;line-height:1.08;margin:0 0 8px;text-wrap:balance}
@@ -50,14 +55,17 @@ button:disabled{opacity:.35;cursor:default}
 <header><h1>HA panel 3D assembly</h1><select id="pick" aria-label="Go to step"></select></header>
 <main>
  <div id="stage"><canvas id="c" aria-label="3D view of this step"></canvas><div id="marks"></div>
+  <div id="meter" hidden><span></span><b></b><span></span></div><div id="inset" hidden></div>
   <div id="tip" role="status">Loading the parts…</div><button id="fitb">Reset view</button>
   <div id="play"><button id="pl">Replay</button><input id="t" type="range" min="0" max="1000" value="0" aria-label="Movement"></div></div>
  <section id="txt" aria-live="polite"></section>
 </main>
 <nav><button id="back">Back</button><button id="next">Start</button></nav>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
-<script src="steps.js"></script>
+<script src="base.js"></script>
 <script src="wires.js"></script>
+<script src="motion.js"></script>
+<script src="steps.js"></script>
 <script src="viewer.js"></script>
 </body>
 </html>

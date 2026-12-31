@@ -77,12 +77,32 @@ def pack(p, t):
     return {"p": enc(np.round(p * 100), "<i2"), "i": enc(t.ravel(), "<u2"), "e": enc(edges(p, t), "<u2")}
 
 
+def notch(p, x0=6.5, v0=-41.0):
+    """The model's Pi cooler is a plain box. The real one leaves the two display and camera connectors free: cut that corner out,
+    or the display ribbon is drawn through it. u along the board, v toward the screen, w up; the base leans 12 degrees."""
+    s, c = np.sin(np.pi / 15), np.cos(np.pi / 15)
+    q = np.c_[p[:, 0], p[:, 1] * c - p[:, 2] * s, p[:, 1] * s + p[:, 2] * c]
+    (a, b, z0), (d, e, z1) = q.min(0), q.max(0)
+    ring = [(a, b), (x0, b), (x0, v0), (d, v0), (d, e), (a, e)]
+    P, T = [], []
+    for i in range(6):
+        g, h = ring[i], ring[(i + 1) % 6]
+        n = len(P); P += [(*g, z0), (*h, z0), (*h, z1), (*g, z1)]; T += [(n, n + 1, n + 2), (n, n + 2, n + 3)]
+    for z, turn in ((z0, -1), (z1, 1)):
+        n = len(P); P += [(*g, z) for g in ring]
+        T += [tuple(n + k for k in tri)[::turn] for tri in ((2, 0, 1), (2, 3, 4), (2, 4, 5), (2, 5, 0))]
+    P = np.array(P)
+    return np.c_[P[:, 0], P[:, 1] * c + P[:, 2] * s, -P[:, 1] * s + P[:, 2] * c], np.array(T)
+
+
 out, lcd = {}, []
 for f in sorted(os.listdir(SRC)):
     k = f[:-4]
     if not f.endswith(".bin") or k in SKIP:
         continue
     p, t = load(os.path.join(SRC, f))
+    if k == "PI5_F_cooler":
+        p, t = notch(p)
     if k in SPLIT:
         ps = list(pieces(p, t))
         ps.sort(key=lambda q: tuple(np.round(q[0].mean(0), 1)))
