@@ -9,6 +9,7 @@ const b = await chromium.launch({args: ["--use-gl=swiftshader", "--enable-webgl"
 p.on("pageerror", e => { console.error(e.message); process.exit(1); });
 await p.setContent("<canvas id=c></canvas>");
 for (const s of [text(three), text(new URL("steps.js", guide)) + text(new URL("wires.js", guide)) + text(new URL("shots.js", here)) + ";window.G={SHOTS,WIRES,INK,wireGeometry}"]) await p.addScriptTag({content: s});
+await p.evaluate(() => { G.INK.film = 0x3b4046; });   // the ribbon is light in the 3D guide; here the parts are light
 await p.evaluate(m => { window.MODEL = JSON.parse(m); }, text(new URL("model.json", guide)));
 const marks = JSON.parse(text(new URL("marks.json", site))), names = only.length ? only : await p.evaluate(() => Object.keys(G.SHOTS));
 for (const n of names) {

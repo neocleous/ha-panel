@@ -5,7 +5,7 @@ const INK = {red: 0xd3302a, black: 0x272b2f, blue: 0x1c63c4, yellow: 0xe0ad00, g
   xh: 0xf1ecdd, dupont: 0x33383d, usb: 0x3a3f45, metal: 0xb4bac0, film: 0xe6e8e2, tape: 0xd9a441};
 const line = (n, a, d) => Array.from({length: n}, (_, i) => a.map((v, k) => v + d[k] * (i - (n - 1) / 2)));
 const flat = n => Array.from({length: n}, (_, i) => [i - (n - 1) / 2, 0]);
-const pin = n => { const c = (n - 1) >> 1; return onBase(-37.33 + 2.54 * c, n % 2 ? -6.71 : -4.17, -105.4); };      // top of the housing on Pi pin n
+const pin = n => { const c = (n - 1) >> 1; return onBase(-37.33 + 2.54 * c, n % 2 ? -6.71 : -4.17, -117); };      // top of the housing on Pi pin n
 const pad = (x, z) => [x, -32.8, z];
 const mid = a => a[0].map((_, k) => a.reduce((s, p) => s + p[k], 0) / a.length);
 const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], NX = [-1, 0, 0], NZ = [0, 0, -1];
@@ -51,16 +51,16 @@ const WIRES = {
   LEAD_TOUCH: boardLead("J6", {at: [12.25, -49.64], row: Z, w: BUSM, r: .7, bend: 12, fan: [12, 12], path: [[12.25, -55.5, -52], [6, -28, -70], [9.4, -18.6, -84], [9.4, -17.9, -95.4]], to: line(4, [9.4, -17.9, -95.4], [3.5, 0, 0])}),
   LEAD_BME680: boardLead("J10", {at: [-30.45, -41.56], row: NZ, dupont: true, w: ["red", "brown/black", "blue", "yellow"].map(c => c === "brown/black" ? "black" : c), r: .7, bend: 14, path: [[-30.45, -64, -41.8], [-52, -66.5, -45.4], [-66, -50, -46], [-74.4, -50.4, -49.5], [-74, -49.6, -40]], to: line(4, [-74, -49.6, -40], [0, 1.9, -.4])}),
   LEAD_VEML: boardLead("J11", {at: [-.74, -40.45], row: X, dupont: true, w: BUS, r: .7, bend: 9, path: [[-.74, -61, -40], [-.8, -65.5, -30], [-.8, -65, -18], [-2.6, -44, 6], [-2.5, -34.3, 30], [-2.4, -32.6, 38]], to: line(4, [-2.4, -32.6, 38], [2, 0, 0])}),
-  LEAD_GPIO_A1: {r: .65, bend: 6, fan: [8, 14], side: X, w: ["red", "blue", "yellow"], from: [pad(-25.35, -54.45), pad(-25.35, -51.91), pad(-22.81, -54.45)], to: [1, 3, 5].map(pin), plugs: [["dupont", onBase(-34.79, -6.71, -119.4), X, 3, DOWN, 1]], pi: 3, solder: true,
+  LEAD_GPIO_A1: {r: .65, bend: 6, fan: [8, 14], side: X, w: ["red", "blue", "yellow"], from: [pad(-25.35, -54.45), pad(-25.35, -51.91), pad(-22.81, -54.45)], to: [1, 3, 5].map(pin), plugs: [["dupont", onBase(-34.79, -6.71, -131), X, 3, DOWN, 1]], pi: 3, solder: true,
     path: [mid([pad(-25.35, -54.45), pad(-25.35, -51.91), pad(-22.81, -54.45)]), [-24.6, -26.2, -54], [-26, -26, -63], [-34, -26.6, -92], add(pin(3), up(4)), pin(3)]},
   LEAD_GPIO_A2: {r: .65, bend: 6, fan: [9, 15], side: X, w: ["green", "purple", "black", "black", "white", "grey"], lay: [[-1, .55], [0, .55], [1, .55], [-1, -.55], [0, -.55], [1, -.55]],
     from: [pad(-22.81, -51.91), pad(-20.27, -51.91), pad(-17.73, -51.91), pad(-20.27, -54.45), pad(-17.73, -54.45), pad(-15.19, -54.45)], to: [8, 10, 14, 9, 12, 15].map(pin), solder: true,
-    plugs: [["dupont", onBase(-24.63, -5.44, -119.4), X, 5, DOWN, 2]], path: [pad(-19, -53.2), [-19, -25.8, -53.6], [-19.6, -25.6, -63], [-24, -25.6, -92], add(mid([pin(11), pin(12)]), up(5)), mid([pin(11), pin(12)])]},
+    plugs: [["dupont", onBase(-24.63, -5.44, -131), X, 5, DOWN, 2]], path: [pad(-19, -53.2), [-19, -25.8, -53.6], [-19.6, -25.6, -63], [-24, -25.6, -92], add(mid([pin(11), pin(12)]), up(5)), mid([pin(11), pin(12)])]},
   LEAD_GPIO_B: {r: .65, bend: 6, fan: [9, 14], side: X, w: ["orange", "orange", "white", "black"], lay: [[-.5, .5], [.5, .5], [-.5, -.5], [.5, -.5]],
     from: [pad(5.6, -51.91), pad(8.14, -51.91), pad(5.6, -54.45), pad(8.14, -54.45)], to: [38, 40, 35, 39].map(pin), solder: true,
-    plugs: [["dupont", onBase(8.39, -5.44, -119.4), X, 3, DOWN, 2]], path: [pad(6.87, -53.2), [6.9, -25.8, -53.6], [7, -25.6, -63], [8.2, -25.6, -92], add(mid([pin(37), pin(38)]), up(5)), mid([pin(37), pin(38)])]},
+    plugs: [["dupont", onBase(8.39, -5.44, -131), X, 3, DOWN, 2]], path: [pad(6.87, -53.2), [6.9, -25.8, -53.6], [7, -25.6, -63], [8.2, -25.6, -92], add(mid([pin(37), pin(38)]), up(5)), mid([pin(37), pin(38)])]},
   LEAD_LCD_5V: {r: .65, bend: 5, fan: [5, 9], side: X, w: ["red", "black"], from: line(2, [30.6, -19.6, -2.2], [2, 0, 0]), to: [pin(2), pin(6)],
-    plugs: [["dupont", [30.6, -12.6, -2.2], X, 2, Y, 2, 7], ["dupont", onBase(-34.79, -4.17, -119.4), X, 3, DOWN, 1]],
+    plugs: [["dupont", [30.6, -12.6, -2.2], X, 2, Y, 2, 7], ["dupont", onBase(-34.79, -4.17, -131), X, 3, DOWN, 1]],
     path: [[30.6, -19.6, -2.2], [30.6, -24.8, -2.6], [30.2, -25, -12], [-3.5, -25, -12], [-10, -28.2, -12.2], [-12.2, -28.4, -18], [-12.2, -28.2, -47], [-12.2, -25, -58], [-20, -21.8, -75], [-30.5, -22.4, -90], add(pin(4), up(5)), pin(4)]},
   LEAD_MIC_L: mic(1), LEAD_MIC_R: mic(-1), LEAD_MIC_L_coil: mic(1, true), LEAD_MIC_R_coil: mic(-1, true),
   PI_ADAPTER: {boxes: adapter.slice(0, 2)},
@@ -86,12 +86,13 @@ place("LEAD_VEML", {near: NEAR, back: {a: {p: [-3, -140, -44], r: AWAY}, mid: [[
 // Fed through the screen plate: in(h) is the lead while the display stands h in front of its seat (HELD to 0); the notches hold it at the plate
 const RUN = {}, part = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, lerp = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
 const fed = (n, x, e, head) => {
-  const p = WIRES[n].path, home = p[p.length - 1], hang = add(home, [0, -3, 20]), top = h => head ? [...p.slice(1, head).map(v => add(v, [0, h, 0])), [x, h - 28, -47]] : [[x, h - 26.3, -54]];
+  const p = WIRES[n].path, home = p[p.length - 1], hang = add(home, up(20)), top = h => head ? [...p.slice(1, head).map(v => add(v, [0, h, 0])), [x, h - 28, -47]] : [[x, h - 26.3, -54]];
   RUN[n] = h => { const g = part(48, 4, h), y = h - 26; return {a: {d: [0, h, 0]}, b: {p: lerp([e, -24, -59], hang, g), r: LIE.map(v => v * (1 - g))}, mid: [...top(h), [x, y, -59], [x, Math.min(-15, y), -58.6], lerp([(x + e) / 2, -19, -58.8], [(x + home[0]) / 2, -26.4, -74], g)]}; };
-  place(n, {hang: {b: {d: [0, -3, 20]}}, held: {a: {d: F}, b: {d: [0, HELD - 3, 20]}}, front: RUN[n](HELD),
+  place(n, {hang: {b: {d: up(20)}}, held: {a: {d: F}, b: {d: add(F, up(20))}}, front: RUN[n](HELD),
     aim: {a: {d: F}, b: {p: [e, 14, -50], r: LIE}, mid: [...top(HELD), [x, 33.5, -76], [x, 26, -80], [e, 20, -56]]}, thru: {a: {d: F}, b: {p: [e, -24, -49], r: LIE}, mid: [...top(HELD), [x, 33.5, -64], [x, 24, -66], [x, 8, -52], [x, -4, -49.5]]}});
 };
 fed("LEAD_GPIO_A1", -25, -31); fed("LEAD_GPIO_A2", -18.5, -17.5); fed("LEAD_GPIO_B", 6.9, 7); fed("LEAD_LCD_5V", -12.2, -6, 6);
+{ const m = [...WIRES.LEAD_LCD_5V.path.slice(1, 7), [-13, -25.2, -58], [-22, -23.5, -71]], h = WIRES.LEAD_LCD_5V.at; h.hang.mid = m; h.held.mid = m.map(p => add(p, F)); }
 RUN.LEAD_MIC_L = h => ({b: {d: [0, h, 0]}, mid: [[12.6, -18.9, 31], [20, -20, 18], [30, -18, 6.6], [31.5, Math.min(0, Math.max(-18, h - 20.6)), 6], [34.4, h - 20.6, 3], [36.6, h - 19.7, -12]]});
 RUN.LEAD_MIC_R = h => ({b: {d: [0, h, 0]}, mid: [[-17.6, -18.9, 31], [-23, -20, 16], [-29.5, -16, 4.2], [-29.6, Math.min(0, Math.max(-17, h - 20.6)), 4.2], [-31, h - 20.6, 3], [-31, h - 19.8, -9.5], [-31.5, h - 19.8, -19], [-34.3, h - 20, -25.5]]});
 for (const [n, s] of [["LEAD_MIC_L", 1], ["LEAD_MIC_R", -1]]) place(n, {front: RUN[n](HELD), side: {a: {d: [0, 0, 30]}}, tosolder: {a: {d: [0, 0, 30]}, b: {d: [s > 0 ? 0 : 5, 0, 18]}}, loose: {b: {d: [6 * s, 0, -14]}}});

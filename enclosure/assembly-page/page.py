@@ -185,9 +185,9 @@ SECTIONS = [
           pics=[("s11_main_board", {"1": "", "2": "", "3": "", "4": ""}, "")],
           checks=[("in-main-start", "All four screws start by hand", "Write which one does not.")]),
         S("in-pi", "Raspberry Pi onto the base plate", [
-            "Pi with its cooler onto the four posts; drive the four screws. Beside the cooler, lean the key away from it.",
-            "Push the 90° adapter into the Pi's power socket, its open end toward the left speaker.",
-            "Push the Pi power cable into the adapter. Its other end stays free.",
+            "Before the Pi goes on: push the 90° adapter into its power socket, its open end toward the left speaker.",
+            "Push the Pi power cable into the adapter: it cannot go in later. Its other end stays free.",
+            "Pi with its cooler straight down onto the four posts; drive the four screws. Beside the cooler, lean the key away from it.",
             "Try the USB-A plug in the lower blue USB port, beside the Ethernet jack: the cable must leave toward the back. If it doesn't, use the other cable (S3J-T2G). Take the plug out again.",
             "Cover the bare back of the USB-A plug with Kapton tape.",
             "Fold the cable once, 6.6 behind the plug's sleeve, at 45°, so that it turns straight up, its free part on the side away from the Ethernet jack. Tape the fold.",
@@ -198,14 +198,14 @@ SECTIONS = [
           warn=["Fold the cable once only. The left speaker box covers the plug later."]),
         S("in-inlet", "Inlet cradle and inlet board", [
             "Cradle onto its two posts: two M3 × 8.",
-            "Inlet board into the cradle. Look at its two screw holes first: no component may lie under a head.",
+            "Inlet board down in front of the cradle, then back under its roof. Look at its two screw holes first: no component may lie under a head.",
             "Two M2 × 6, the screwdriver straight down through the slots in the roof. Stop when the heads touch the board.",
         ], parts=["inlet board with its 20 V lead"], prints=["base plate", "inlet cradle"], screws={"M3 × 8": 2, "M2 × 6": 2},
           pics=[("s13_cradle_inlet", {"C": "cradle, M3 × 8", "1": "inlet board", "2": "inlet board"}, "")],
           checks=[("in-inlet-sq", "The inlet board sits square", "Loosen its two screws, straighten it, tighten.")]),
         S("in-drivers", "Speaker drivers into the boxes", [
             "If not done yet, solder each lead to its driver.",
-            "Driver in from the front on its own foam, its tabs up toward the box's roof. Lead out through the rear hole, about 35 of it left inside the box.",
+            "Driver in from the front on its own foam: lean it back, top edge with the tabs in first, then swing the bottom in. Lead out through the rear hole, about 35 of it left inside the box.",
             "Drive the four screws a little at a time, in turn, until each goes firm.",
             "Seal the rear hole round the lead with hot-melt, from outside.",
             "Push the contacts into the housing, the red-marked wire over the socket's square pad: Electronics page, Speaker leads through the boxes.",
@@ -293,7 +293,7 @@ SECTIONS = [
           checks=[("out-cloth-pegs", "Under the stretched cloth the plate still drops onto both pegs, and all four screws start by hand",
                    "Write it down: the cloth will be glued with the plate screwed on.")]),
         S("out-grommet", "Grommet onto the door", [
-            "Push the grommet in from outside, its sleeve through the door's opening.",
+            "Grommet from outside, its sleeve through the door's opening: the lugs in first, then down flat.",
             "Drive the two screws from inside, through the lugs. Stop when the heads touch.",
         ], prints=["door", "grommet"], screws={"M2 × 6": 2}, pics=[("s06_grommet", {"1": "", "2": ""}, "The door from inside")],
           checks=[("out-gro-sq", "The grommet sits square in the opening", "Loosen both screws, straighten it, tighten.")]),
@@ -377,8 +377,8 @@ SECTIONS = [
         ], screws={"M3 × 8": 2}, pics=[("s20_box_tops", {"1": "left box", "2": "right box"}, "From behind")],
           checks=[("out-tabs-start", "Both screws start by hand", "The shell isn't home. Pull it 1 forward, slide it back, try again.")]),
         S("out-touch", "Touch board and its clips", [
-            "Tilt the touch board in against the front wall, below the screen, its flat side forward, its parts and lead toward you, the lead at the top edge.",
-            "Right clip: push it onto the board, its screw slot high. Drive its screw.",
+            "Touch board in through the screen opening, lead first, its flat side forward, its parts toward the door. Then straight down behind the front wall, to the bottom.",
+            "Right clip: down beside the board, then outward onto its edge, its screw slot high. Drive its screw.",
             "Left clip: the same, its screw slot low.",
         ], parts=["touch board with its lead"], prints=["touch clips"], screws={"M3 × 8": 2},
           pics=[("s16_b_touch", {}, "The touch board from behind"), ("s21_touch_clips", {"1": "right clip, slot high", "2": "left clip, slot low"}, "From behind, the shell cut away")],
@@ -390,7 +390,7 @@ SECTIONS = [
         ], prints=["radar holder"], screws={"M3 × 8": 1}, pics=[("s22_holder", {"1": ""}, "From behind")],
           checks=[("out-rad-feet", "All three feet touch the touch board", "Loosen the screw, push the holder in, tighten. If one stands off, write which.")]),
         S("out-cap-in", "Cap into the top", [
-            "Take the tape off the cap. Bring it on its leads through the screen opening into the shell. The display stays in front.",
+            "Lay the display on its face in front of the unit. Take the tape off the cap and bring it on its leads, end first, through the screen opening.",
             "Stand the cap on end, its lower end 20° toward the door and above the Pi. Push it up through the middle of the top opening.",
             "Turn it level and lower it onto its seat. Let the light sensor's lead hang into the shell.",
             "Four screws from inside, through the door opening. Stop when the heads touch. The two at the sides take short part turns.",
