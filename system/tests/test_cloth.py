@@ -40,3 +40,22 @@ def test_cards_and_level(tmp_path):
             w.setnchannels(1), w.setsampwidth(2), w.setframerate(16000)
             w.writeframes(level.to_bytes(2, "little") * 100)
         assert cloth.peak_db(p) == want
+
+
+def test_plays_only_at_the_safe_level(monkeypatch):
+    import types
+    asked = []
+
+    def amixer(answer):
+        def run(*cmd):
+            asked.append(cmd)
+            return types.SimpleNamespace(stdout=answer)
+        return run
+
+    monkeypatch.setattr(cloth, "run", amixer("Front Left: Playback 199 [96%] [-4.00dB] [on]"))
+    assert cloth.quiet_enough("plughw:3,0"[7:-2])
+    assert asked[0][:3] == ("amixer", "-c", "3")
+    monkeypatch.setattr(cloth, "run", amixer("Front Left: Playback 207 [100%] [0.00dB] [on]"))
+    assert not cloth.quiet_enough("3")
+    monkeypatch.setattr(cloth, "run", amixer(""))
+    assert not cloth.quiet_enough("3")

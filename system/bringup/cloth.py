@@ -8,7 +8,8 @@ time and ends with four lines to keep.
 
 Works on a bench card (Raspberry Pi OS with i2c-tools and python3-serial) and
 on an installed panel, where it stops the sensor daemon and starts it again.
-It changes no setting.
+On a bench card it sets the amplifier to -4 dB before it plays: the amplifier
+starts at 0 dB, too much for the speakers.
 """
 
 import array
@@ -119,6 +120,11 @@ def card(listing, name):
     return m and f"plughw:{m[1]},0"
 
 
+def quiet_enough(card_number):
+    """Set the amplifier to -4 dB; True only when it says it is there."""
+    return "[-4.00dB]" in run("amixer", "-c", card_number, "sset", "Digital", "--", "-4.0dB").stdout
+
+
 def peak_db(path):
     from math import log10
     with wave.open(path) as w:
@@ -141,7 +147,7 @@ def microphones():
         if not mic:
             return "Microphones: the ReSpeaker is not listed"
         record = ["arecord", "-q", "-D", mic, "-f", "S16_LE", "-r", "16000", "-c", "2", "-d", "6", WAV]
-        play = ["aplay", "-q", *(["-D", amp] if amp else []), WAV]
+        play = ["aplay", "-q", "-D", amp, WAV] if amp and quiet_enough(amp[7:-2]) else None
     input("Stand 1 m in front of it. Press Enter, then say one sentence in your normal voice ")
     if os.path.exists(WAV):
         os.remove(WAV)
@@ -151,6 +157,8 @@ def microphones():
     peak = peak_db(WAV)
     if peak is None:
         return "Microphones: the recording is silent"
+    if play is None:
+        return f"Microphones: loudest {peak} dBFS, not played: the amplifier is not at -4 dB"
     print("Playing it back", flush=True)
     run(*play)
     return f"Microphones: loudest {peak} dBFS, recording in {WAV}"
