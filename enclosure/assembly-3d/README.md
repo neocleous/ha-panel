@@ -21,7 +21,7 @@ A change to a step there belongs here too. A change to `site/wires.js` or to the
 
 Every step must end on a view that shows its fasteners and where they go, and draw every lead it names.
 
-Positions of screws and inserts in `steps.js` are read from model version 92; version 93 changed only the grommet. After a model change, export again and compare them.
+Positions of screws and inserts in `steps.js` are read from model version 92; version 93 changed only the grommet. The model's Pi cooler is a plain box; `pack.py` cuts out the corner over the display connectors. After a model change, export again and compare them.
 
 ```
 python3 enclosure/assembly-3d/pack.py <folder with the .bin files>
