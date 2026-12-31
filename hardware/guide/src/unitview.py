@@ -39,16 +39,16 @@ UNIT_PARTS = [("LCD_glass", "Display"), ("MAIN_pcb", "Main board"), ("RESP_pcb",
               ("VEML_env", "Light sensor"), ("MIC_strip_L_env", "Left microphone strip"), ("MIC_strip_R_env", "Right microphone strip")]
 STANDS_FOR = {"GPIO_plugA_env": "PI5_F", "GPIO_plugB_env": "PI5_F", "RESP_usbc_plug_env": "RESP_pcb", "main": "MAIN_pcb",
               "main:J2": "MAIN_pcb"}
-# Free length and spare: harness list, seventh issue (2026-11-27), section 1.
-LEAD_LEN = {1: ("90 mm", "about 16 mm spare, in a bow"), 2: ("about 135 mm, 35 of it inside the box", "about 11 mm spare, in a bow"),
-            3: ("about 127 mm, 35 of it inside the box", "spare in a bow; its length is not in the records"),
-            4: ("118 mm", "about 15 mm spare: 10 behind the radar, 5 in the run"), 5: ("87 mm", "about 15 mm spare, in a bow"),
+# Free length and spare: harness list, seventh issue (2026-11-27), section 1; leads 1 to 5 as routed through the clips of enclosure version 94.
+LEAD_LEN = {1: ("130 mm", "through the clip on the inlet cradle"), 2: ("about 150 mm, 35 of it inside the box", "through the clip on the box's roof"),
+            3: ("about 150 mm, 35 of it inside the box", "through the clip on the box's roof"),
+            4: ("125 mm", "through the clip on the radar holder's arm"), 5: ("105 mm", "through the clip on top of the radar holder"),
             6: ("93 mm", "about 15 mm spare, in a bow"), 7: ("116 mm", "about 15 mm spare, in a bow"),
             8: ("70 mm", "about 12 mm spare, in a bow"), 9: ("70 mm", "about 12 mm spare, in a bow"),
             10: ("70 mm", "about 12 mm spare, in a bow"), 11: ("180 mm", "about 14 mm spare"),
             12: ("200 mm, bought", "an arch over the Pi's connector, 3.8 mm high at most"),
-            13: ("230 mm", "about 160 mm spare, in a bound coil of three turns behind the screen plate"),
-            14: ("230 mm", "about 164 mm spare, in a bound coil of three turns behind the screen plate"),
+            13: ("230 mm", "about 160 mm spare, in a coil of three turns on the peg under the cap"),
+            14: ("230 mm", "about 164 mm spare, in a coil of three turns on the peg under the cap"),
             15: ("200 mm, bought", "about 135 mm spare, in one upright lap behind its plug"),
             16: ("238 to 250 mm, bought", "108 to 120 mm spare, in a flat roll behind the left speaker box")}
 SPACING = 3.0                 # px between conductors
