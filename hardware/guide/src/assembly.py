@@ -133,8 +133,7 @@ def main_steps(model):
     s0805 = ["R12", "C1", "C10", "C109", "C110", "C116", "C117", "C12", "C101", "C102", "C122", "C123"]
     steps = [
         {"title": "Test-fit the 5 V power module",
-         "do": ["Set the meter to beep; find the end of the module's pin row whose four end pins beep together: that end is pin 1.",
-                f"Push the 5 V power module {sm('PS1')} into its 13 holes, pin 1 at the board's “+Vo” mark; don't solder.",
+         "do": [f"Push the 5 V power module {sm('PS1')} into its 13 holes, its six pins at the board's “+Vo”, its seven at “Vin”; it fits one way. Don't solder.",
                 "Hold it upright and look straight down."],
          "note": "Body inside its printed rectangle, clear of the capacitor and coil outlines; if not, stop.",
          "look": ["PS1", "C5", "C6", "L1"]},
@@ -234,7 +233,7 @@ def main_steps(model):
                 "Check each can's stripe, which marks −, is on the side away from the red ring."],
          "parts": ["C7", "C5", "C6"]},
         {"title": "Fit the power module",
-         "do": [f"Fit the 5 V power module {sm('PS1')}: pin 1, the end found in step 1, at the red ring and “+Vo”; upright and seated.",
+         "do": [f"Fit the 5 V power module {sm('PS1')}: its six pins at “+Vo”, its seven at “Vin”; upright and seated.",
                 "Solder the two end pins, check it is upright, then the rest."],
          "parts": ["PS1"]},
         {"title": "Trim the leads",

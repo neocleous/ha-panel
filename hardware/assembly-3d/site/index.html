@@ -44,7 +44,10 @@ button:disabled{opacity:.35;cursor:default}
 [hidden]{display:none!important}
 @media(min-width:900px){main{grid-template:minmax(0,1fr)/minmax(0,1fr) 380px}#txt{max-height:none;padding:22px 24px}h2{font-size:34px}body{font-size:17px}nav button{flex-basis:140px}}
 @media(max-width:480px){h1{display:none}select{max-width:none}}
-tr[data-r]{cursor:pointer}tr[data-r] td{padding-top:9px;padding-bottom:9px}tr.on td{color:var(--go);font-weight:700}tr.done td{color:var(--mute)}
+[data-r]{cursor:pointer}li.on{color:var(--go);font-weight:600}li.done{color:var(--mute)}#txt p{margin:0 0 6px}#txt table+ol{margin-top:10px}
+#meter{position:absolute;left:12px;top:36px;background:#24282c;color:#fff;border-radius:12px;padding:8px 10px 9px;width:142px;pointer-events:none;font-family:"Barlow Semi Condensed",sans-serif;border:3px solid #e0ad00}
+#meter.plate{border-color:#8a9399}#meter small{display:block;font-size:14px;font-weight:600;color:#d6d9dc}#meter b{display:block;background:#c9d6c2;color:#15171a;border-radius:5px;font-size:25px;line-height:36px;text-align:center;margin:4px 0;white-space:nowrap}#meter span{font-size:15px;font-weight:600}
+tr[data-r] td{padding-top:9px;padding-bottom:9px}tr.on td{color:var(--go);font-weight:700}tr.done td{color:var(--mute)}
 .tip{color:var(--mute);margin:8px 0 0}
 </style>
 </head>
@@ -52,6 +55,7 @@ tr[data-r]{cursor:pointer}tr[data-r] td{padding-top:9px;padding-bottom:9px}tr.on
 <header><h1>HA panel 3D board assembly</h1><select id="pick" aria-label="Go to step"></select></header>
 <main>
  <div id="stage"><canvas id="c" aria-label="3D view of this step"></canvas><div id="marks"></div>
+  <div id="meter" hidden><small></small><b></b><span></span></div>
   <div id="tip" role="status">Loading the parts…</div><button id="fitb">Reset view</button>
   <div id="play"><button id="pl">Replay</button><input id="t" type="range" min="0" max="1000" value="0" aria-label="Movement"></div></div>
  <section id="txt" aria-live="polite"></section>
