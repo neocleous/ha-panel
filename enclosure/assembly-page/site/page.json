@@ -3,7 +3,7 @@
  "use": [
   "This is the PLA trial: print the inside parts, fit them, then print the outside parts and build the unit.",
   "Left and right are as seen from the screen side. Lengths are in mm.",
-  "In the pictures orange is this step, grey is already there, blue is the way in or a lead, red is a screw. Numbers are screws, letters are places.",
+  "In the pictures orange is this step, grey is already there, blue is the way in, red is a screw. Leads have their own colours. Numbers are screws, letters are places.",
   "Answer each check with Yes or No. No shows what to do. Results, at the top, copies the measurements and every No, to paste in the project chat.",
   "Your answers stay on this device: use the same phone or computer all the way.",
   "The last section, Set up, is for the finished ABS panel."
@@ -1472,7 +1472,7 @@
       {
        "img": "s10_ribbon",
        "legend": {},
-       "caption": "Orange: the ribbon. Blue: the power lead, which comes next"
+       "caption": "The ribbon, folded. The red and black power lead comes next"
       },
       {
        "img": "w_lead_12",
@@ -1540,7 +1540,7 @@
       {
        "img": "s10_leads",
        "legend": {},
-       "caption": "Orange: the power lead. Blue: the ribbon"
+       "caption": "The red and black power lead, beside the ribbon"
       },
       {
        "img": "w_lead_11",
@@ -2170,7 +2170,7 @@
       {
        "img": "s27_usb_spare",
        "legend": {},
-       "caption": "Blue: the left speaker's lead"
+       "caption": "The roll goes round the left speaker's lead"
       }
      ],
      "checks": [

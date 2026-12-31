@@ -11,8 +11,8 @@ import numpy as np
 
 SRC = sys.argv[1]
 HERE = os.path.dirname(os.path.abspath(__file__))
-SPLIT = {"SCREWS_M2x6_env", "MAIN_plug_env"}          # one mesh per piece
-SKIP = {"DRV_screw_heads_env", "GPIO_plugA_env", "GPIO_plugB_env"}   # drawn by the page
+SPLIT = {"SCREWS_M2x6_env"}          # one mesh per piece
+SKIP = {"DRV_screw_heads_env", "GPIO_plugA_env", "GPIO_plugB_env"}   # drawn by site/viewer.js
 MERGE = "LCD_"                                        # the display's board and posts, one mesh
 
 

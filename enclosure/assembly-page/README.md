@@ -3,7 +3,7 @@
 The step-by-step assembly page, published as the artifact "HA panel build":
 https://claude.ai/artifact/H3KpwaGfybVUUUYroaykwQ
 
-It covers the PLA trial of model version 92, and setting up the finished panel. Covering with cloth and service come after the trial.
+It covers the PLA trial of model version 93, and setting up the finished panel. Covering with cloth and service come after the trial.
 
 | File | What it is |
 |---|---|
@@ -12,6 +12,7 @@ It covers the PLA trial of model version 92, and setting up the finished panel. 
 | `site/index.html` | the viewer |
 | `site/marks.json` | where the numbers and letters sit on each picture |
 | `site/img/` | the pictures, rendered from the model |
+| `pictures/` | `shots.js` and `render.mjs`: make the pictures that show leads, plugs or the grommet, from the 3D guide's parts |
 
 ```
 python3 enclosure/assembly-page/build.py           # check and write site/page.json

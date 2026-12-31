@@ -5,7 +5,7 @@ const INTRO = {t: "Before you start", do: [
   "Print the parts: HA panel build. Make the boards and leads: Electronics page.",
   "Tools: ball-end keys 2.0 and 2.5, small Phillips, drills 1.6 and 4.0, iron with insert tips, hot-melt, long-nose pliers, tweezers.",
   "Left and right are as seen from the screen.",
-  "Orange: this step. Red: screws. Blue: leads. Drag to turn, pinch or scroll to zoom, tap a part for its name."], link: [BUILD, EL],
+  "Orange: this step. Red: screws. Wires: their real colours, black ones with their marks. Drag to turn, pinch or scroll to zoom, tap a part for its name."], link: [BUILD, EL],
   base: [], view: [.7, .62, .35], intro: true,
   move: [{n: ["HOUSING_F_front", "HOUSING_F_plate"], c: "print", from: [0, 0, 0]}, {n: CAPS, c: "print", from: [0, 0, 60], w: "same"}, {n: [...DISPLAY, ...MAIN], c: "own", from: [0, 110, 0], w: "same"},
    {n: ["HOUSING_F_door", "GROMMET_usbc_F"], c: "print", from: [0, -90, 0], w: "same"}, {n: [...LOWER, ...BOXES, ...TOUCH, ...RADAR], c: "own", from: up(-120), w: "same"}]};
@@ -57,10 +57,11 @@ const sun = new T.DirectionalLight(0xffffff, 2.1), fill = new T.DirectionalLight
 sc.add(new T.HemisphereLight(0xffffff, 0x9a9da3, 1.5), sun, sun.target, fill, fill.target);
 const world = new T.Group(); sc.add(world);
 
-const COL = {print: 0xc3c7cc, board: 0x6f9a83, metal: 0x9ba1a8, glass: 0x33383e, a: 0xe2801a, b: 0xb5651d, screw: 0xd23c3c, lead: 0x2f6fd6, dark: 0x4a4d52, brass: 0xc99a2e, old: 0x93acd0};
-const kind = n => /^LEAD_|plug_env/.test(n) ? "old" : /^(FOAM|FOOT)/.test(n) ? "dark" : n === "LCD_glass" ? "glass" : /cooler|^SPK_|PS1|PIPWR|conn$/.test(n) ? "metal" : /pcb|PCB|PI5|_low|_tall|components|RESP_top|RESP_mic|LCD_board|PD_5807|strip|VEML_env|BME680_env|LD2410/.test(n) ? "board" : "print";
+const COL = {print: 0xc3c7cc, board: 0x6f9a83, metal: 0x9ba1a8, glass: 0x33383e, a: 0xe2801a, b: 0xb5651d, screw: 0xd23c3c, dark: 0x4a4d52, brass: 0xc99a2e, film: INK.film, usb: INK.usb};
+const kind = n => /^(FOAM|FOOT)/.test(n) ? "dark" : n === "LCD_glass" ? "glass" : /cooler|^SPK_|PS1|PIPWR|conn$/.test(n) ? "metal" : /pcb|PCB|PI5|_low|_tall|components|RESP_top|RESP_mic|LCD_board|PD_5807|strip|VEML_env|BME680_env|LD2410/.test(n) ? "board" : "print";
 const mats = {};
 const mat = (c, ghost) => mats[c + !!ghost] ||= new T.MeshStandardMaterial({color: COL[c], roughness: .72, metalness: 0, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, side: T.DoubleSide, ...(ghost ? {transparent: true, opacity: .1, depthWrite: false} : {})});
+const wireMat = new T.MeshStandardMaterial({vertexColors: true, roughness: .6, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, side: T.DoubleSide});
 const ink = new T.LineBasicMaterial({color: 0x15171a, transparent: true, opacity: .42}), inkGhost = new T.LineBasicMaterial({color: 0x808890, transparent: true, opacity: .3, depthWrite: false});
 const path = new T.LineDashedMaterial({color: 0x2f6fd6, dashSize: 3, gapSize: 2.5, transparent: true, opacity: .9});
 
@@ -89,9 +90,7 @@ function fast(k) {
   const L = [], cyl = (r, z0, z1, n = 20) => { const c = new T.CylinderGeometry(r, r, z1 - z0, n); c.rotateX(Math.PI / 2); c.translate(0, 0, (z0 + z1) / 2); L.push(c); };
   const box = (x, y, z0, z1) => { const c = new T.BoxGeometry(x, y, z1 - z0); c.translate(0, 0, (z0 + z1) / 2); L.push(c); };
   ({b3: () => { cyl(2.85, 0, 1.65); cyl(1.5, -8, 0); }, c3: () => { cyl(2.75, 0, 3); cyl(1.5, -5, 0); }, c25: () => { cyl(2.25, 0, 2.5); cyl(1.25, -6, 0); },
-    i3: () => cyl(2.3, -5.7, 0), i25: () => cyl(1.8, -5.7, 0), mag2: () => cyl(4, -1, 1), mag1: () => cyl(4, -.5, .5), drill: () => { cyl(.8, -5.3, 22); cyl(2.6, 22, 34); },
-    h13: () => box(7.6, 2.5, -9, 5), h25: () => box(12.7, 5, -9, 5), h23: () => box(7.6, 5, -9, 5),
-    usb: () => { for (const [x, y, z, a, b, c] of [[2.4, 9, 5.6, 0, -4.5, 0], [2.4, 5.6, 62, 2.4, -6.5, 28.2]]) { const g = new T.BoxGeometry(x, y, z); g.translate(a, b, c); L.push(g); } }})[k]();
+    i3: () => cyl(2.3, -5.7, 0), i25: () => cyl(1.8, -5.7, 0), mag2: () => cyl(4, -1, 1), mag1: () => cyl(4, -.5, .5), drill: () => { cyl(.8, -5.3, 22); cyl(2.6, 22, 34); }})[k]();
   const P = [], I = [], N = [], E = [];
   let o = 0, eo = 0;
   for (const c of L) {
@@ -104,7 +103,7 @@ function fast(k) {
   return geo[k] = {g, e};
 }
 function body(n, c, ghost) {
-  const q = /^[A-Z]/.test(n) ? geom(n) : fast(n), o = new T.Group(), m = new T.Mesh(q.g, mat(c, ghost)), l = new T.LineSegments(q.e, ghost ? inkGhost : ink);
+  const w = WIRES[n], q = w && !w.mesh ? geo[n] ||= wireGeometry(T, w) : /^[A-Z]/.test(n) ? geom(n) : fast(n), o = new T.Group(), m = new T.Mesh(q.g, w && !w.mesh ? wireMat : mat(w ? w.mesh : c, ghost)), l = new T.LineSegments(q.e, ghost ? inkGhost : ink);
   m.userData = {name: NAMES[n] || NAMES[n.replace(/\.\d+$/, "")] || "", ghost};
   if (ghost) m.renderOrder = 5;
   o.add(m, l);
@@ -152,7 +151,7 @@ function scene(s) {
       const seats = m.ps || m.p.map((p, i) => [p, m.d || m.ds[i]]), col = m.c || (/^i|mag/.test(m.f) ? "brass" : "screw");
       for (const [p, d] of seats) {
         const o = body(m.f, col), dir = V(d).normalize(), q = new T.Quaternion();
-        if (/^[hu]/.test(m.f)) q.setFromEuler(new T.Euler(-Math.PI / 15, 0, 0)); else q.setFromUnitVectors(new T.Vector3(0, 0, -1), dir);
+        q.setFromUnitVectors(new T.Vector3(0, 0, -1), dir);
         reg(o, [[V(p).addScaledVector(dir, -(m.far || 26)), q], [V(p), q]], !only || only.has(m.f));
         const ln = new T.Line(new T.BufferGeometry().setFromPoints([V(p).addScaledVector(dir, -(m.far || 26)), V(p)]), path); ln.computeLineDistances(); ln.userData.path = items.length - 1; world.add(ln);
       }
