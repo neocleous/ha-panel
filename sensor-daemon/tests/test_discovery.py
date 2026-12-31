@@ -36,8 +36,27 @@ def test_every_entity_has_availability():
     for topic, payload in msgs().items():
         if payload:
             cfg = json.loads(payload)
-            assert cfg["availability_topic"] == "home/panel-01/status"
-            assert cfg["payload_not_available"] == "offline"
+            assert all(a["payload_not_available"] == "offline" for a in cfg["availability"])
+            assert cfg["availability_mode"] == "all"
+            assert "availability_topic" not in cfg   # Home Assistant refuses both
+
+
+def topics(suffix, component="sensor"):
+    cfg = json.loads(msgs()[f"homeassistant/{component}/panel-01/panel-01_{suffix}/config"])
+    return [a["topic"] for a in cfg["availability"]]
+
+
+def test_a_failed_sensor_takes_only_its_own_entities_offline():
+    root = "home/panel-01/status"
+    assert topics("temperature") == [root, f"{root}/environment"]
+    assert topics("light") == [root, f"{root}/light"]
+    assert topics("button2", "binary_sensor") == [root, f"{root}/touch"]
+    assert topics("presence", "binary_sensor") == [root, f"{root}/radar"]
+    assert topics("cpu_temperature") == [root]
+
+
+def test_the_backlight_follows_the_screen_program_not_the_daemon():
+    assert topics("backlight", "switch") == ["home/panel-01/status/screen"]
 
 
 def test_proximity_is_retired():
@@ -60,3 +79,13 @@ def test_features_gate_entities():
     m = msgs({"health"})
     assert not any("presence" in t for t in m)
     assert any("cpu_temperature" in t for t in m)
+
+
+def test_restart_and_shut_down_buttons():
+    for suffix, command in (("restart", "restart"), ("shut_down", "shutdown")):
+        cfg = json.loads(msgs(set())[f"homeassistant/button/panel-01/panel-01_{suffix}/config"])
+        assert cfg["command_topic"] == "home/panel-01/system/set"
+        assert cfg["payload_press"] == command
+        assert cfg["entity_category"] == "config"
+        assert "state_topic" not in cfg
+    assert topics("restart", "button") == ["home/panel-01/status"]

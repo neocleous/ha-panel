@@ -20,13 +20,18 @@ class BME680:
         self.temperature_offset = float(temperature_offset)
         self.humidity_offset = float(humidity_offset)
         self.sensor = None
+        self._bus = None
         self.address = None
         self._available = False
         for addr in addresses:
+            bus = None
             try:
-                sensor = bme680.BME680(i2c_addr=addr, i2c_device=smbus2.SMBus(bus_number))
+                bus = smbus2.SMBus(bus_number)
+                sensor = bme680.BME680(i2c_addr=addr, i2c_device=bus)
             except Exception as e:
                 print(f"BME680: not at 0x{addr:02x} ({e})", flush=True)
+                if bus is not None:
+                    bus.close()  # looked for again and again: leave nothing open
                 continue
             try:
                 sensor.set_humidity_oversample(bme680.OS_2X)
@@ -39,19 +44,25 @@ class BME680:
                 sensor.select_gas_heater_profile(0)
             except Exception as e:
                 print(f"BME680: set-up at 0x{addr:02x} failed ({e})", flush=True)
+                bus.close()
                 continue
             self.sensor = sensor
+            self._bus = bus
             self.address = addr
             self._available = True
             print(f"BME680: initialised at 0x{addr:02x}, offsets "
                   f"{self.temperature_offset:+.1f} °C / {self.humidity_offset:+.1f} %RH", flush=True)
             break
         if not self._available:
-            print("BME680: not found — environment sensor disabled", flush=True)
+            print("BME680: not found", flush=True)
 
     @property
     def available(self):
         return self._available
+
+    def close(self):
+        if self._bus is not None:
+            self._bus.close()
 
     def read(self):
         if not self._available:

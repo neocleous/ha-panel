@@ -3,9 +3,13 @@ MQTT discovery for the panel's Home Assistant device.
 
 One device per panel, identified by PANEL_ID. The entities the first panel
 already has keep their names and unique ids, so a rebuilt panel-01 keeps its
-entities, history, automations and dashboard. Everything is published with an
-availability topic: the daemon's last will turns the whole device unavailable
-in Home Assistant if the daemon or the Pi stops.
+entities, history, automations and dashboard.
+
+Availability has two levels. <root>/status is the daemon itself: its last
+will turns the device unavailable in Home Assistant if the daemon or the Pi
+stops. <root>/status/<source> is one sensor: when it stops answering, only its
+own entities become unavailable. The backlight switch belongs to
+screen-sleep.py and follows that program's own status topic.
 
 Retired entities (hardware no longer fitted) are removed from Home Assistant
 by publishing an empty retained discovery message for them.
@@ -14,6 +18,12 @@ by publishing an empty retained discovery message for them.
 import json
 
 STATUS_SUFFIX = "status"          # <topic_root>/status: online / offline (retained)
+SCREEN = "screen"                 # <topic_root>/status/screen: system/screen-sleep.py
+DAEMON = "daemon"                 # entities the daemon answers for itself
+SYSTEM_SUFFIX = "system/set"      # <topic_root>/system/set takes the two commands below
+RESTART = "restart"
+SHUT_DOWN = "shutdown"
+SOURCES = ("environment", "light", "touch", "radar")  # hardware that can be missing
 ONLINE = "online"
 OFFLINE = "offline"
 
@@ -63,34 +73,51 @@ def _binary(name, suffix, state, device_class=None, on="on", off="off", diagnost
     return ("binary_sensor", suffix, cfg)
 
 
+def _button(name, suffix, topic, payload, device_class=None, icon=None):
+    cfg = {"name": name, "command_topic": topic, "payload_press": payload,
+           "entity_category": "config"}
+    if device_class:
+        cfg["device_class"] = device_class
+    if icon:
+        cfg["icon"] = icon
+    return ("button", suffix, cfg)
+
+
 def entities(root, features):
-    """List of (component, object id suffix, config without device/ids).
+    """{source: [(component, object id suffix, config without device/ids), ...]}.
 
     features: set of names — "environment", "light", "touch", "radar", "health".
     """
-    out = [
+    out = {SCREEN: [
         ("switch", "backlight", {
             "name": "Backlight",
             "command_topic": f"{root}/backlight/set",
             "state_topic": f"{root}/backlight/state",
             "payload_on": "on", "payload_off": "off",
         }),
-    ]
+    ], DAEMON: [
+        _button("Restart", "restart", f"{root}/{SYSTEM_SUFFIX}", RESTART, device_class="restart"),
+        _button("Shut down", "shut_down", f"{root}/{SYSTEM_SUFFIX}", SHUT_DOWN, icon="mdi:power"),
+    ]}
     if "environment" in features:
-        out += [
+        out["environment"] = [
             _sensor("Temperature", "temperature", f"{root}/sensor/temperature", "°C", "temperature"),
             _sensor("Humidity", "humidity", f"{root}/sensor/humidity", "%", "humidity"),
             _sensor("Pressure", "pressure", f"{root}/sensor/pressure", "hPa", "atmospheric_pressure"),
             _sensor("VOC", "voc", f"{root}/sensor/voc", "Ω"),
         ]
     if "light" in features:
-        out.append(_sensor("Light", "light", f"{root}/sensor/light", "lx", "illuminance"))
+        out["light"] = [
+            _sensor("Light", "light", f"{root}/sensor/light", "lx", "illuminance"),
+        ]
     if "touch" in features:
-        for n in range(4):
-            out.append(_binary(f"Button {n}", f"button{n}", f"{root}/touch/button{n}",
-                               on="pressed", off="released"))
+        out["touch"] = [
+            _binary(f"Button {n}", f"button{n}", f"{root}/touch/button{n}",
+                    on="pressed", off="released")
+            for n in range(4)
+        ]
     if "radar" in features:
-        out += [
+        out["radar"] = [
             _binary("Presence", "presence", f"{root}/radar/presence", "occupancy"),
             _sensor("Presence distance", "presence_distance", f"{root}/radar/detection_distance",
                     "cm", "distance"),
@@ -107,7 +134,7 @@ def entities(root, features):
         ]
     if "health" in features:
         h = f"{root}/health"
-        out += [
+        out["health"] = [
             _sensor("CPU temperature", "cpu_temperature", f"{h}/cpu_temperature", "°C",
                     "temperature", diagnostic=True),
             _sensor("Input voltage", "input_voltage", f"{h}/input_voltage", "V", "voltage",
@@ -143,20 +170,34 @@ def entities(root, features):
     return out
 
 
+def availability(root, source):
+    """The status topics that must all say "online" for this source's entities."""
+    daemon, own = f"{root}/{STATUS_SUFFIX}", f"{root}/{STATUS_SUFFIX}/{source}"
+    if source == SCREEN:
+        topics = [own]
+    elif source in SOURCES:
+        topics = [daemon, own]
+    else:
+        topics = [daemon]
+    return [{"topic": t, "payload_available": ONLINE, "payload_not_available": OFFLINE}
+            for t in topics]
+
+
 def discovery_messages(panel_id, root, features, sw_version=None,
                        prefix="homeassistant"):
     """(topic, payload) pairs to publish retained on every MQTT (re)connect."""
     dev = device_info(panel_id, sw_version)
     msgs = []
-    for component, suffix, cfg in entities(root, features):
-        object_id = f"{panel_id}_{suffix}"
-        payload = dict(cfg)
-        payload["unique_id"] = object_id
-        payload["availability_topic"] = f"{root}/{STATUS_SUFFIX}"
-        payload["payload_available"] = ONLINE
-        payload["payload_not_available"] = OFFLINE
-        payload["device"] = dev
-        msgs.append((f"{prefix}/{component}/{panel_id}/{object_id}/config", json.dumps(payload)))
+    for source, source_entities in entities(root, features).items():
+        for component, suffix, cfg in source_entities:
+            object_id = f"{panel_id}_{suffix}"
+            payload = dict(cfg)
+            payload["unique_id"] = object_id
+            payload["availability"] = availability(root, source)
+            payload["availability_mode"] = "all"
+            payload["device"] = dev
+            msgs.append((f"{prefix}/{component}/{panel_id}/{object_id}/config",
+                         json.dumps(payload)))
     for component, suffix in RETIRED:
         object_id = f"{panel_id}_{suffix}"
         msgs.append((f"{prefix}/{component}/{panel_id}/{object_id}/config", ""))

@@ -11,11 +11,15 @@ ADDRESSES = (0x48, 0x10)
 
 
 class VEML6030:
+    _i2c = None  # one bus, opened once: a missing sensor is looked for repeatedly
+
     def __init__(self):
         self.sensor = None
         self._available = False
         try:
-            i2c = busio.I2C(board.SCL, board.SDA)
+            if VEML6030._i2c is None:
+                VEML6030._i2c = busio.I2C(board.SCL, board.SDA)
+            i2c = VEML6030._i2c
         except Exception as e:
             print(f"VEML6030: I2C bus init failed: {e}", flush=True)
             return
@@ -28,7 +32,7 @@ class VEML6030:
             except Exception as e:
                 print(f"VEML6030: init at 0x{addr:02x} failed: {e}", flush=True)
         if not self._available:
-            print("VEML6030: not found — light sensor disabled", flush=True)
+            print("VEML6030: not found", flush=True)
             return
         # The sensor sits shaded at the column base and typically reads
         # single-digit lux indoors. The driver default (gain 1/8, 100 ms) has

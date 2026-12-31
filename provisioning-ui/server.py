@@ -5,15 +5,20 @@ Serves the provisioning UI on port 8080.
 Handles Wi-Fi connection and panel configuration.
 
 Endpoints:
-  GET  /              → index.html  (Wi-Fi network list)
+  GET  /              → index.html  (Wi-Fi network list), or configure.html
+                        when a panel without settings is already connected
   GET  /password.html → password.html
   GET  /configure.html→ configure.html
   GET  /scan          → JSON list of Wi-Fi networks
-  GET  /status        → JSON: {connected, ip, config_exists}
+  GET  /status        → JSON: {connected, ip, config_exists, wifi_only}
   GET  /panel-info    → JSON: {hostname, gateway, ip}
   POST /resolve       → Resolve hostname to IP  {host}
-  POST /connect       → Connect to Wi-Fi  {ssid, password}
+  POST /connect       → Connect to Wi-Fi  {ssid, password, security}
   POST /configure     → Write config files + reboot
+
+With --wifi-only (started by wifi_watch.py when a panel that is set up has no
+network) it serves the Wi-Fi pages alone; /configure is refused, so the
+panel's other settings cannot be changed or lost.
 """
 
 import json
@@ -24,6 +29,7 @@ import re
 import subprocess
 import sys
 import time
+import uuid
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -37,6 +43,8 @@ REPO_DIR           = PANEL_BASE / "repo"
 SENSOR_CONFIG_LINK = REPO_DIR / "sensor-daemon" / "config.py"  # symlink into repo
 UI_DIR             = Path(__file__).parent
 PORT               = 8080
+WIFI_ONLY          = False      # --wifi-only
+CONNECT_SETTLE     = 2          # seconds a new connection gets before it is checked
 
 # ── Logging ────────────────────────────────────────────────────────────────────
 # Minimal logging — never log passwords
@@ -48,7 +56,9 @@ log = logging.getLogger("provisioning")
 def run(cmd, timeout=15, check=False):
     """Run a shell command, return (returncode, stdout, stderr)."""
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        # C.UTF-8: nmcli translates its states, and network names are UTF-8.
+        r = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace",
+                           timeout=timeout, env={**os.environ, "LC_ALL": "C.UTF-8"})
         return r.returncode, r.stdout, r.stderr
     except subprocess.TimeoutExpired:
         return 1, "", "timeout"
@@ -116,10 +126,86 @@ def get_local_ip():
     return ips[0] if ips else ""
 
 
+def network_state():
+    """True if Wi-Fi or a cable is connected, None if NetworkManager does not answer.
+
+    Per device: the general state calls a panel with nothing but its loopback
+    connected, and "disconnected" contains "connected".
+    """
+    rc, out, _ = run(["nmcli", "-t", "-f", "TYPE,STATE", "device"], timeout=5)
+    if rc != 0:
+        return None
+    return any(line in ("wifi:connected", "ethernet:connected") for line in out.splitlines())
+
+
 def is_network_connected():
-    """Return True if nmcli reports connectivity."""
-    _, out, _ = run(["nmcli", "-t", "-f", "STATE,CONNECTIVITY", "general"], timeout=5)
-    return "connected" in out.lower()
+    return network_state() is True
+
+
+def split_terse(line):
+    """The fields of one `nmcli -t` line, which escapes ':' and '\\' with a '\\'."""
+    fields = [""]
+    chars = iter(line)
+    for c in chars:
+        if c == "\\":
+            fields[-1] += next(chars, "")
+        elif c == ":":
+            fields.append("")
+        else:
+            fields[-1] += c
+    return fields
+
+
+def wifi_profiles(ssid):
+    """The UUIDs of the saved connections to this network."""
+    _, out, _ = run(["nmcli", "-t", "-f", "UUID,TYPE", "connection", "show"])
+    found = []
+    for line in out.splitlines():
+        fields = split_terse(line)
+        if fields[1:] != ["802-11-wireless"]:
+            continue
+        _, name, _ = run(["nmcli", "-e", "no", "-g", "802-11-wireless.ssid",
+                          "connection", "show", "uuid", fields[0]])
+        if name.rstrip("\n") == ssid:
+            found.append(fields[0])
+    return found
+
+
+def connect_wifi(ssid, password, security):
+    """Join a network; returns None, or the error the password page has a text for.
+
+    `nmcli dev wifi connect` reuses a saved profile, and replacing the password
+    in one can leave it without its key type. So: a new profile, and only when
+    it works do the old ones for the same network go. If it does not work,
+    everything is as it was.
+    """
+    old = wifi_profiles(ssid)
+    name = f"panel-wifi-{uuid.uuid4().hex[:8]}"
+    add = ["nmcli", "connection", "add", "type", "wifi", "ifname", "*",
+           "con-name", name, "ssid", ssid]
+    if password:
+        only_wpa3 = "WPA3" in security and "WPA2" not in security
+        add += ["wifi-sec.key-mgmt", "sae" if only_wpa3 else "wpa-psk", "wifi-sec.psk", password]
+    rc, _, err = run(add)
+    if rc != 0:
+        log.warning(f"nmcli connection add failed ({rc})")
+        return "incorrect_password" if "psk" in err else "connection_failed"
+
+    rc, _, err = run(["nmcli", "-w", "45", "connection", "up", "id", name], timeout=50)
+    if rc == 0:
+        time.sleep(CONNECT_SETTLE)
+        if is_network_connected():
+            for profile in old:
+                run(["nmcli", "connection", "delete", "uuid", profile])
+            return None
+        err = "timeout"
+    run(["nmcli", "connection", "delete", "id", name])
+    log.warning(f"Could not connect to {ssid}: {err.strip()}")
+    if "ecrets were required" in err:
+        return "incorrect_password"
+    if "could not be found" in err or "No network with SSID" in err:
+        return "network_not_found"
+    return "timeout" if "imeout" in err else "connection_failed"
 
 
 # ── Request handler ────────────────────────────────────────────────────────────
@@ -168,7 +254,7 @@ class ProvisioningHandler(BaseHTTPRequestHandler):
         path = urllib.parse.urlparse(self.path).path
 
         routes = {
-            "/":                 lambda: self.send_file(UI_DIR / "index.html"),
+            "/":                 self.handle_start,
             "/index.html":       lambda: self.send_file(UI_DIR / "index.html"),
             "/password.html":    lambda: self.send_file(UI_DIR / "password.html"),
             "/configure.html":   lambda: self.send_file(UI_DIR / "configure.html"),
@@ -180,6 +266,9 @@ class ProvisioningHandler(BaseHTTPRequestHandler):
         handler = routes.get(path)
         if handler:
             handler()
+        elif path in ("/resolve", "/connect", "/configure"):
+            self.send_response(405)
+            self.end_headers()
         else:
             self.send_response(404)
             self.end_headers()
@@ -191,6 +280,8 @@ class ProvisioningHandler(BaseHTTPRequestHandler):
             self.handle_resolve()
         elif path == "/connect":
             self.handle_connect()
+        elif path == "/configure" and WIFI_ONLY:
+            self.send_json({"success": False, "error": "Only the Wi-Fi can be changed here"}, 403)
         elif path == "/configure":
             self.handle_configure()
         else:
@@ -198,6 +289,11 @@ class ProvisioningHandler(BaseHTTPRequestHandler):
             self.end_headers()
 
     # ── GET handlers ────────────────────────────────────────────────────────
+
+    def handle_start(self):
+        """The first set-up skips the Wi-Fi list when it is not (or no longer) needed."""
+        first_settings = not WIFI_ONLY and is_network_connected()
+        self.send_file(UI_DIR / ("configure.html" if first_settings else "index.html"))
 
     def handle_scan(self):
         """Scan for Wi-Fi networks via nmcli."""
@@ -208,13 +304,10 @@ class ProvisioningHandler(BaseHTTPRequestHandler):
         networks = []
         seen = set()
         for line in out.strip().splitlines():
-            # nmcli -t uses : as separator; escape : in SSID with \:
-            parts = re.split(r"(?<!\\):", line)
-            if len(parts) < 2:
+            fields = split_terse(line)
+            if len(fields) < 3:
                 continue
-            ssid     = parts[0].replace("\\:", ":").strip()
-            signal   = parts[1].strip()
-            security = parts[2].strip() if len(parts) > 2 else ""
+            ssid, signal, security = fields[0], fields[1], fields[2].strip()
 
             if not ssid or ssid in seen:
                 continue
@@ -222,7 +315,8 @@ class ProvisioningHandler(BaseHTTPRequestHandler):
             networks.append({
                 "ssid":    ssid,
                 "signal":  int(signal) if signal.isdigit() else 0,
-                "secured": bool(security and security not in ("--", "")),
+                "secured": security not in ("--", ""),
+                "security": security,
             })
 
         networks.sort(key=lambda x: x["signal"], reverse=True)
@@ -234,6 +328,7 @@ class ProvisioningHandler(BaseHTTPRequestHandler):
             "connected":     is_network_connected(),
             "ip":            get_local_ip(),
             "config_exists": CONFIG_FILE.exists(),
+            "wifi_only":     WIFI_ONLY,
         })
 
     def handle_panel_info(self):
@@ -286,28 +381,17 @@ class ProvisioningHandler(BaseHTTPRequestHandler):
         """Connect to a Wi-Fi network via nmcli."""
         try:
             data     = self.read_json()
-            ssid     = data.get("ssid", "").strip()
+            ssid     = data.get("ssid", "")
             password = data.get("password", "")
 
             if not ssid:
                 self.send_json({"success": False, "error": "SSID is required"}, 400)
                 return
 
-            cmd = ["nmcli", "dev", "wifi", "connect", ssid]
-            if password:
-                cmd += ["password", password]
-
             log.info(f"Connecting to SSID: {ssid}")
-            rc, out, err = run(cmd, timeout=30)
-
-            if rc != 0:
-                self.send_json({"success": False, "error": "Connection failed"})
-                return
-
-            # Give the connection a moment to establish
-            time.sleep(2)
-            connected = is_network_connected()
-            self.send_json({"success": connected})
+            error = connect_wifi(ssid, password, data.get("security", ""))
+            self.send_json({"success": True} if error is None
+                           else {"success": False, "error": error})
 
         except Exception as e:
             log.error(f"handle_connect error: {e}")
@@ -444,6 +528,7 @@ class ProvisioningHandler(BaseHTTPRequestHandler):
 # ── Entry point ────────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
+    WIFI_ONLY = "--wifi-only" in sys.argv[1:]
     # Bind only to localhost — provisioning UI must not be exposed on the network
     server = HTTPServer(("127.0.0.1", PORT), ProvisioningHandler)
     log.info(f"Provisioning server listening on 127.0.0.1:{PORT}")

@@ -7,23 +7,29 @@
 #
 #    Panel night (six nights a week)
 #      1. Health check, kept as the baseline
-#      2. Screen off + switch kiosk to the update splash
+#      2. Switch the kiosk to the update splash
 #      3. git reset --hard to the release branch (as the repo owner, not root)
 #      4. Sensor-config symlink, install.sh --reconcile (packages, venv,
 #         services, boot settings), restart the sensor daemon
-#      5. After a new release: reboot, then the health check again. A check that passed before and fails now rolls
-#         the panel back to the commit it came from; that release is skipped
-#         until a newer one appears.
+#      5. After a new release: reboot, then the health check again. A check that
+#         passed before and fails now, or a failed installer, rolls the panel
+#         back to the commit it came from. The release is tried once more the
+#         next night (a network hiccup looks the same as a bad release), and
+#         after a second failure it is skipped until a newer one appears.
 #
 #    System night (Sunday, or when the last one is over 8 days ago)
 #      The same frame round apt dist-upgrade and rpi-eeprom. Packages cannot be
 #      rolled back, so a failed check is only reported.
 #
+#  Every night starts by finishing a package upgrade that was interrupted, for
+#  example by a power cut: until that is done, apt refuses to install anything.
+#
 #  A check after a reboot is run by ha-panel-verify.service.
 #  The outcome goes to /var/lib/ha-panel/update-result; the sensor daemon
 #  shows it in Home Assistant as "Last update" and "Update problem".
 #
-#    update.sh            tonight's kind
+#    update.sh            tonight's kind, now
+#    update.sh --timer    the same, but only between 01:00 and 05:00
 #    update.sh --system   force a system night
 #    update.sh --panel    force a panel night
 #    update.sh --verify   finish a check left open by a reboot (at boot)
@@ -41,13 +47,25 @@
 set -euo pipefail
 
 MODE="auto"
+TIMER=0
 case "${1:-}" in
   "")        ;;
+  --timer)   TIMER=1 ;;
   --system)  MODE="system" ;;
   --panel)   MODE="panel" ;;
   --verify)  MODE="verify" ;;
-  *)         echo "Usage: update.sh [--system | --panel | --verify]" >&2; exit 2 ;;
+  *)         echo "Usage: update.sh [--timer | --system | --panel | --verify]" >&2; exit 2 ;;
 esac
+
+# The timer can fire at the wrong hour: at boot, or when the clock is corrected.
+# A panel that was off at night waits for the next one.
+if [[ ${TIMER} -eq 1 ]]; then
+  HOUR="$((10#$(date +%H)))"
+  if [[ ${HOUR} -lt 1 || ${HOUR} -gt 4 ]]; then
+    echo "Not at night: the update waits for 02:00."
+    exit 0
+  fi
+fi
 
 # The HA_PANEL_* overrides exist for the tests (system/tests/test_update.py).
 PANEL_BASE="${HA_PANEL_BASE:-/opt/ha-panel}"
@@ -56,7 +74,6 @@ RUN_DIR="${HA_PANEL_RUN:-/run}"
 MODULES_DIR="${HA_PANEL_MODULES:-/lib/modules}"
 CHECK_WAIT="${HA_PANEL_CHECK_WAIT:-180}"   # seconds the panel gets to come back
 CHECK_STEP="${HA_PANEL_CHECK_STEP:-15}"
-CONFIG_FILE="${PANEL_BASE}/config"
 SENSOR_CONFIG_CANON="${PANEL_BASE}/sensor-config.py"
 REPO_DIR="${PANEL_BASE}/repo"
 SENSOR_CONFIG_LINK="${REPO_DIR}/sensor-daemon/config.py"
@@ -69,7 +86,8 @@ RESULT_FILE="${STATE_DIR}/update-result"        # one line, read by the sensor d
 BASELINE_FILE="${STATE_DIR}/update-baseline"    # checks that failed before the update
 BASELINE_CHECK="${STATE_DIR}/update-check.sh"   # the check script the baseline used
 VERIFY_FILE="${STATE_DIR}/update-verify"        # present: a check is due after a reboot
-SKIP_FILE="${STATE_DIR}/update-skip"            # the release that was rolled back
+SKIP_FILE="${STATE_DIR}/update-skip"            # the release that was rolled back twice
+FAILED_FILE="${STATE_DIR}/update-failed"        # the release that was rolled back once
 SYSTEM_STAMP="${STATE_DIR}/last-system-upgrade"
 mkdir -p "${STATE_DIR}"
 
@@ -82,7 +100,8 @@ err()  { echo "$(date '+%Y-%m-%d %H:%M:%S') ERROR: $*" | tee -a "${LOG_FILE}" >&
 #  interactive dpkg conffile question).
 APT_OPTS=(-y -qq
   -o "Dpkg::Options::=--force-confdef"
-  -o "Dpkg::Options::=--force-confold")
+  -o "Dpkg::Options::=--force-confold"
+  -o "DPkg::Lock::Timeout=300")
 
 # ── Repo git helper ───────────────────────────────────────────────────────────
 # This script runs as root, but the repo belongs to the panel user. Root git
@@ -128,41 +147,6 @@ splash_end() {
 # path — /run is tmpfs so a reboot clears the files regardless).
 SPLASH=0
 trap '[[ ${SPLASH} -eq 0 ]] || splash_end' EXIT
-
-# ── Backlight helpers ─────────────────────────────────────────────────────────
-
-screen_off() {
-  local bl_path
-  bl_path="$(backlight_path)"
-  if [[ -f "${bl_path}" ]]; then
-    echo 0 > "${bl_path}" 2>/dev/null || true
-    log "Screen off (${bl_path})"
-  fi
-}
-
-backlight_path() {
-  # Source config for BACKLIGHT_PATH if available
-  if [[ -f "${CONFIG_FILE}" ]]; then
-    # shellcheck source=/dev/null
-    local BACKLIGHT_PATH=""
-    source "${CONFIG_FILE}" 2>/dev/null || true
-    if [[ -n "${BACKLIGHT_PATH:-}" && -f "${BACKLIGHT_PATH}" ]]; then
-      echo "${BACKLIGHT_PATH}"
-      return
-    fi
-  fi
-
-  # Auto-detect from sysfs
-  for entry in /sys/class/backlight/*/brightness; do
-    if [[ -f "${entry}" ]]; then
-      echo "${entry}"
-      return
-    fi
-  done
-
-  # Known fallback for Waveshare 8" DSI on Pi 5
-  echo "/sys/class/backlight/11-0045/brightness"
-}
 
 # ── Config protection ─────────────────────────────────────────────────────────
 
@@ -215,6 +199,16 @@ restore_repo_ownership() {
     chown -R "${owner}" "${REPO_DIR}"
     log "Repo ownership verified (${owner})."
   fi
+}
+
+# ── Package repair ────────────────────────────────────────────────────────────
+
+repair_packages() {
+  # Both do nothing on a healthy panel.
+  dpkg --force-confdef --force-confold --configure -a >> "${LOG_FILE}" 2>&1 \
+    || err "dpkg --configure -a failed"
+  DEBIAN_FRONTEND=noninteractive apt-get --fix-broken install "${APT_OPTS[@]}" \
+    >> "${LOG_FILE}" 2>&1 || err "apt-get --fix-broken install failed"
 }
 
 # ── Kernel change detection ───────────────────────────────────────────────────
@@ -288,12 +282,17 @@ reboot_for_check() {  # $1 = kind, $2 = commit to go back to ("" = none), $3 = w
 }
 
 roll_back() {  # $1 = commit to go back to, $2 = what failed
-  local bad
+  local bad why="$2"
   bad="$(repo_git rev-parse HEAD)"
   err "New failures: $2. Rolling back to ${1:0:7}."
-  echo "${bad}" > "${SKIP_FILE}"
+  if [[ -f "${FAILED_FILE}" && "$(cat "${FAILED_FILE}")" == "${bad}" ]]; then
+    echo "${bad}" > "${SKIP_FILE}"
+  else
+    echo "${bad}" > "${FAILED_FILE}"
+    why="$2 (tried again tomorrow night)"
+  fi
   apply_commit "$1" || true
-  reboot_for_check "rollback" "" "$2"
+  reboot_for_check "rollback" "" "${why}"
 }
 
 finish_rollback() {  # $1 = what had failed
@@ -416,20 +415,17 @@ verify_pending
 [[ "${MODE}" != "verify" ]] || exit 0
 
 log "─── Update started ───────────────────────────────────────"
+repair_packages
 take_baseline
 if [[ "${MODE}" == "auto" ]]; then
   if system_due; then MODE="system"; else MODE="panel"; fi
 fi
 
-# Screen off + splash. The screen stays dark; a touch wakes it onto the
-# update splash instead of a stale dashboard.
-screen_off
+# The splash only: screen-sleep.py owns the backlight and has it off by now. A
+# touch wakes the screen onto the splash instead of a stale dashboard.
 splash_begin
 
 "${MODE}_night"
 
 splash_status 100 "Finishing…"
 log "─── Update complete (${MODE}) ─────────────────────────────"
-# Backlight deliberately left off — screen-sleep owns it and wakes the
-# screen on the next touch. (Writing it on here would leave the panel lit
-# all night while screen-sleep still holds its input grab.)

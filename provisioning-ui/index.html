@@ -41,9 +41,15 @@
   .network-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    grid-auto-rows: max-content;
     gap: 14px;
     flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.3) transparent;
   }
+  #content { min-height: 0; flex: 1; display: flex; flex-direction: column; }
   .network-card {
     background: rgba(255,255,255,0.05);
     border: 0.5px solid rgba(255,255,255,0.1);
@@ -97,7 +103,7 @@
 <div class="header">
   <div>
     <h1>Connect to Wi-Fi</h1>
-    <p>Select your network below</p>
+    <p id="hint">Select your network below</p>
   </div>
   <button class="refresh-btn" onclick="loadNetworks()">&#8635; Refresh</button>
 </div>
@@ -125,9 +131,9 @@
       '<div class="spinner"></div><p>Scanning for networks...</p>';
     document.getElementById('content').className = 'loading';
 
-    fetch('/networks')
+    fetch('/scan')
       .then(r => r.json())
-      .then(networks => {
+      .then(({ networks }) => {
         if (networks.length === 0) {
           document.getElementById('content').innerHTML =
             '<p style="color:rgba(255,255,255,0.5)">No networks found. Tap Refresh to try again.</p>';
@@ -135,19 +141,20 @@
         }
         const grid = document.createElement('div');
         grid.className = 'network-grid';
-        networks.slice(0, 4).forEach(n => {
+        networks.forEach(n => {
           const q = signalQuality(n.signal);
           const card = document.createElement('div');
           card.className = 'network-card' + (q.bars >= 3 ? ' strong' : '');
           card.innerHTML = `
             <div class="signal-bars">${signalBars(q.bars)}</div>
             <div style="flex:1">
-              <div class="network-name">${n.ssid}</div>
-              <div class="network-quality">${q.label}</div>
+              <div class="network-name"></div>
+              <div class="network-quality">${q.label}${n.secured ? '' : ', open'}</div>
             </div>`;
+          card.querySelector('.network-name').textContent = n.ssid;
           card.onclick = () => {
             sessionStorage.setItem('ssid', n.ssid);
-            sessionStorage.setItem('secured', n.secured);
+            sessionStorage.setItem('security', n.security);
             window.location.href = 'password.html';
           };
           grid.appendChild(card);
@@ -161,6 +168,15 @@
           '<p style="color:rgba(255,255,255,0.5)">Could not scan networks. Tap Refresh to try again.</p>';
       });
   }
+
+  // The panel is set up and has lost its network: wifi_watch.py brings the
+  // dashboard back by itself.
+  fetch('/status').then(r => r.json()).then(status => {
+    if (status.wifi_only) {
+      document.getElementById('hint').textContent =
+        'The panel has no network. Select one, or wait: the dashboard returns when the network does.';
+    }
+  }).catch(() => {});
 
   loadNetworks();
 </script>
