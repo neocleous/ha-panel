@@ -33,6 +33,7 @@ hardware/              the three boards and the paste stencil
   touch-board/         rev E: the four touch keys
   stencil/             the paste stencils: the main board; the touch board with the mic strips
   guide/               the electronics guide: assembly, wiring, first power (generated)
+  assembly-3d/         the short soldering guide with the parts moving into place in 3D
   notes/               parts lists, DigiKey and JLC notes, Raspberry Pi settings
   rev-c/               the first panel's touch board
 enclosure/             the housing

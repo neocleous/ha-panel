@@ -40,6 +40,7 @@ with every option and its reason.
 - **Bring-up:** [`main-board/README.md`](main-board/README.md), "Bring-up", with the Pi's settings in
   [`notes/pi-config.md`](notes/pi-config.md).
 - **Step by step, with drawings:** [`guide/`](guide/), the electronics guide.
+- **The short version, in 3D:** [`assembly-3d/`](assembly-3d/), soldering only.
 - **Into the enclosure:** the assembly page is being written; it is not in this repo yet.
 
 ## Tools
