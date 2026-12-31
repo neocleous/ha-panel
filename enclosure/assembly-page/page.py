@@ -477,7 +477,7 @@ SECTIONS = [
             "Paste its last five lines in the project chat.",
             "Charger out, cloth off.",
         ], parts=["spare cloth", "tape"],
-          cmd=["curl -fsSLO https://raw.githubusercontent.com/neocleous/ha-panel/main/system/bringup/cloth.py", "sudo python3 cloth.py"],
+          cmd=["curl -fsSLO https://raw.githubusercontent.com/neocleous/ha-panel/v5/system/bringup/cloth.py", "sudo python3 cloth.py"],
           checks=[("out-clo-keys", "Each key shows 5 of 5, with one key number", "Pull the cloth flatter and run it again. Write the counts of both runs."),
                   ("out-clo-radar", "The radar sees you at 1 m, and sees nobody in the empty room", "Write both numbers: its settings can be changed."),
                   ("out-clo-light", "The light value drops under a hand", "Write both values."),

@@ -2319,7 +2319,7 @@
       "Do this before you print in ABS: it is the only test of the keys, radar and microphones behind plastic and cloth."
      ],
      "cmd": [
-      "curl -fsSLO https://raw.githubusercontent.com/neocleous/ha-panel/main/system/bringup/cloth.py",
+      "curl -fsSLO https://raw.githubusercontent.com/neocleous/ha-panel/v5/system/bringup/cloth.py",
       "sudo python3 cloth.py"
      ],
      "reads": [],
