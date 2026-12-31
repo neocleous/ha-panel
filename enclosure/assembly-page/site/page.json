@@ -626,13 +626,14 @@
     },
     {
      "id": "in-respeaker",
-     "title": "ReSpeaker onto the carrier",
+     "title": "Try the ReSpeaker on the carrier",
      "facts": "",
      "ready": "carrier, ReSpeaker, 2 × M2 × 6",
      "do": [
       "Lay the ReSpeaker on its two posts, its USB-C socket toward the left-speaker side.",
       "Look at both screw holes first: no component may lie under a head.",
-      "Drive both screws until the heads touch the board, and stop."
+      "Drive both screws until the heads touch the board, and stop.",
+      "Take it off again: the microphone leads are soldered to its underside first."
      ],
      "pics": [
       {
@@ -705,9 +706,9 @@
      "facts": "",
      "ready": "base plate, Raspberry Pi with cooler and card, 90° adapter, Pi power cable, ReSpeaker USB cable, 4 × M2.5 × 6",
      "do": [
-      "Pi with its cooler onto the four posts; drive the four screws. Beside the cooler, lean the key away from it.",
-      "Push the 90° adapter into the Pi's power socket, its open end toward the left speaker.",
-      "Push the Pi power cable into the adapter. Its other end stays free.",
+      "Before the Pi goes on: push the 90° adapter into its power socket, its open end toward the left speaker.",
+      "Push the Pi power cable into the adapter: it cannot go in later. Its other end stays free.",
+      "Pi with its cooler straight down onto the four posts; drive the four screws. Beside the cooler, lean the key away from it.",
       "Try the USB-A plug in the lower blue USB port, beside the Ethernet jack: the cable must leave toward the back. If it doesn't, use the other cable (S3J-T2G). Take the plug out again.",
       "Cover the bare back of the USB-A plug with Kapton tape.",
       "Fold the cable once, 6.6 behind the plug's sleeve, at 45°, so that it turns straight up, its free part on the side away from the Ethernet jack. Tape the fold.",
@@ -748,7 +749,7 @@
      "ready": "base plate, inlet cradle, inlet board with its 20 V lead, 2 × M3 × 8, 2 × M2 × 6",
      "do": [
       "Cradle onto its two posts: two M3 × 8.",
-      "Inlet board into the cradle. Look at its two screw holes first: no component may lie under a head.",
+      "Inlet board down in front of the cradle, then back under its roof. Look at its two screw holes first: no component may lie under a head.",
       "Two M2 × 6, the screwdriver straight down through the slots in the roof. Stop when the heads touch the board."
      ],
      "pics": [
@@ -783,7 +784,7 @@
      "ready": "left speaker box, right speaker box, two speaker drivers, both speaker leads, 8 × M3 × 8",
      "do": [
       "If not done yet, solder each lead to its driver.",
-      "Driver in from the front on its own foam, its tabs up toward the box's roof. Lead out through the rear hole, about 35 of it left inside the box.",
+      "Driver in from the front on its own foam: lean it back, top edge with the tabs in first, then swing the bottom in. Lead out through the rear hole, about 35 of it left inside the box.",
       "Drive the four screws a little at a time, in turn, until each goes firm.",
       "Seal the rear hole round the lead with hot-melt, from outside.",
       "Push the contacts into the housing, the red-marked wire over the socket's square pad: Electronics page, Speaker leads through the boxes."
@@ -1285,7 +1286,7 @@
      "facts": "",
      "ready": "door, grommet, 2 × M2 × 6",
      "do": [
-      "Push the grommet in from outside, its sleeve through the door's opening.",
+      "Grommet from outside, its sleeve through the door's opening: the lugs in first, then down flat.",
       "Drive the two screws from inside, through the lugs. Stop when the heads touch."
      ],
      "pics": [
@@ -1313,14 +1314,81 @@
      "table": null
     },
     {
+     "id": "out-frame",
+     "title": "Display into its frame",
+     "facts": "",
+     "ready": "display frame, display with carrier",
+     "do": [
+      "Lower the display into the frame from the front, until the glass lies flat on the ledge.",
+      "The frame's wider border goes on the right-speaker side."
+     ],
+     "pics": [
+      {
+       "img": "s09_frame",
+       "legend": {},
+       "caption": "From the back: the frame round the glass"
+      }
+     ],
+     "checks": [
+      {
+       "id": "out-frame-flat",
+       "t": "The glass lies flat, with an even gap all round",
+       "no": "Look for support left on the ledge."
+      }
+     ],
+     "warn": [],
+     "tip": [
+      "The frame stays loose until the display's four screws hold it."
+     ],
+     "cmd": [],
+     "reads": [],
+     "links": [],
+     "table": null
+    },
+    {
+     "id": "out-mic-leads",
+     "title": "Microphone leads, both ends",
+     "facts": "",
+     "ready": "cap, two microphone strips, their two cables, ReSpeaker",
+     "do": [
+      "All loose on the bench. Lay each strip in the cap once and mark the edge that faces the screen. Take it out.",
+      "Solder a lead to each strip: Electronics page, Left and Right microphone lead.",
+      "ReSpeaker upside down, its own two microphones off. Left strip's lead to the pads you marked L, the right strip's to R.",
+      "Beep every wire."
+     ],
+     "pics": [
+      {
+       "img": "w_mic_pads",
+       "legend": {
+        "L": "",
+        "R": ""
+       },
+       "caption": "The ReSpeaker's underside. L, R and the pads may lie the other way round than drawn: go by your marks"
+      }
+     ],
+     "checks": [],
+     "warn": [
+      "Solder before the ReSpeaker goes onto the carrier: the carrier covers these pads."
+     ],
+     "tip": [],
+     "cmd": [],
+     "reads": [],
+     "links": [
+      {
+       "t": "Electronics page",
+       "u": "https://claude.ai/artifact/8RJGBsVPPSDXNigAoCBctf"
+      }
+     ],
+     "table": null
+    },
+    {
      "id": "out-cap",
      "title": "Microphones and light sensor into the cap",
      "facts": "",
-     "ready": "cap, microphone clamps, two microphone strips, their two cables, light sensor with its lead, 1 mm foam tape, 2 × M2 × 6",
+     "ready": "cap, microphone clamps, microphone strips on their leads, light sensor with its lead, 1 mm foam tape, 2 × M2 × 6",
      "do": [
-      "Solder a lead to each strip, strip end only: Electronics page, Left and Right microphone lead. Beep each wire before you cover the pads.",
       "Cut two gaskets from the 1 mm foam, 28 × 6: notch the corners clear of the solder pads, and cut a hole over the microphone's opening. Stick one on each strip.",
-      "Cap upside down. Light sensor onto its two pins.",
+      "Cap upside down, the ReSpeaker beside it on its leads. Light sensor onto its two pins.",
       "Left strip into the left pocket, right strip into the right one, gasket down.",
       "A clamp onto each strip: its lug round the peg, its spring finger under the edge of the light sensor.",
       "One screw in each clamp. Stop when the head touches: it stays 0.7 above the clamp."
@@ -1354,69 +1422,40 @@
      "tip": [],
      "cmd": [],
      "reads": [],
-     "links": [
-      {
-       "t": "Electronics page",
-       "u": "https://claude.ai/artifact/8RJGBsVPPSDXNigAoCBctf"
-      }
-     ],
-     "table": null
-    },
-    {
-     "id": "out-frame",
-     "title": "Display into its frame",
-     "facts": "",
-     "ready": "display frame, display with carrier and ReSpeaker",
-     "do": [
-      "Lower the display into the frame from the front, until the glass lies flat on the ledge.",
-      "The frame's wider border goes on the right-speaker side."
-     ],
-     "pics": [
-      {
-       "img": "s09_respeaker",
-       "legend": {},
-       "caption": "From the back: the frame round the glass"
-      }
-     ],
-     "checks": [
-      {
-       "id": "out-frame-flat",
-       "t": "The glass lies flat, with an even gap all round",
-       "no": "Look for support left on the ledge."
-      }
-     ],
-     "warn": [],
-     "tip": [
-      "The frame stays loose until the display's four screws hold it."
-     ],
-     "cmd": [],
-     "reads": [],
      "links": [],
      "table": null
     },
     {
-     "id": "out-mic-leads",
-     "title": "Microphone leads onto the ReSpeaker",
+     "id": "out-respeaker",
+     "title": "ReSpeaker onto the carrier",
      "facts": "",
-     "ready": "",
+     "ready": "ReSpeaker with the cap on its leads, 2 × M2 × 6",
      "do": [
-      "Lay the cap beside the display's top edge.",
-      "Solder the left strip's lead to the footprint marked L, the right one's to R: Electronics page, the rest of both microphone lead steps."
+      "Turn it over onto its two posts, the leads behind it and up over its top edge, the USB-C socket toward the left-speaker side.",
+      "Set each screw in its old thread: turn it back until it drops, then drive it. Stop when the heads touch the board."
      ],
-     "pics": [],
-     "checks": [],
-     "warn": [
-      "From here the cap and the display hang together."
+     "pics": [
+      {
+       "img": "s09_respeaker",
+       "legend": {
+        "1": "",
+        "2": ""
+       },
+       "caption": ""
+      }
      ],
+     "checks": [
+      {
+       "id": "out-resp-lead",
+       "t": "No lead lies between the board and a post",
+       "no": "Take the board off and lay the lead again."
+      }
+     ],
+     "warn": [],
      "tip": [],
      "cmd": [],
      "reads": [],
-     "links": [
-      {
-       "t": "Electronics page",
-       "u": "https://claude.ai/artifact/8RJGBsVPPSDXNigAoCBctf"
-      }
-     ],
+     "links": [],
      "table": null
     },
     {
@@ -1765,8 +1804,8 @@
      "facts": "",
      "ready": "touch clips, touch board with its lead, 2 × M3 × 8",
      "do": [
-      "Tilt the touch board in against the front wall, below the screen, its flat side forward, its parts and lead toward you, the lead at the top edge.",
-      "Right clip: push it onto the board, its screw slot high. Drive its screw.",
+      "Touch board in through the screen opening, lead first, its flat side forward, its parts toward the door. Then straight down behind the front wall, to the bottom.",
+      "Right clip: down beside the board, then outward onto its edge, its screw slot high. Drive its screw.",
       "Left clip: the same, its screw slot low."
      ],
      "pics": [
@@ -1838,7 +1877,7 @@
      "facts": "",
      "ready": "cap, 4 × M3 × 8",
      "do": [
-      "Take the tape off the cap. Bring it on its leads through the screen opening into the shell. The display stays in front.",
+      "Lay the display on its face in front of the unit. Take the tape off the cap and bring it on its leads, end first, through the screen opening.",
       "Stand the cap on end, its lower end 20° toward the door and above the Pi. Push it up through the middle of the top opening.",
       "Turn it level and lower it onto its seat. Let the light sensor's lead hang into the shell.",
       "Four screws from inside, through the door opening. Stop when the heads touch. The two at the sides take short part turns."

@@ -60,7 +60,7 @@ const world = new T.Group(); sc.add(world);
 const COL = {print: 0xc3c7cc, board: 0x6f9a83, metal: 0x9ba1a8, glass: 0x33383e, a: 0xe2801a, b: 0xb5651d, screw: 0xd23c3c, dark: 0x4a4d52, brass: 0xc99a2e, film: INK.film, usb: INK.usb};
 const kind = n => /^(FOAM|FOOT)/.test(n) ? "dark" : n === "LCD_glass" ? "glass" : /cooler|^SPK_|PS1|PIPWR|conn$/.test(n) ? "metal" : /pcb|PCB|PI5|_low|_tall|components|RESP_top|RESP_mic|LCD_board|PD_5807|strip|VEML_env|BME680_env|LD2410/.test(n) ? "board" : "print";
 const mats = {};
-const mat = (c, ghost) => mats[c + !!ghost] ||= new T.MeshStandardMaterial({color: COL[c], roughness: .72, metalness: 0, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, side: T.DoubleSide, ...(ghost ? {transparent: true, opacity: .1, depthWrite: false} : {})});
+const mat = (c, ghost) => mats[c + (ghost || false)] ||= new T.MeshStandardMaterial({color: COL[c], roughness: .72, metalness: 0, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, side: T.DoubleSide, ...(ghost ? {transparent: true, opacity: ghost === "glass" ? .4 : .1, depthWrite: false} : {})});
 const wireMat = new T.MeshStandardMaterial({vertexColors: true, roughness: .6, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, side: T.DoubleSide});
 const ink = new T.LineBasicMaterial({color: 0x15171a, transparent: true, opacity: .42}), inkGhost = new T.LineBasicMaterial({color: 0x808890, transparent: true, opacity: .3, depthWrite: false});
 const path = new T.LineDashedMaterial({color: 0x2f6fd6, dashSize: 3, gapSize: 2.5, transparent: true, opacity: .9});
@@ -103,7 +103,8 @@ function fast(k) {
   return geo[k] = {g, e};
 }
 function body(n, c, ghost) {
-  const w = WIRES[n], q = w && !w.mesh ? geo[n] ||= wireGeometry(T, w) : /^[A-Z]/.test(n) ? geom(n) : fast(n), o = new T.Group(), m = new T.Mesh(q.g, w && !w.mesh ? wireMat : mat(w ? w.mesh : c, ghost)), l = new T.LineSegments(q.e, ghost ? inkGhost : ink);
+  const at = n.split("@"); n = at[0];
+  const w = WIRES[n], q = w && !w.mesh ? geo[at.join("@")] ||= wireGeometry(T, w, at[1] && leadState(T, n, at[1])) : /^[A-Z]/.test(n) ? geom(n) : fast(n), o = new T.Group(), m = new T.Mesh(q.g, w && !w.mesh ? wireMat : mat(w ? w.mesh : c, ghost)), l = new T.LineSegments(q.e, ghost === true ? inkGhost : ink);
   m.userData = {name: NAMES[n] || NAMES[n.replace(/\.\d+$/, "")] || "", ghost};
   if (ghost) m.renderOrder = 5;
   o.add(m, l);
@@ -111,59 +112,47 @@ function body(n, c, ghost) {
 }
 const box = new T.Box3(), wantPts = (o, off) => { box.setFromObject(o); if (box.isEmpty()) return; for (let i = 0; i < 8; i++) fitPts.push(new T.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).add(off)); };
 
-// The cap's way: stood on end inside the unit, pushed up through the top opening, levelled, lowered (as checked in the model)
-const CC = new T.Vector3(-2.55, -28.75, 39.9);
-function capKeys() {
-  const b = Math.PI / 9, d = new T.Vector3(0, Math.sin(b), Math.cos(b)), x = new T.Vector3(1, 0, 0), q = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(d, x, d.clone().cross(x)));
-  const on = s => new T.Vector3(-2.55, -26, 36).addScaledVector(d, s), I = new T.Quaternion();
-  return [[on(-82), q], [on(0), q], [on(98), q], [CC.clone().add(V(up(62))), I], [CC.clone(), I]];
+const boxOf = n => { const w = WIRES[n]; return (w && !w.mesh ? geo[n] ||= wireGeometry(T, w) : /^[A-Z]/.test(n) ? geom(n) : fast(n)).g.boundingBox; };
+// 8 shapes per stretch of a bending lead; in between they are blended
+function bender(o, n, it) {                               // o: the lead's group; the shapes are made when they are first needed
+  const w = WIRES[n], FR = it.fr || 8, shape = {}, get = i => shape[i] ||= wireGeometry(T, w, i === it.segs * FR ? it.lead(it.segs - 1, 1) : it.lead(Math.floor(i / FR), i % FR / FR));
+  const live = o.children.map((c, k) => { const src = k ? get(0).e : get(0).g, g = new T.BufferGeometry(); for (const a of Object.keys(src.attributes)) g.setAttribute(a, src.attributes[a].clone()); if (src.index) g.setIndex(src.index); c.geometry = g; c.frustumCulled = false; return g; });
+  let was = -1;
+  return u => {
+    const [f, e] = span(it.segs, u), x = (f + e) * FR; if (Math.abs(x - was) < 1e-4) return; was = x;
+    const i = Math.min(it.segs * FR - 1, Math.floor(x)), r = x - i, A = get(i), B = get(i + 1);
+    live.forEach((g, k) => { const a = (k ? A.e : A.g).attributes, b = (k ? B.e : B.g).attributes; for (const q of ["position", "normal"]) { if (!g.attributes[q]) continue; const P = a[q].array, Q = b[q].array, O = g.attributes[q].array; for (let j = 0; j < O.length; j++) O[j] = P[j] + (Q[j] - P[j]) * r; g.attributes[q].needsUpdate = true; } });
+  };
 }
+let views = [];
 function scene(s) {
   world.clear(); items = []; markers = []; fitPts = []; $("#marks").innerHTML = ""; $("#tip").textContent = "";
-  const O = new T.Vector3(), only = s.fit && new Set(s.fit);
-  for (const e of s.base) { const [n, off] = Array.isArray(e) ? e : [e, [0, 0, 0]], o = body(n, kind(n)); o.position.set(...off); world.add(o); if (!only || only.has(n)) wantPts(o, O); }
-  for (const n of s.ghost || []) { const o = body(n, "print", true); world.add(o); if (!only || only.has(n)) wantPts(o, O); }
-  let slot = 0, k = -1;
-  for (const m of s.move) {
-    const len = m.slow || 1;
-    if (m.w === "same") { slot -= len; } else k++;
-    const reg = (o, keys, focus) => {
-      world.add(o);
-      const line = new T.Line(new T.BufferGeometry().setFromPoints(keys.map(q => q[0])), path);
-      items.push({o, keys, a: slot, len, hide: m.hide});
-      if (focus) for (const q of [keys[0], keys[keys.length - 1]]) { o.position.set(0, 0, 0); if (q[1]) o.quaternion.copy(q[1]); o.updateMatrixWorld(true); wantPts(o, q[0]); }
-      return line;
-    };
-    if (m.n) {
-      const c = m.c || "a", end = m.to || [0, 0, 0];
-      if (m.cap) {
-        const g = new T.Group(); for (const n of m.n) { const o = body(n, /HOUSING/.test(n) ? "a" : "b"); o.position.copy(CC).negate(); g.add(o); }
-        reg(g, capKeys(), true);
-      } else {
-        const g = new T.Group(); for (const n of m.n) g.add(body(n, c === "own" ? kind(n) : c));
-        const keys = [m.from, ...(m.via || []), end].map(p => [V(p)]);
-        reg(g, keys, !only || m.n.some(n => only.has(n)));
-        if (!s.intro && c !== "screw" && c !== "dark") {
-          box.setFromObject(g); const ctr = box.getCenter(new T.Vector3()).sub(g.position), ln = new T.Line(new T.BufferGeometry().setFromPoints(keys.map(q => q[0].clone().add(ctr))), path); ln.computeLineDistances(); ln.userData.path = items.length - 1; world.add(ln);
-        }
-      }
-    } else {
-      const seats = m.ps || m.p.map((p, i) => [p, m.d || m.ds[i]]), col = m.c || (/^i|mag/.test(m.f) ? "brass" : "screw");
-      for (const [p, d] of seats) {
-        const o = body(m.f, col), dir = V(d).normalize(), q = new T.Quaternion();
-        q.setFromUnitVectors(new T.Vector3(0, 0, -1), dir);
-        reg(o, [[V(p).addScaledVector(dir, -(m.far || 26)), q], [V(p), q]], !only || only.has(m.f));
-        const ln = new T.Line(new T.BufferGeometry().setFromPoints([V(p).addScaledVector(dir, -(m.far || 26)), V(p)]), path); ln.computeLineDistances(); ln.userData.path = items.length - 1; world.add(ln);
-      }
+  const M = motion(T, s, boxOf), O = new T.Vector3(), only = s.fit && new Set(s.fit), wants = n => !only || only.has(n);
+  for (const b of M.still) { if (b.unseen) continue; const see = !b.ghost && s.glass && s.glass.includes(b.n) ? "glass" : b.ghost, o = body(b.n, b.ghost ? "print" : kind(b.n), see); o.position.copy(b.k.p); o.quaternion.copy(b.k.q); o.updateMatrixWorld(true); world.add(o); if (only ? only.has(b.n) : !b.n.includes("@")) wantPts(o, O); }
+  for (const it of M.items) {
+    const m = it.m, o = new T.Group(), col = m.c || (it.fast ? (/^i|mag/.test(m.f) ? "brass" : "screw") : m.cap ? "b" : "a"); world.add(o);
+    for (const n of it.n) o.add(body(n, m.cap && /HOUSING/.test(n) ? "a" : col === "own" ? kind(n) : col, s.glass && s.glass.includes(n) ? "glass" : undefined));
+    const q = {o, it, a: it.slot, len: it.len, show: m.show || s.intro}; items.push(q);
+    if (it.lead) for (const p of items) if (p !== q && p.it.n[0] === it.n[0] && !p.end) p.end = it.slot;      // the same lead goes on in a later move
+    if (it.lead) q.bend = bender(o.children[0], it.n[0], it);
+    if (!it.keys) continue;
+    if (it.fast ? wants(m.f) : !only || it.n.some(n => only.has(n))) for (const u of it.fast ? [.6, 1] : [0, 1]) { const k = poseAt(T, it, u); o.position.copy(k.p); o.quaternion.copy(k.q); o.updateMatrixWorld(true); for (const c of o.children) if (!isLead(it.n[o.children.indexOf(c)])) wantPts(c, O); }
+    if (!s.intro && col !== "dark" && !(col === "screw" && !it.fast)) {     // its way, as a dashed line
+      const c = it.c || (m.cap ? V(CC) : O), pts = []; for (let i = 0; i <= 40; i++) { const k = poseAt(T, it, i / 40); pts.push(c.clone().applyQuaternion(k.q).add(k.p)); }
+      const ln = new T.Line(new T.BufferGeometry().setFromPoints(pts), path); ln.computeLineDistances(); ln.userData.path = items.length - 1; world.add(ln);
     }
-    slot += len;
   }
-  slots = Math.max(1, slot);
-  for (const [w, p] of s.marks || []) { const d = document.createElement("div"); d.className = "mk"; d.textContent = w; $("#marks").append(d); markers.push({d, p: V(p)}); }
+  slots = M.slots;
+  views = [[0, s.view, fitPts]];
+  for (const it of M.items) if (it.m.view || it.m.fit) {     // a move can turn the picture, and fill it with other bodies (at home) or points
+    let pts = views[views.length - 1][2]; if (it.m.fit) { pts = []; for (const n of it.m.fit) { if (Array.isArray(n)) { pts.push(V(n)); continue; } const b = boxOf(n); for (let i = 0; i < 8; i++) pts.push(new T.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z)); } }
+    views.push([it.slot, it.m.view || views[views.length - 1][1], pts]);
+  }
+  for (const [w, p, from] of s.marks || []) { const d = document.createElement("div"); d.className = "mk"; d.textContent = w; $("#marks").append(d); const f = from == null ? null : M.items.find(i => i.mi === from); markers.push({d, p: V(p), a: f ? f.slot : 0}); }
   $("#play").hidden = !s.move.length;
   viewDir = s.view; touched = false; fit(true);
-  pose(reduce ? .0 : s.intro ? .0 : 0);
-  play = !reduce && s.move.length ? -.55 : 0;           // a short look at the parts before they move
+  play = !reduce && s.move.length ? -.55 / slots : 0;     // a short look at the parts before they move
+  pose(reduce && s.move.length ? 1 : 0);
   if (reduce) $("#pl").textContent = "Play";
   playing = !reduce && !!s.move.length;
   dirty = true; loop();
@@ -171,15 +160,16 @@ function scene(s) {
 let playing = false;
 function pose(x) {
   t = x; $("#t").value = Math.round(x * 1000);
-  for (const it of items) {
-    let u = Math.min(1, Math.max(0, (x * slots - it.a) / it.len));
-    it.u = u;
-    const n = it.keys.length - 1, f = Math.min(n - 1, Math.floor(u * n)), r = u * n - f, e = r * r * (3 - 2 * r), A = it.keys[f], B = it.keys[f + 1];
-    it.o.position.lerpVectors(A[0], B[0], e);
-    if (A[1]) it.o.quaternion.slerpQuaternions(A[1], B[1], e);
-    it.o.visible = !it.hide || x * slots >= it.a - .001;
+  const now_ = x * slots;
+  for (const q of items) {
+    const u = q.u = Math.min(1, Math.max(0, (now_ - q.a) / q.len));
+    if (q.bend) q.bend(u); else if (q.it.keys) { const k = poseAt(T, q.it, u); q.o.position.copy(k.p); q.o.quaternion.copy(k.q); }
+    q.o.visible = (q.show || now_ >= q.a - .001) && !(q.end && now_ >= q.end - .001);            // a part shows up when its turn comes
   }
   world.children.forEach(o => { if (o.userData.path != null) o.visible = items[o.userData.path].u < .98 && items[o.userData.path].o.visible; });
+  for (const m of markers) m.d.hidden = now_ < m.a - .001;
+  let v = views[0]; for (const w of views) if (now_ >= w[0] - .001) v = w;
+  if (v && (v[1] !== viewDir || v[2] !== fitPts)) { viewDir = v[1]; fitPts = v[2]; if (!touched) fit(true); }
   dirty = true;
 }
 
@@ -209,7 +199,7 @@ function frame(ts) {
   const dt = Math.min(.05, Math.max(0, (ts - last) / 1000)); last = ts;
   let busy = false;
   if (playing) {
-    play += dt / (slots * .95);
+    play += dt / (slots * 1.05);
     if (play >= 1) { play = 1; playing = false; $("#pl").textContent = "Replay"; } else $("#pl").textContent = "Pause";
     if (play >= 0) pose(play);
     busy = true;
