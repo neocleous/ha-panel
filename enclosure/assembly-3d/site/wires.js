@@ -18,7 +18,7 @@ function boardLead(ref, o) {
   return {r: .8, bend: 7, fan: [13, 10], side: row, from, ...o, path: [[x, y, z], ...o.path], plugs: [o.dupont ? ["dupont", [x, y + 14, z], row, n, Y, 1] : ["xh", [x, y + 9.8, o.zc || z], row, n, Y]]};
 }
 const MARKED = ["black/red", "black"], BUS = ["red", "black", "blue", "yellow"], BUSM = ["black/red", "black", "black/blue", "black/yellow"], MIC = ["black/red", "black", "black/white", "black/grey", "black/orange"];
-const micPads = s => line(5, [s > 0 ? 12.2 : -17.2, -18.9, 37.6], [0, 1.076, -.229]);
+const micPads = s => line(5, [s > 0 ? 12.2 : -17.2, -18.9, 38.1], [0, 1.076, -.229]);
 // The emptied microphone footprints on the ReSpeaker's underside (Seeed's STEP file: U5 and U4). Pads by number; which row is up, and which footprint is L, the meter tells
 const FOOT_AT = s => [s > 0 ? 36.34 : -34.67, -22.2, -31], FOOT_PAD = {3: [.9, 1.15], 2: [0, 1.15], 1: [-.9, 1.15], 4: [.9, -1.15], 5: [0, -1.15], 6: [-.9, -1.15]};
 const respPads = s => [1, 4, 2, 5, 3].map(n => add(FOOT_AT(s), [FOOT_PAD[n][0], .45, FOOT_PAD[n][1]]));          // the strip's wires 1 to 5
@@ -67,7 +67,7 @@ const WIRES = {
     path: [[30.6, -19.6, -2.2], [30.6, -24.8, -2.6], [30.2, -25, -12], [-3.5, -25, -12], [-10, -28.2, -12.2], [-12.2, -28.4, -18], [-12.2, -28.2, -47], [-12.2, -25, -58], [-20, -21.8, -75], [-30.5, -22.4, -90], add(pin(4), up(5)), pin(4)]},
   LEAD_MIC_L: mic(1), LEAD_MIC_R: mic(-1), LEAD_MIC_L_coil: mic(1, true), LEAD_MIC_R_coil: mic(-1, true),
   RESP_pads: {boxes: [1, -1].flatMap(s => Object.values(FOOT_PAD).map(([x, z]) => ["flat", add(FOOT_AT(s), [x, .08, z]), [.62, .16, .75], "gold"]))},
-  RESP_bridge: {boxes: [1, -1].map(s => ["flat", add(FOOT_AT(s), [0, .15, -1.72]), [2.4, .3, .45], "metal"])},
+  RESP_bridge: {boxes: [1, -1].flatMap(s => [[[0, -2.25], [2.42, .3, .4]], [[.9, -1.75], [.62, .3, .7]], [[-.9, -1.75], [.62, .3, .7]]].map(([p, z]) => ["flat", add(FOOT_AT(s), [p[0], .17, p[1]]), z, "metal"]))},      // pads 4 and 6, clear of 5
   PI_ADAPTER: {boxes: adapter.slice(0, 2)},
   LEAD_PI_POWER: {cable: 1.9, bend: 9, path: [...piCable, ...lap(), [21.55, -57, -86], [21.55, -34, -90], add(J2, [0, 0, -24])], boxes: adapter.slice(2), plugs: [["usbc", add(J2, [0, 0, -.4]), X, Z]]},
   LEAD_SPK_L_in: {r: .8, bend: 8, side: X, w: MARKED, path: [[59.7, -118, -118], [59.7, -98, -106], [59.7, -80, -101.5], [59.7, -66, -101], [61, -59, -98], [66, -49.2, -92.4]]},
@@ -100,7 +100,7 @@ fed("LEAD_GPIO_A1", -25, -31); fed("LEAD_GPIO_A2", -18.5, -17.5); fed("LEAD_GPIO
 { const m = [...WIRES.LEAD_LCD_5V.path.slice(1, 7), [-13, -25.2, -58], [-22, -23.5, -71]], h = WIRES.LEAD_LCD_5V.at; h.hang.mid = m; h.held.mid = m.map(p => add(p, F)); }
 RUN.LEAD_MIC_L = h => ({b: {d: [0, h, 0]}, mid: [[12.6, -18.9, 31], [20, -20, 18], [30, -18, 6.6], [31.5, Math.min(0, Math.max(-18, h - 20.6)), 6], [34.4, h - 20.6, 3], [36.6, h - 19.7, -12]]});
 RUN.LEAD_MIC_R = h => ({b: {d: [0, h, 0]}, mid: [[-17.6, -18.9, 31], [-23, -20, 16], [-29.5, -16, 4.2], [-29.6, Math.min(0, Math.max(-17, h - 20.6)), 4.2], [-31, h - 20.6, 3], [-31, h - 19.8, -9.5], [-31.5, h - 19.8, -19], [-34.3, h - 20, -25.5]]});
-for (const [n, s] of [["LEAD_MIC_L", 1], ["LEAD_MIC_R", -1]]) place(n, {front: RUN[n](HELD), side: {a: {d: [0, 0, 30]}}, tosolder: {a: {d: [0, 0, 30]}, b: {d: [s > 0 ? 0 : 5, 0, 18]}}, loose: {b: {d: [6 * s, 0, -14]}}});
+for (const [n, s] of [["LEAD_MIC_L", 1], ["LEAD_MIC_R", -1]]) place(n, {front: RUN[n](HELD), side: {a: {d: [0, 0, 30]}}, tosolder: {a: {d: [0, 0, 30]}, b: {d: [s > 0 ? 0 : 5, 0, 18]}}, free: {a: {d: [0, 0, 16]}, b: {d: [s > 0 ? 0 : 5, 0, 4]}}});
 for (const [n, s, c, x] of [["LEAD_MIC_L_coil", 1, 18, 30], ["LEAD_MIC_R_coil", -1, -23, -28]]) {       // the coil drawn out over the main board's top edge, and on its way back up
   const p = WIRES[n].path, m = p.length, end = [p[1]], tail = p.slice(s > 0 ? m - 3 : m - 5, m - 1), at_ = (k, a, b) => ({k, mid: [...end, ...a, ...micCoil(s, c).map(q => add(q, k)), ...b, ...tail]});
   place(n, {out: at_([0, -33, -18], [[c - s * 2, -24, 14], [c - s * 2, -36, 9]], [[c + s * 10, -48, 4], [x, -40, 8], [x + s * 2, -25, 8]]), over: at_([0, -26, -5], [[c - s * 2, -28, 17]], [[x, -40, 9], [x + s * 2, -25, 8]]), behind: at_([0, -14, 1], [[c - s * 2, -23, 20]], [[x, -27, 10]])});

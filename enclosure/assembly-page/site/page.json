@@ -1314,56 +1314,6 @@
      "table": null
     },
     {
-     "id": "out-cap",
-     "title": "Microphones and light sensor into the cap",
-     "facts": "",
-     "ready": "cap, microphone clamps, two microphone strips, their two cables, light sensor with its lead, 1 mm foam tape, 2 × M2 × 6",
-     "do": [
-      "Solder a lead to each strip, strip end only: Electronics page, Left and Right microphone lead. Beep each wire before you cover the pads.",
-      "Cut two gaskets from the 1 mm foam, 28 × 6: notch the corners clear of the solder pads, and cut a hole over the microphone's opening. Stick one on each strip.",
-      "Cap upside down. Light sensor onto its two pins.",
-      "Left strip into the left pocket, right strip into the right one, gasket down.",
-      "A clamp onto each strip: its lug round the peg, its spring finger under the edge of the light sensor.",
-      "One screw in each clamp. Stop when the head touches: it stays 0.7 above the clamp."
-     ],
-     "pics": [
-      {
-       "img": "s07_cap",
-       "legend": {
-        "1": "",
-        "2": "",
-        "V": "light sensor"
-       },
-       "caption": "The cap from below"
-      }
-     ],
-     "checks": [
-      {
-       "id": "out-cap-mark",
-       "t": "No mark on the cap's top above the two screws",
-       "no": "Stop turning. Write which side."
-      },
-      {
-       "id": "out-cap-rattle",
-       "t": "The light sensor doesn't rattle",
-       "no": "Put a piece of 0.5 foam on its post."
-      }
-     ],
-     "warn": [
-      "Don't sink the heads: the screw would come through the cap's top."
-     ],
-     "tip": [],
-     "cmd": [],
-     "reads": [],
-     "links": [
-      {
-       "t": "Electronics page",
-       "u": "https://claude.ai/artifact/8RJGBsVPPSDXNigAoCBctf"
-      }
-     ],
-     "table": null
-    },
-    {
      "id": "out-frame",
      "title": "Display into its frame",
      "facts": "",
@@ -1397,12 +1347,13 @@
     },
     {
      "id": "out-mic-leads",
-     "title": "Microphone leads onto the ReSpeaker",
+     "title": "Microphone leads, both ends",
      "facts": "",
-     "ready": "ReSpeaker",
+     "ready": "cap, two microphone strips, their two cables, ReSpeaker",
      "do": [
-      "ReSpeaker upside down, its top edge toward the cap. Its own two microphones are off: Electronics page.",
-      "Left strip's lead to the pads you marked L, the right strip's to R: Electronics page, the rest of both microphone lead steps.",
+      "All loose on the bench. Lay each strip in the cap once and mark the edge that faces the screen. Take it out.",
+      "Solder a lead to each strip: Electronics page, Left and Right microphone lead.",
+      "ReSpeaker upside down, its own two microphones off. Left strip's lead to the pads you marked L, the right strip's to R.",
       "Beep every wire."
      ],
      "pics": [
@@ -1417,8 +1368,7 @@
      ],
      "checks": [],
      "warn": [
-      "Solder before the ReSpeaker goes onto the carrier: the carrier covers these pads.",
-      "From here the cap and the ReSpeaker hang together."
+      "Solder before the ReSpeaker goes onto the carrier: the carrier covers these pads."
      ],
      "tip": [],
      "cmd": [],
@@ -1429,6 +1379,50 @@
        "u": "https://claude.ai/artifact/8RJGBsVPPSDXNigAoCBctf"
       }
      ],
+     "table": null
+    },
+    {
+     "id": "out-cap",
+     "title": "Microphones and light sensor into the cap",
+     "facts": "",
+     "ready": "cap, microphone clamps, microphone strips on their leads, light sensor with its lead, 1 mm foam tape, 2 × M2 × 6",
+     "do": [
+      "Cut two gaskets from the 1 mm foam, 28 × 6: notch the corners clear of the solder pads, and cut a hole over the microphone's opening. Stick one on each strip.",
+      "Cap upside down, the ReSpeaker beside it on its leads. Light sensor onto its two pins.",
+      "Left strip into the left pocket, right strip into the right one, gasket down.",
+      "A clamp onto each strip: its lug round the peg, its spring finger under the edge of the light sensor.",
+      "One screw in each clamp. Stop when the head touches: it stays 0.7 above the clamp."
+     ],
+     "pics": [
+      {
+       "img": "s07_cap",
+       "legend": {
+        "1": "",
+        "2": "",
+        "V": "light sensor"
+       },
+       "caption": "The cap from below"
+      }
+     ],
+     "checks": [
+      {
+       "id": "out-cap-mark",
+       "t": "No mark on the cap's top above the two screws",
+       "no": "Stop turning. Write which side."
+      },
+      {
+       "id": "out-cap-rattle",
+       "t": "The light sensor doesn't rattle",
+       "no": "Put a piece of 0.5 foam on its post."
+      }
+     ],
+     "warn": [
+      "Don't sink the heads: the screw would come through the cap's top."
+     ],
+     "tip": [],
+     "cmd": [],
+     "reads": [],
+     "links": [],
      "table": null
     },
     {
