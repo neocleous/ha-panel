@@ -13,6 +13,8 @@ const SHOTS = {
   w_lead_15: {grey: ALLIN, own: ["PI_ADAPTER", "LEAD_PI_POWER"], from: [-.35, -1, .35], box: [[-62, -110, -142], [62, -20, 8]], marks: [["A", [8, -88, -100]], ["B", [33, -36, -66]]]},
   w_lead_16: {grey: ALLIN, own: ["USBA_plug_env", "RESP_usbc_plug_env", "LEAD_USB_RESP"], from: [.5, -1, .3], box: [[-40, -110, -142], [100, -20, 8]], marks: [["A", [40, -84, -128]], ["B", [36, -46, -12]]]},
   s06_grommet: {grey: ["HOUSING_F_door"], orange: ["GROMMET_usbc_F"], red: [["SCREWS_M2x6_env.3", [0, 3, 14]], ["SCREWS_M2x6_env.6", [0, 3, 14]]], from: [.45, .75, .55], box: [[-32, -114, -124], [27, -96, -80]], marks: [["1", [6.45, -100, -90]], ["2", [-11.55, -100, -90]]]},
+  w_mic_pads: {grey: ["RESP_pcb", "RESP_top_env"], own: ["RESP_pads", "RESP_bridge", "LEAD_MIC_L", "LEAD_MIC_R"], from: [0, 1, .3], box: [[-44, -24, -49], [46, -18, -4]], marks: [["L", [36.3, -22, -37]], ["R", [-34.7, -22, -37]]]},
+  s09_frame: {grey: ["LCD_glass", "LCD_board", "RESP_CARRIER"], orange: ["SLAB_frame"], from: [.45, -.8, .45], box: [[-107, -34, -90], [101, 8, 36]]},
   s10_leads: {grey: FRONT, own: ["LEAD_LCD_5V", "LEAD_DSI"], from: [.05, -1, .2], box: [[-85, -60, -122], [80, -5, 30]]},
   s10_ribbon: {grey: FRONT, own: ["LEAD_LCD_5V", "LEAD_DSI"], from: [.5, -.9, .25], box: [[-85, -60, -122], [80, -5, 30]]},
   s25_pi_housings: {grey: ["FLOOR_PLATE", "PI5_F", "PI5_F_cooler"], own: [["LEAD_GPIO_A1", up(16)], ["LEAD_GPIO_A2", up(16)], ["LEAD_GPIO_B", up(16)]], from: [.25, -.8, .65], box: [[-50, -90, -135], [48, -25, -52]]},

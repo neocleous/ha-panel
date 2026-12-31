@@ -170,11 +170,12 @@ SECTIONS = [
         ], parts=["display"], prints=["carrier"], screws={"M2.5 × 5": 4},
           pics=[("s08_carrier", {"1": "", "2": "", "3": "", "4": ""}, "Seen from the back")],
           checks=[("in-car-flat", "The carrier lies flat, the arrow up", "Turn it round: it fits both ways, only one is right.")]),
-        S("in-respeaker", "ReSpeaker onto the carrier", [
+        S("in-respeaker", "Try the ReSpeaker on the carrier", [
             "Lay the ReSpeaker on its two posts, its USB-C socket toward the left-speaker side.",
             "Look at both screw holes first: no component may lie under a head.",
             "Drive both screws until the heads touch the board, and stop.",
-        ], parts=["ReSpeaker"], prints=["carrier"], screws={"M2 × 6": 2}, pics=[("s09_respeaker", {"1": "", "2": ""}, "")],
+            "Take it off again: the microphone leads are soldered to its underside first.",
+        ], parts=["ReSpeaker"], prints=["carrier"], screws={"M2 × 6": 2}, try_=True, pics=[("s09_respeaker", {"1": "", "2": ""}, "")],
           checks=[("in-resp-head", "No component lies under either head", "Leave that screw out. Write which head and what is under it."),
                   ("in-resp-flat", "Both heads sit flat, the board touches both posts", "Loosen both and tighten in turn. If it stays tilted, write which side.")]),
         S("in-main-try", "Try the main board on the carrier", [
@@ -312,13 +313,20 @@ SECTIONS = [
         S("out-frame", "Display into its frame", [
             "Lower the display into the frame from the front, until the glass lies flat on the ledge.",
             "The frame's wider border goes on the right-speaker side.",
-        ], parts=["display with carrier and ReSpeaker"], prints=["display frame"], pics=[("s09_respeaker", {}, "From the back: the frame round the glass")],
+        ], parts=["display with carrier"], prints=["display frame"], pics=[("s09_frame", {}, "From the back: the frame round the glass")],
           checks=[("out-frame-flat", "The glass lies flat, with an even gap all round", "Look for support left on the ledge.")],
           tip=["The frame stays loose until the display's four screws hold it."]),
         S("out-mic-leads", "Microphone leads onto the ReSpeaker", [
-            "Lay the cap beside the display's top edge.",
-            "Solder the left strip's lead to the footprint marked L, the right one's to R: Electronics page, the rest of both microphone lead steps.",
-        ], links=[GUIDE], warn=["From here the cap and the display hang together."]),
+            "ReSpeaker upside down, its top edge toward the cap. Its own two microphones are off: Electronics page.",
+            "Left strip's lead to the pads you marked L, the right strip's to R: Electronics page, the rest of both microphone lead steps.",
+            "Beep every wire.",
+        ], parts=["ReSpeaker"], links=[GUIDE], pics=[("w_mic_pads", {"L": "", "R": ""}, "The ReSpeaker's underside. L, R and the pads may lie the other way round than drawn: go by your marks")],
+          warn=["Solder before the ReSpeaker goes onto the carrier: the carrier covers these pads.", "From here the cap and the ReSpeaker hang together."]),
+        S("out-respeaker", "ReSpeaker onto the carrier", [
+            "Turn it over onto its two posts, the leads behind it and up over its top edge, the USB-C socket toward the left-speaker side.",
+            "Set each screw in its old thread: turn it back until it drops, then drive it. Stop when the heads touch the board.",
+        ], parts=["ReSpeaker with the cap on its leads"], screws={"M2 × 6": 2}, pics=[("s09_respeaker", {"1": "", "2": ""}, "")],
+          checks=[("out-resp-lead", "No lead lies between the board and a post", "Take the board off and lay the lead again.")]),
         S("out-ribbon-mark", "Mark the display ribbon", [
             "Push the wide end into the display, its bare contacts facing away from the display's board. Push the other end into the Pi's display connector nearest the Ethernet jack, contacts toward the jack.",
             "The contacts must be on the same face at both ends. If not, stop: it is the wrong ribbon.",

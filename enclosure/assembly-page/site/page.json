@@ -626,13 +626,14 @@
     },
     {
      "id": "in-respeaker",
-     "title": "ReSpeaker onto the carrier",
+     "title": "Try the ReSpeaker on the carrier",
      "facts": "",
      "ready": "carrier, ReSpeaker, 2 × M2 × 6",
      "do": [
       "Lay the ReSpeaker on its two posts, its USB-C socket toward the left-speaker side.",
       "Look at both screw holes first: no component may lie under a head.",
-      "Drive both screws until the heads touch the board, and stop."
+      "Drive both screws until the heads touch the board, and stop.",
+      "Take it off again: the microphone leads are soldered to its underside first."
      ],
      "pics": [
       {
@@ -1366,14 +1367,14 @@
      "id": "out-frame",
      "title": "Display into its frame",
      "facts": "",
-     "ready": "display frame, display with carrier and ReSpeaker",
+     "ready": "display frame, display with carrier",
      "do": [
       "Lower the display into the frame from the front, until the glass lies flat on the ledge.",
       "The frame's wider border goes on the right-speaker side."
      ],
      "pics": [
       {
-       "img": "s09_respeaker",
+       "img": "s09_frame",
        "legend": {},
        "caption": "From the back: the frame round the glass"
       }
@@ -1398,15 +1399,26 @@
      "id": "out-mic-leads",
      "title": "Microphone leads onto the ReSpeaker",
      "facts": "",
-     "ready": "",
+     "ready": "ReSpeaker",
      "do": [
-      "Lay the cap beside the display's top edge.",
-      "Solder the left strip's lead to the footprint marked L, the right one's to R: Electronics page, the rest of both microphone lead steps."
+      "ReSpeaker upside down, its top edge toward the cap. Its own two microphones are off: Electronics page.",
+      "Left strip's lead to the pads you marked L, the right strip's to R: Electronics page, the rest of both microphone lead steps.",
+      "Beep every wire."
      ],
-     "pics": [],
+     "pics": [
+      {
+       "img": "w_mic_pads",
+       "legend": {
+        "L": "",
+        "R": ""
+       },
+       "caption": "The ReSpeaker's underside. L, R and the pads may lie the other way round than drawn: go by your marks"
+      }
+     ],
      "checks": [],
      "warn": [
-      "From here the cap and the display hang together."
+      "Solder before the ReSpeaker goes onto the carrier: the carrier covers these pads.",
+      "From here the cap and the ReSpeaker hang together."
      ],
      "tip": [],
      "cmd": [],
@@ -1417,6 +1429,39 @@
        "u": "https://claude.ai/artifact/8RJGBsVPPSDXNigAoCBctf"
       }
      ],
+     "table": null
+    },
+    {
+     "id": "out-respeaker",
+     "title": "ReSpeaker onto the carrier",
+     "facts": "",
+     "ready": "ReSpeaker with the cap on its leads, 2 × M2 × 6",
+     "do": [
+      "Turn it over onto its two posts, the leads behind it and up over its top edge, the USB-C socket toward the left-speaker side.",
+      "Set each screw in its old thread: turn it back until it drops, then drive it. Stop when the heads touch the board."
+     ],
+     "pics": [
+      {
+       "img": "s09_respeaker",
+       "legend": {
+        "1": "",
+        "2": ""
+       },
+       "caption": ""
+      }
+     ],
+     "checks": [
+      {
+       "id": "out-resp-lead",
+       "t": "No lead lies between the board and a post",
+       "no": "Take the board off and lay the lead again."
+      }
+     ],
+     "warn": [],
+     "tip": [],
+     "cmd": [],
+     "reads": [],
+     "links": [],
      "table": null
     },
     {

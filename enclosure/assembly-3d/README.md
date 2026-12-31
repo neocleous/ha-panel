@@ -20,6 +20,7 @@ A change to a step there belongs here too. A change to `site/wires.js` or to the
 | `motion.mjs`, `motion.py` | walk every movement and report any part or lead that passes through another (needs numpy, trimesh, open3d, and three in the output folder's node_modules). Run after every change to a movement, a lead or the model |
 
 Every step must end on a view that shows its fasteners and where they go, and draw every lead it names.
+The check knows nothing of hands and tools: for each solder joint, plug and screw, look yourself that it can be reached at that moment. The microphone leads go onto the ReSpeaker's underside, so before it is on the carrier.
 
 Positions of screws and inserts in `steps.js` are read from model version 92; version 93 changed only the grommet. The model's Pi cooler is a plain box; `pack.py` cuts out the corner over the display connectors. After a model change, export again and compare them.
 

@@ -2,7 +2,7 @@
 // pins, colours and plugs follow hardware/guide (harness list, gpio-leads.md) and the main board's pads.
 const onBase = (x, f, u) => [x, f * C12 + u * S12, -f * S12 + u * C12];      // f along the base plate, u square to it
 const INK = {red: 0xd3302a, black: 0x272b2f, blue: 0x1c63c4, yellow: 0xe0ad00, green: 0x1f8655, purple: 0x7442bf, white: 0xf4f4f1, orange: 0xe07000, grey: 0x8a9399,
-  xh: 0xf1ecdd, dupont: 0x33383d, usb: 0x3a3f45, metal: 0xb4bac0, film: 0xe6e8e2, tape: 0xd9a441};
+  xh: 0xf1ecdd, dupont: 0x33383d, usb: 0x3a3f45, metal: 0xb4bac0, film: 0xe6e8e2, gold: 0xe0b23c, tape: 0xd9a441};
 const line = (n, a, d) => Array.from({length: n}, (_, i) => a.map((v, k) => v + d[k] * (i - (n - 1) / 2)));
 const flat = n => Array.from({length: n}, (_, i) => [i - (n - 1) / 2, 0]);
 const pin = n => { const c = (n - 1) >> 1; return onBase(-37.33 + 2.54 * c, n % 2 ? -6.71 : -4.17, -117); };      // top of the housing on Pi pin n
@@ -18,7 +18,10 @@ function boardLead(ref, o) {
   return {r: .8, bend: 7, fan: [13, 10], side: row, from, ...o, path: [[x, y, z], ...o.path], plugs: [o.dupont ? ["dupont", [x, y + 14, z], row, n, Y, 1] : ["xh", [x, y + 9.8, o.zc || z], row, n, Y]]};
 }
 const MARKED = ["black/red", "black"], BUS = ["red", "black", "blue", "yellow"], BUSM = ["black/red", "black", "black/blue", "black/yellow"], MIC = ["black/red", "black", "black/white", "black/grey", "black/orange"];
-const micPads = s => line(5, [s > 0 ? 12.2 : -17.2, -18.9, 37.6], [0, 1.076, -.229]), respPads = s => line(5, [s > 0 ? 36.6 : -34.5, -20.6, -29.6], [.85 * s, 0, 0]);
+const micPads = s => line(5, [s > 0 ? 12.2 : -17.2, -18.9, 37.6], [0, 1.076, -.229]);
+// The emptied microphone footprints on the ReSpeaker's underside (Seeed's STEP file: U5 and U4). Pads by number; which row is up, and which footprint is L, the meter tells
+const FOOT_AT = s => [s > 0 ? 36.34 : -34.67, -22.2, -31], FOOT_PAD = {3: [.9, 1.15], 2: [0, 1.15], 1: [-.9, 1.15], 4: [.9, -1.15], 5: [0, -1.15], 6: [-.9, -1.15]};
+const respPads = s => [1, 4, 2, 5, 3].map(n => add(FOOT_AT(s), [FOOT_PAD[n][0], .45, FOOT_PAD[n][1]]));          // the strip's wires 1 to 5
 const micCoil = (s, cx) => {                   // three turns, 19 mm across, bound
   const c = [cx, -19.7, 14.8], P = [];
   for (let k = 0; k <= 96; k++) { const a = Math.PI * (.5 + 2 * k / 32 * 1) * 1, R = 8.6; P.push([c[0] - s * R * Math.cos(a), c[1] - 1.9 + 3.8 * k / 96, c[2] + R * Math.sin(a)]); }
@@ -63,10 +66,12 @@ const WIRES = {
     plugs: [["dupont", [30.6, -12.6, -2.2], X, 2, Y, 2, 7], ["dupont", onBase(-34.79, -4.17, -131), X, 3, DOWN, 1]],
     path: [[30.6, -19.6, -2.2], [30.6, -24.8, -2.6], [30.2, -25, -12], [-3.5, -25, -12], [-10, -28.2, -12.2], [-12.2, -28.4, -18], [-12.2, -28.2, -47], [-12.2, -25, -58], [-20, -21.8, -75], [-30.5, -22.4, -90], add(pin(4), up(5)), pin(4)]},
   LEAD_MIC_L: mic(1), LEAD_MIC_R: mic(-1), LEAD_MIC_L_coil: mic(1, true), LEAD_MIC_R_coil: mic(-1, true),
+  RESP_pads: {boxes: [1, -1].flatMap(s => Object.values(FOOT_PAD).map(([x, z]) => ["flat", add(FOOT_AT(s), [x, .08, z]), [.62, .16, .75], "gold"]))},
+  RESP_bridge: {boxes: [1, -1].map(s => ["flat", add(FOOT_AT(s), [0, .15, -1.72]), [2.4, .3, .45], "metal"])},
   PI_ADAPTER: {boxes: adapter.slice(0, 2)},
   LEAD_PI_POWER: {cable: 1.9, bend: 9, path: [...piCable, ...lap(), [21.55, -57, -86], [21.55, -34, -90], add(J2, [0, 0, -24])], boxes: adapter.slice(2), plugs: [["usbc", add(J2, [0, 0, -.4]), X, Z]]},
-  LEAD_SPK_L_in: {r: .8, bend: 8, side: X, w: MARKED, path: [[59.7, -118, -118], [59.7, -98, -106], [59.7, -80, -101.5], [59.7, -66, -101], [61, -59, -98], [66, -56, -91]]},
-  LEAD_SPK_R_in: {r: .8, bend: 8, side: X, w: MARKED, path: [[-64.6, -118, -118], [-64.6, -98, -106], [-64.6, -80, -101.5], [-64.6, -66, -101], [-66, -59, -98], [-71, -56, -91]]},
+  LEAD_SPK_L_in: {r: .8, bend: 8, side: X, w: MARKED, path: [[59.7, -118, -118], [59.7, -98, -106], [59.7, -80, -101.5], [59.7, -66, -101], [61, -59, -98], [66, -49.2, -92.4]]},
+  LEAD_SPK_R_in: {r: .8, bend: 8, side: X, w: MARKED, path: [[-64.6, -118, -118], [-64.6, -98, -106], [-64.6, -80, -101.5], [-64.6, -66, -101], [-66, -59, -98], [-71, -49.2, -92.4]]},
   LEAD_DSI: {strip: [...DSI_HEAD, ...DSI_DROP, ...[[13.2, -70.6, -94], [12.6, -70.2, -92], [11.2, -70, -91.2], [9.9, -70.3, -92.3], [9.25, -71, -95.5], [9.25, -76, -119]].map(c => [c, RW])], t: .3, ink: "film", folds: [4, 5, 13]},
   LEAD_USB_RESP: {strip: [...USB_TOP, ...usbRoll(), ...PI_USB], t: 1.4, ink: "usb"},
   RESP_usbc_plug_env: {mesh: "usb"}, USBA_plug_env: {mesh: "usb"},
@@ -211,7 +216,7 @@ function wireGeometry(T, o, st) {
   for (const [x, y, z, a, b, c] of o.bands || []) { const g = new T.BoxGeometry(a, b, c); g.translate(x, y, z); solid(g, o.bandInk || "tape"); }
   for (const [k, at, s, c, z] of o.boxes || []) {
     if (k === "usbc") { usbc(at, s, c, z); continue; }
-    const g = new T.BoxGeometry(...s); g.rotateX(-Math.PI / 15); g.translate(...(k === "base" ? onBase(...at) : at)); solid(g, c);
+    const g = new T.BoxGeometry(...s); if (k !== "flat") g.rotateX(-Math.PI / 15); g.translate(...(k === "base" ? onBase(...at) : at)); solid(g, c);
   }
   // Flat cable: sections [middle, half width]; a crease is a section along the fold
   function strip(Q) {
