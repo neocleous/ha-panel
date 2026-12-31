@@ -82,9 +82,9 @@ class Rig:
     def level(self):
         return int(self.path.read_text())
 
-    def tick(self, seconds=1, near=False, command=None):
+    def tick(self, seconds=1, near=False, command=None, key=False):
         self.t += seconds
-        self.screen.tick(near=near, command=command)
+        self.screen.tick(near=near, command=command, key=key)
 
 
 def test_the_screen_starts_awake_and_says_so(tmp_path):
@@ -118,10 +118,49 @@ def test_switched_off_with_someone_there_stays_off_until_they_leave_and_return(t
     rig.tick(near=True, command="off")
     rig.tick(near=True)
     assert rig.level == 0
-    rig.tick(near=False)
+    rig.tick(rig.ss.LEFT_AFTER_SECS)
     assert rig.level == 0
     rig.tick(near=True)
     assert rig.level == 120
+
+
+def test_sleeps_with_someone_there_and_wakes_when_they_come_back(tmp_path):
+    rig = Rig(tmp_path, timeout=120)
+    for _ in range(119):
+        rig.tick(near=True)
+    assert rig.level == 120
+    rig.tick(near=True)
+    rig.tick(near=True)
+    assert (rig.level, rig.touch.grabbed) == (0, True)
+    for near in (True, False, False, True, True):       # the radar loses them for two seconds
+        rig.tick(near=near)
+        assert rig.level == 0
+    for _ in range(rig.ss.LEFT_AFTER_SECS + 1):
+        rig.tick()
+    rig.tick(near=True)
+    assert rig.level == 120
+    rig.touch.tap()
+    assert rig.touch.passed_on == 1     # the first touch after walking up works
+
+
+def test_someone_walking_up_to_a_sleeping_screen_wakes_it_at_once(tmp_path):
+    rig = Rig(tmp_path)
+    rig.tick(11)
+    rig.tick(near=True)
+    assert rig.level == 120
+
+
+def test_a_touch_key_wakes_the_screen_and_counts_as_a_touch(tmp_path):
+    rig = Rig(tmp_path)
+    rig.tick(11, near=True)
+    assert rig.level == 0
+    rig.tick(near=True, key=True)
+    assert (rig.level, rig.touch.grabbed) == (120, False)
+    rig.tick(9, key=True)
+    rig.tick(9)
+    assert rig.level == 120
+    rig.tick(2)
+    assert rig.level == 0
 
 
 def test_switched_on_in_home_assistant_gives_the_touch_back(tmp_path):
@@ -214,3 +253,28 @@ def test_nobody_is_near_when_the_radar_cannot_be_heard(monkeypatch):
     someone()
     link.client.on_disconnect(link.client, None, 1)  # the broker went away
     assert link.someone_near() is False
+
+
+def test_a_key_press_is_taken_once(monkeypatch):
+    link, receive = make_link(monkeypatch)
+    link.client.on_connect(link.client, None, None, 0)
+    assert "home/panel-09/touch/button3" in link.client.subscribed
+    receive("touch/button3", "pressed", retain=True)    # an old state kept by the broker
+    assert link.take_key() is False
+    receive("touch/button3", "pressed")
+    receive("touch/button3", "released")
+    assert link.take_key() is True
+    assert link.take_key() is False
+
+
+def test_day_and_night_wait_for_the_screen_to_sleep(monkeypatch):
+    link, receive = make_link(monkeypatch)
+    applied = []
+    monkeypatch.setitem(link.apply_waiting_theme.__func__.__globals__, "apply_theme", applied.append)
+    receive("theme", "light", retain=True)              # at the start: at once
+    assert applied == ["light"]
+    receive("theme", "dark")
+    assert applied == ["light"]
+    link.apply_waiting_theme()
+    link.apply_waiting_theme()
+    assert applied == ["light", "dark"]

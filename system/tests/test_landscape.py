@@ -41,3 +41,15 @@ def test_landscape_layout():
     assert view["sections"][1]["cards"][0]["grid_options"]["columns"] == "full"
     assert out["kiosk_mode"] == {"kiosk": True}             # everything else kept
     assert PORTRAIT["views"][0]["sections"][0]["column_span"] == 4  # input untouched
+
+
+def test_key_labels():
+    footer = ls.to_landscape(PORTRAIT)["views"][0]["footer"]
+    cards = footer["card"]["cards"]
+    # One of each pair shows at a time: four labels, in the keys' order.
+    assert [c["name"] for c in cards] == ["Mute mic", "Mic muted", "Bright", "Bright",
+                                          "Concentrate", "Concentrate", "Lights", "Lights"]
+    for a, b in zip(cards[::2], cards[1::2]):
+        assert a["entity"] == b["entity"] and a["tap_action"] == b["tap_action"]
+        assert a["visibility"][0]["state_not"] == b["visibility"][0]["state"] == "on"
+    assert "footer" not in PORTRAIT["views"][0]

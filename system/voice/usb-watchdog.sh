@@ -15,6 +15,8 @@
 #  at most once per COOLDOWN_SECS, and it gives up (logs, stops cycling)
 #  after MAX_PER_HOUR cycles in an hour. Each cycle is counted in
 #  /var/lib/ha-panel/usb-power-cycles, which the sensor daemon reports to HA.
+#  When it gives up, /var/lib/ha-panel/voice-problem says why; the daemon shows
+#  it as "Voice problem" until the ReSpeaker is there and the service is steady.
 #
 #  Pi 5 hubs: uhubctl's README names hubs 2 and 4 (2..5 on some OS/hardware
 #  revisions); USB_HUBS overrides. Confirm at bring-up: sudo uhubctl
@@ -33,6 +35,7 @@ COOLDOWN_SECS="${COOLDOWN_SECS:-600}"
 MAX_PER_HOUR="${MAX_PER_HOUR:-3}"
 OFF_SECS="${OFF_SECS:-3}"
 COUNT_FILE="${COUNT_FILE:-/var/lib/ha-panel/usb-power-cycles}"
+PROBLEM_FILE="${PROBLEM_FILE:-/var/lib/ha-panel/voice-problem}"
 USB_SYSFS="${USB_SYSFS:-/sys/bus/usb/devices}"
 
 log() { echo "usb-watchdog: $*"; }
@@ -46,6 +49,12 @@ respeaker_present() {
     fi
   done
   return 1
+}
+
+set_problem() {  # $1 = why the voice does not work, "" = it works
+  [[ -f "${PROBLEM_FILE}" && "$(cat "${PROBLEM_FILE}")" == "$1" ]] && return 0
+  mkdir -p "$(dirname "${PROBLEM_FILE}")"
+  echo "$1" > "${PROBLEM_FILE}"
 }
 
 restarts_of_service() {
@@ -102,6 +111,7 @@ while true; do
     cycles=("${kept[@]}")
     if (( ${#cycles[@]} >= MAX_PER_HOUR )); then
       log "not cycling (${reason}): ${MAX_PER_HOUR} cycles in the last hour already — needs a look"
+      set_problem "${reason}"
       last_cycle="${now}"
     else
       power_cycle "${reason}"
@@ -109,5 +119,6 @@ while true; do
       missing_since=""; restart_marks=(); last_restarts="$(restarts_of_service)"
     fi
   fi
+  [[ -z "${missing_since}" && ${#restart_marks[@]} -eq 0 ]] && set_problem ""
   sleep "${CHECK_EVERY}"
 done

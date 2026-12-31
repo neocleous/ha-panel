@@ -2,8 +2,9 @@
 """
 HA Panel — screen sleep + auto-brightness + theme-switch daemon.
 
-Sleep: turns the backlight off after a period of touch inactivity and wakes
-it on the next touch. While the screen is asleep the touchscreen is held
+Sleep: turns the backlight off two minutes after the last touch (--timeout),
+even with someone in front of it, and wakes it on the next touch, on a touch
+key, or when someone walks up. While the screen is asleep the touchscreen is held
 under an exclusive evdev grab (EVIOCGRAB), so the wake touch — and the whole
 gesture it belongs to — is swallowed and never reaches the compositor or
 Chromium. No accidental button presses when waking the panel.
@@ -40,13 +41,15 @@ loop in labwc autostart restarts chromium within seconds, adding
 --force-dark-mode when the marker exists, which makes the browser report
 prefers-color-scheme: dark so HA renders its real dark theme. Duplicate
 retained messages are ignored (no restart unless the state actually flips).
+A change while the screen is lit waits until it sleeps, so the dashboard never
+vanishes under a finger.
 
 Wake on approach (v5 panel): subscribes to the sensor daemon's radar topics
 <MQTT_TOPIC_ROOT>/radar/presence and .../radar/detection_distance. When the
 radar reports someone within RADAR_WAKE_DISTANCE_CM of the panel, the screen
 wakes before it is touched (the touch grab is released, so the first touch
-then works normally) and stays awake while they are there; the idle timeout
-counts from the later of the last touch and the last moment someone was near.
+then works normally). Staying there does not keep it lit: it sleeps after the
+timeout, and wakes on approach again once they have been away for 10 seconds.
 Someone further away in the room does not wake it. Tunables in
 /opt/ha-panel/sensor-config.py, defaults in brackets:
 
@@ -75,7 +78,7 @@ Requirements:
   - write access to the backlight brightness node (udev rule: video group g+w)
 
 Usage (from labwc autostart):
-  /opt/ha-panel/venv/bin/python3 screen-sleep.py --timeout 10 \
+  /opt/ha-panel/venv/bin/python3 screen-sleep.py --timeout 120 \
       --backlight /sys/class/backlight/11-0045/brightness --on 200 \
       --config /opt/ha-panel/sensor-config.py
 """
@@ -107,6 +110,10 @@ SHARED_THEME_TOPIC = "home/panels/theme"
 # Wake-on-approach default: two of the radar's 75 cm gates. Tune at bring-up
 # against sensor.panel_XX_presence_distance in HA.
 DEFAULT_RADAR_WAKE_DISTANCE_CM = 150
+
+# Someone has left once the radar has seen nobody near for this long; shorter
+# gaps are the radar losing a person who stands or sits still.
+LEFT_AFTER_SECS = 10
 
 # Marker file checked by the chromium loop in labwc autostart on every
 # (re)launch: present = add --force-dark-mode. Lives in /tmp so a reboot
@@ -204,6 +211,8 @@ class MqttLink:
         self._daemon_up = False     # the sensor daemon, which speaks for the radar
         self._screen_on = None
         self._command = None
+        self._key = False
+        self._theme = None          # waits for the screen to sleep
         self._lock = threading.Lock()
 
         if cfg is None:
@@ -234,6 +243,7 @@ class MqttLink:
         distance_topic = f"{topic_root}/radar/detection_distance"
         daemon_topic = f"{topic_root}/status"
         set_topic = f"{topic_root}/backlight/set"
+        key_topics = tuple(f"{topic_root}/touch/button{n}" for n in range(4))
         status_topic = f"{topic_root}/status/screen"
         self._state_topic = f"{topic_root}/backlight/state"
 
@@ -253,7 +263,8 @@ class MqttLink:
 
         def on_connect(c, userdata, flags, rc, *args):
             if rc == 0:
-                subs = [(light_topic, 0), (set_topic, 0)] + [(t, 0) for t in theme_topics]
+                subs = [(light_topic, 0), (set_topic, 0)]
+                subs += [(t, 0) for t in theme_topics + key_topics]
                 if self.radar_wake:
                     subs += [(daemon_topic, 0), (presence_topic, 0), (distance_topic, 0)]
                 c.subscribe(subs)
@@ -273,7 +284,16 @@ class MqttLink:
             except UnicodeDecodeError:
                 return
             if msg.topic in theme_topics:
-                apply_theme(payload)
+                if msg.retain:      # what holds now, at the start or after a gap
+                    apply_theme(payload)
+                    return
+                with self._lock:
+                    self._theme = payload
+                return
+            if msg.topic in key_topics:
+                if payload.strip().lower() == "pressed" and not msg.retain:
+                    with self._lock:
+                        self._key = True
                 return
             if msg.topic == set_topic:
                 word = payload.strip().lower()
@@ -338,6 +358,19 @@ class MqttLink:
         with self._lock:
             command, self._command = self._command, None
             return command
+
+    def take_key(self):
+        """True once after a touch key was pressed."""
+        with self._lock:
+            key, self._key = self._key, False
+            return key
+
+    def apply_waiting_theme(self):
+        """Day or night has changed: restart the browser. Called while the screen sleeps."""
+        with self._lock:
+            theme, self._theme = self._theme, None
+        if theme is not None:
+            apply_theme(theme)
 
     def report_screen(self, on):
         """Tell Home Assistant whether the screen is lit; repeated on every connect."""
@@ -410,8 +443,9 @@ class Screen:
         self.report = report
         self.clock = clock
         self.reported = None
-        # Switched off by hand: whoever is there now does not wake it.
+        # Whoever was there when it went dark does not wake it by staying.
         self.wait_for_leaving = False
+        self.near_at = None         # when the radar last saw someone near
         self.restart(dev)
 
     def restart(self, dev):
@@ -447,6 +481,9 @@ class Screen:
         self.last_input = self.clock()
         log(f"woke {why} (brightness {self.level})")
 
+    def _someone_here(self):
+        return self.near_at is not None and self.clock() - self.near_at < LEFT_AFTER_SECS
+
     def sleep(self, why):
         try:
             self.dev.grab()
@@ -454,6 +491,7 @@ class Screen:
             log(f"grab failed: {e}")
         self._light(self.off)
         self.awake = False
+        self.wait_for_leaving = self._someone_here()
         log(f"screen off {why} (touch grabbed)")
 
     def touched(self):
@@ -464,24 +502,30 @@ class Screen:
         else:
             self.wake("on touch", swallow=True)
 
-    def tick(self, near, command=None):
-        """Twice a second: the Backlight switch, the radar, the light, the timeout."""
+    def tick(self, near, command=None, key=False):
+        """Twice a second: the Backlight switch, the touch keys, the radar, the
+        light, the timeout."""
+        if near:
+            self.near_at = self.clock()
         if command == "off" and self.awake:
             self.sleep("from Home Assistant")
-            self.wait_for_leaving = near
         elif command == "on":
             if self.awake:
                 self.last_input = self.clock()
             else:
                 self.wake("from Home Assistant")
 
-        if not near:
+        if key:
+            if self.awake:
+                self.last_input = self.clock()
+            else:
+                self.wake("on a touch key")
+
+        if not self._someone_here():
             self.wait_for_leaving = False
-        elif not self.wait_for_leaving:
-            if not self.awake:
-                # Before the touch: the first touch reaches the dashboard.
-                self.wake("on approach")
-            self.last_input = self.clock()  # held awake while someone is near
+        elif near and not self.awake and not self.wait_for_leaving:
+            # Before the touch: the first touch reaches the dashboard.
+            self.wake("on approach")
 
         if self.awake:
             # Ambient tracking: deadbanded so small lux wobble is ignored
@@ -504,7 +548,7 @@ def wait_for_touchscreen(retry):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--timeout", type=float, default=10.0,
+    ap.add_argument("--timeout", type=float, default=120.0,
                     help="seconds of inactivity before screen off")
     ap.add_argument("--backlight", default="/sys/class/backlight/11-0045/brightness")
     ap.add_argument("--on", type=int, default=200,
@@ -527,7 +571,10 @@ def main():
         try:
             if select.select([screen.dev.fd], [], [], 0.5)[0]:
                 screen.touched()
-            screen.tick(near=link.someone_near(), command=link.take_command())
+            screen.tick(near=link.someone_near(), command=link.take_command(),
+                        key=link.take_key())
+            if not screen.awake:
+                link.apply_waiting_theme()
         except OSError as e:
             # Device vanished (e.g. driver reload) — reacquire
             log(f"device error: {e} — reacquiring")

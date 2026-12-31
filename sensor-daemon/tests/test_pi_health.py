@@ -66,3 +66,9 @@ def test_update_result():
     assert ph.parse_update("OK (1a2b3c4, panel)\n") == ("OK (1a2b3c4, panel)", False)
     assert ph.parse_update("Rolled back to 1a2b3c4: voice active\n")[1] is True
     assert ph.parse_update(None) == (None, None)
+
+
+def test_voice_problem():
+    assert ph.parse_problem(None) is None  # no watchdog on this panel
+    assert ph.parse_problem("\n") is False
+    assert ph.parse_problem("ReSpeaker missing for 45s\n") is True

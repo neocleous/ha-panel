@@ -23,7 +23,7 @@ MQTT_TOPIC_ROOT = f"home/{PANEL_ID}"
 I2C_BUS = 1
 
 # Polling intervals in seconds
-POLL_INTERVAL_TOUCH = 0.1       # AT42QT1070 - 100ms
+POLL_INTERVAL_TOUCH = 0.025     # AT42QT1070 - 25ms, so that a quick tap is not missed
 POLL_INTERVAL_LIGHT = 10        # VEML6030 - 10s
 POLL_INTERVAL_ENV = 30          # BME680 - 30s
 POLL_INTERVAL_HEALTH = 60       # the Pi's own health - 60s
@@ -57,12 +57,11 @@ BACKLIGHT_OFF = 0
 # VEML6030, delivered via the sensor daemon's retained MQTT topic
 # <MQTT_TOPIC_ROOT>/sensor/light. Mapping is log(lux) → linear brightness
 # between the two anchors. All settings optional — defaults shown below;
-# omit them entirely and screen-sleep.py uses these values.
+# omit LUX_DARK and LUX_BRIGHT and screen-sleep.py uses the first panel's 0.1 and 80.
 AUTO_BRIGHTNESS = True
 BRIGHTNESS_MIN = 15      # backlight at/below LUX_DARK (never invisible)
 BRIGHTNESS_MAX = 255     # backlight at/above LUX_BRIGHT
 LUX_DARK = 2.0           # lux reading when the room feels dark
-LUX_BRIGHT = 150.0       # lux reading in bright daylight — the sensor sits
-                         # at the column base and under-reads vs the screen
-                         # face, so tune against sensor.panel_XX_light in HA,
-                         # not against a phone lux app
+LUX_BRIGHT = 300.0       # lux reading in bright daylight. Both are estimates
+                         # for the sensor in the top cap: tune them against
+                         # sensor.panel_XX_light in HA, not a phone lux app
